@@ -1,0 +1,647 @@
+#include "TabBarWidget.h"
+#include "Debug.hpp"
+#include "TabBarStyle.h"
+#include "TitleText.h"
+#include <CustomButton.h>
+#include <TabComponents.h>
+
+#include <QPainter>
+#include <QMouseEvent>
+#include <QWheelEvent>
+#include <asm-generic/errno.h>
+#include <iostream>
+#include <qapplication.h>
+#include <qcolor.h>
+#include <qdebug.h>
+#include <qevent.h>
+#include <qfont.h>
+#include <qglobal.h>
+#include <qicon.h>
+#include <qnamespace.h>
+#include <qobjectdefs.h>
+#include <qpainter.h>
+#include <qpoint.h>
+#include <qsize.h>
+#include <qtmetamacros.h>
+#include <qwindowdefs.h>
+#include <qstyle.h>
+#include <QStyleOptionButton>
+#include <QTimer>
+#include <vector>
+
+
+
+TabBarWidget::TabBarWidget(QWidget *parent)
+    : QWidget(parent)
+{
+    m_viewPortEndX=width();
+    setMouseTracking(true);
+    setFixedHeight(35);
+    
+    m_debouncerMouseMove=new QTimer();
+    m_debouncerMouseMove->setSingleShot(true);
+    m_debouncerMouseMove->setInterval(100);
+
+    connect(m_debouncerMouseMove, &QTimer::timeout,
+            this, &TabBarWidget::processMouseMove);
+}
+
+void TabBarWidget::onCloseButtonHovered(int tabId,CustomButton& button){
+    button.setSize(QSize(22,22));
+    auto &tab=m_tabs_hash[tabId];
+    updateTabSize(*tab);
+    layoutTabs(tab->index);
+    update();
+}
+
+void TabBarWidget::onCloseButtonHoverLeaved(int tabId,CustomButton& button){
+    button.setSize(QSize(18,18));
+    auto &tab=m_tabs_hash[tabId];
+    updateTabSize(*tab);
+    layoutTabs(tab->index);
+    update();
+
+}
+
+
+
+void TabBarWidget:: onCloseButtonPressed(int tabID,CustomButton& btn){
+    emit whenCloseButtonPressed(tabID, btn);
+    removeTab(tabID);
+
+}
+
+
+
+void TabBarWidget::setTabCloseble(bool f){
+    if (f){
+        
+        //Tab* tab=getSelectedTab();
+        
+        
+        if (!m_closeButton){
+            
+            
+            m_closeButton=new CustomButton();
+            m_closeButton->m_icon=QIcon("/home/omx/cpp_w.png");
+            m_closeButton->m_bgColor=QColor(0, 0, 0);
+            m_closeButton->setVisibility(Visibility::HoverAndSelected);
+            //setCustomButtons(closeButton,Sides::Right);
+            m_closeButton->setComponentSide(ComponentSide::Right);
+
+            //tab->components_list.insert(tab->components_list.end(),m_closeButton);
+            m_sharedTabComponents.push_back(m_closeButton);
+            m_closeButton->setButtonString("CloseButton");
+
+            connect(m_closeButton, &CustomButton::whenHovered,
+                this, &TabBarWidget::onCloseButtonHovered);
+
+            connect(m_closeButton, &CustomButton::whenPressed,
+                this, &TabBarWidget::onCloseButtonPressed);
+
+            connect(m_closeButton, &CustomButton::whenHovereLeaved,
+                            this, &TabBarWidget::onCloseButtonHoverLeaved);
+
+            }
+        /*else {
+            components_list.insert(components_list.begin(),m_closeButton);
+
+            if (components_list[components_list.end()]==m_closeButton)
+            {
+                return;
+            }
+            
+                components_list.insert(components_list.begin(),m_closeButton);
+
+        }*/
+    
+    }
+
+}
+
+void TabBarWidget::setSharedTabComponent(TabComponents *btn,ComponentSide side){
+    m_sharedTabComponents.push_back(btn);
+    btn->setComponentSide(side);
+}
+
+
+void TabBarWidget::setTabComponent(TabComponents *btn,ComponentSide side,Tab* tab){
+    if (!tab){
+        Tab* tab=getSelectedTab();
+    }
+    
+    tab->components_list.push_back(btn);
+    btn->setComponentSide(side);
+
+}
+
+
+
+
+void TabBarWidget::setTabFont(QFont font){
+    TabBarStyle::m_tabFont=font;
+    layoutTabs();
+    update();
+
+}
+
+CustomButton* TabBarWidget::getCloseButton(){
+    return m_closeButton;
+}
+
+
+
+Tab* TabBarWidget::getTabById(int id){
+    return m_tabs_hash[id];
+}
+
+
+
+Tab* TabBarWidget::getSelectedTab(){
+    return m_selectedTab;
+}
+
+bool TabBarWidget::isValidTabId(int id){
+    if (id > -1) return true;
+    else return false;
+}
+
+
+
+int TabBarWidget::addTab(const QString &title, const QIcon &icon)
+    {
+
+    auto tab = std::make_unique<Tab>();
+    int id=m_nextId++;
+    tab->id = id;
+    //tab->title = title;
+    //tab->icon = icon;
+    if (!icon.isNull()){
+
+        CustomButton* iconBtn=new CustomButton();
+        iconBtn->m_icon=icon;
+        iconBtn->setSize(QSize(18,18));
+        iconBtn->setBgColor(QColor(62, 68, 81));
+        iconBtn->setVisibility(Visibility::Always);
+        iconBtn->setComponentSide(ComponentSide::Left);
+        tab->components_list.push_back(iconBtn);
+        
+    }
+
+    TitleText* title_text=new TitleText();
+    title_text->setText(title);
+    title_text->setVisibility(Visibility::Always);
+    title_text->setComponentSide(ComponentSide::Left);
+    tab->components_list.push_back(title_text);
+    
+    
+    tab->index = m_tabs.size();   // index after insertion
+    m_selectedTab=&*tab;
+    m_tabs_hash.insert(id, tab.get());
+    updateTabSize(*tab);
+    m_tabs.push_back(std::move(tab));
+    layoutTabs(m_tabs.size() - 1);
+    update();
+    //limitedPaint(m_tabs.size() - 1);
+    
+    return id;
+} 
+
+
+void TabBarWidget::updateTabSize(Tab& tab){
+    QRect rect=tab.rect;
+    int width=0;
+
+    //width += TabBarStyle::paddingLeftRight;    
+    //width += TabBarStyle::iconSize.width();
+    //width += TabBarStyle::paddingLeftRight;
+    //QFontMetrics fm(TabBarStyle::m_tabFont);
+    //width += fm.horizontalAdvance(tab.title);
+    //width += TabBarStyle::paddingLeftRight;
+    width += TabBarStyle::paddingLeftRight;
+      
+    for (auto component : tab.components_list)
+    {
+
+        if ((tab.selected || tab.hovered) && (component->getVisibility()==Visibility::HoverAndSelected)){
+            width += component->getSize().width();
+            Debug::warn("Width : ",component->getSize().width());
+            width += TabBarStyle::paddingLeftRight;
+
+        }
+
+        else if (tab.selected && (component->getVisibility()==Visibility::Selected)){
+            width += component->getSize().width();
+            Debug::warn("Width : ",component->getSize().width());
+            width += TabBarStyle::paddingLeftRight;
+        }
+
+        else if (component->getVisibility()==Visibility::Always){
+            width += component->getSize().width();
+            Debug::warn("Width : ",component->getSize().width());
+            width += TabBarStyle::paddingLeftRight;
+        }
+
+    }
+
+    for (auto component: m_sharedTabComponents){
+        
+        if ((tab.selected || tab.hovered) && (component->getVisibility()==Visibility::HoverAndSelected)){
+            width += component->getSize().width();
+            Debug::warn("Width : ",component->getSize().width());
+            width += TabBarStyle::paddingLeftRight;
+
+        }
+
+        else if (tab.selected && (component->getVisibility()==Visibility::Selected)){
+            width += component->getSize().width();
+            Debug::warn("Width : ",component->getSize().width());
+            width += TabBarStyle::paddingLeftRight;
+        }
+
+        else if (component->getVisibility()==Visibility::Always){
+            width += component->getSize().width();
+            Debug::warn("Width : ",component->getSize().width());
+            width += TabBarStyle::paddingLeftRight;
+        }
+        
+    }
+    
+    
+    width += TabBarStyle::paddingLeftRight;        // right padding
+    Debug::success(width);
+    tab.rect = QRect(rect.x(), 0, width, height());
+
+}
+
+
+
+void TabBarWidget::removeTab(int id)
+{
+    
+    auto tabPtr=m_tabs_hash[id];
+    int index=tabPtr->index;
+    m_tabs.erase(m_tabs.begin() + index);   
+    m_tabs_hash.remove(id);
+    layoutTabs(index);
+    update();
+}
+
+
+
+void TabBarWidget::layoutTabs(int start_index)
+{
+
+    if (m_tabs.empty())
+        return;
+
+    if (start_index < 0)
+        start_index = 0;
+
+    int x;
+
+    if (start_index == 0)
+        x = -m_scrollOffset;
+    else{
+        auto &tab=m_tabs[start_index-1];
+        x = tab->rect.x() + tab-> rect.width();
+    }
+    
+    // Loop through remaining items to adjust coordinates sequentially
+    
+    for (int i = start_index; i < m_tabs.size(); ++i) {
+        auto &tab=m_tabs[i];
+
+        if ((x <= 0) && (0 < x + tab->rect.width())){
+            m_firtsVisibleTabIndex=i;
+        }
+        if((x < m_viewPortEndX) && (m_viewPortEndX <= x + tab->rect.width())){
+            m_lastVisibleTabIndex=i;
+
+        }
+    
+        tab->index = i;
+        tab->rect=QRect(x, 0, tab->rect.width() ,this->height());
+        x += tab->rect.width();
+    }
+}
+
+
+
+void TabBarWidget::setSelectedTab(int id){
+    Tab* tabPtr=getTabById(id);
+
+    if (tabPtr->selected){
+        return;
+    }
+    
+    //paintSelectedTab(p,*tabPtr);
+    
+    if (m_selectedTab){
+        
+        m_selectedTab->selected=false;
+    }
+    
+    tabPtr->selected=true;
+    m_selectedTab=tabPtr;
+    update();
+    
+}
+
+
+
+void TabBarWidget::setHoveredTab(int id){
+    
+    Tab* tabPtr=getTabById(id);
+    
+    if (tabPtr->hovered){
+        return;
+    }
+    
+    
+    if (m_hoveredTab){
+        m_hoveredTab->hovered=false;
+    }
+
+    tabPtr->hovered=true;
+    m_hoveredTab=tabPtr;
+    updateTabSize(*tabPtr);
+    layoutTabs(tabPtr->index);
+    update();
+    
+}
+
+
+
+void TabBarWidget::paintEvent(QPaintEvent *event)
+{
+    QPainter p(this);
+    for (int i=m_firtsVisibleTabIndex;
+        i <= m_lastVisibleTabIndex;i++){
+            paintTab(p, *m_tabs[i]);
+        }
+
+}
+
+
+
+void TabBarWidget::paintTab(QPainter &p,Tab &tab)
+{
+    QRect rect=tab.rect;
+    
+    if(tab.selected){
+
+        p.fillRect(rect,TabBarStyle::selectedColor);
+        paintTabComponents(p, tab, Visibility::Selected);
+
+        
+    }
+    else if(tab.hovered)
+    {   
+
+        p.fillRect(rect,TabBarStyle::hoverColor);
+            paintTabComponents(p, tab, Visibility::Hover);
+
+    }
+    else{
+
+        p.fillRect(rect,TabBarStyle::bgColor);
+        paintTabComponents(p, tab, Visibility::Always);
+    }
+    
+    //paintCustomButtons(p, rect,Visibility::Always);
+    //drawText(p,rect,tab.title);
+    //paintTabIcon(p, rect, tab.icon);
+}
+
+
+void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility v){
+    QRect &rect=tab.rect;
+    
+    int x=rect.x();
+    int end_x=rect.right();
+    int y=0;
+    Debug::info("paintTabComponentsCalled : ",tab.id);
+
+    for (int i=0; i < tab.components_list.size();i++){
+        TabComponents* components=tab.components_list[i];
+        
+        ComponentSide side=components->getComponentSide();
+
+        QSize size=components->getSize();
+
+        y=((rect.y()+rect.height())/2)-(size.height() / 2);
+
+        if (side==ComponentSide::Left){
+            x += TabBarStyle::paddingLeftRight;
+            QRect rect_c=QRect(x,y,size.width(),size.height());
+            components->setRect(rect_c);
+            components->paint(p);
+            x += size.width();
+        }
+
+        else if (side==ComponentSide::Right) {
+            
+            end_x -= TabBarStyle::paddingLeftRight;
+            end_x -= size.width();
+            
+            QRect rect_c=QRect(end_x,y,size.width(),size.height());
+            components->setRect(rect_c);
+            components->paint(p);
+
+        }
+    }
+    for (int i=0; i < m_sharedTabComponents.size();i++){
+        
+        TabComponents* components=m_sharedTabComponents[i];
+        qDebug()<<m_sharedTabComponents.size();
+        ComponentSide side=components->getComponentSide();
+
+        QSize size=components->getSize();
+
+        y=((rect.y()+rect.height())/2)-(size.height() / 2);
+
+        if (!tab.selected && !tab.hovered){continue;}
+
+        if (side==ComponentSide::Left){
+            x += TabBarStyle::paddingLeftRight;
+            QRect rect_c=QRect(x,y,size.width(),size.height());
+            components->setRect(rect_c);
+            components->paint(p);
+            x += size.width();
+            }
+
+        else if (side==ComponentSide::Right) {
+            
+            end_x -= TabBarStyle::paddingLeftRight;
+            end_x -= size.width();
+            
+            QRect rect_c=QRect(end_x,y,size.width(),size.height());
+            components->setRect(rect_c);
+            components->paint(p);
+
+        }
+    
+    }
+}
+
+
+
+int TabBarWidget::tabHitTest(int mouseX) const
+{
+    //tab pos (x or end_x) is already strored in sorted way
+    //applied binary search for find Tab using mouseX pos
+    int x, end_x ,width;
+    int low = 0;
+    int high = m_tabs.size() - 1;
+    //int prev_i=0;
+
+    while (low <= high) {
+        
+        int mid = low + (high - low) / 2;
+
+        auto &tab=m_tabs[mid];
+        x=tab->rect.x();
+        width=tab->rect.width();
+        
+        end_x = x + width;
+
+        if (x <= mouseX && end_x >= mouseX) {
+            return tab->id;
+        }
+
+        else if (end_x < mouseX) {
+            low = mid + 1;
+        }
+        else {
+            high = mid - 1;
+        }
+    }
+    return -1;
+}
+
+
+
+TabComponents* TabBarWidget::tabComponentsHitTest(QPoint mousePos,int tab_index) {
+
+    auto &tab=m_tabs_hash[tab_index];
+    QRect &rect=tab->rect;
+    
+    if (!tab->selected && !tab->hovered){
+        return nullptr;
+    }
+
+    
+    for (int i=0; i < tab->components_list.size();i++){
+        TabComponents* component=tab->components_list[i];
+        
+        QRect rect_c=component->getRect();
+        
+        if (rect_c.contains(mousePos)){
+            return component;
+
+        }
+    }
+    return nullptr;
+}
+
+
+
+
+void TabBarWidget::mouseMoveEvent(QMouseEvent *event)
+{
+    m_mousePos=event->pos();
+    m_debouncerMouseMove->start();
+}
+
+void TabBarWidget::processMouseMove(){
+
+    int id = tabHitTest(m_mousePos.x());
+
+    if (! isValidTabId(id))return;
+    
+    TabComponents* component=tabComponentsHitTest(m_mousePos,id);
+    
+    if (component){
+        if (component->isMouseOver()){return;}    
+            m_mouseOveredComponent=component;
+            component->setMouseOver(true);
+            component->whenMouseEnter(id,*component);
+    }
+
+    else {
+        if (m_mouseOveredComponent){
+            
+            m_mouseOveredComponent->setMouseOver(false);
+            m_mouseOveredComponent->whenMouseLeave(id, *m_mouseOveredComponent);
+            m_mouseOveredComponent=nullptr;            
+        }
+
+    }
+
+    setHoveredTab(id);
+}
+
+
+
+void TabBarWidget::mousePressEvent(QMouseEvent *event)
+{
+    int id = tabHitTest(event->pos().x());
+    
+    if (! isValidTabId(id))return;
+
+    TabComponents* component=tabComponentsHitTest(m_mousePos,id);
+    if (component){
+        component->whenPressed(id,*component);
+    }
+
+    setSelectedTab(id);
+
+}
+
+
+
+void TabBarWidget::leaveEvent(QEvent *)
+{
+    if (m_hoveredTab) {
+        m_debouncerMouseMove->stop();
+        m_hoveredTab->hovered = false;
+        update();
+        m_hoveredTab = nullptr;
+    }
+}
+
+
+
+void TabBarWidget::wheelEvent(QWheelEvent *event)
+{
+    // Scroll tabs horizontally with mouse wheel
+    if(event->angleDelta().y() > 0){
+
+        m_scrollOffset -= m_scrollAmount;
+    }
+    
+    else{
+        m_scrollOffset += m_scrollAmount;
+    }
+
+    // Clamp scroll offset
+    m_scrollOffset = qMax(0, m_scrollOffset);
+    
+    if (m_hoveredTab){
+        m_hoveredTab->hovered=false;
+        m_hoveredTab=nullptr;
+    
+    }
+    layoutTabs();    
+    update();
+
+}
+
+
+
+void TabBarWidget::resizeEvent(QResizeEvent *event){
+    m_viewPortEndX = width();
+    layoutTabs();
+    update();
+}
