@@ -8,6 +8,7 @@
 #include <QPainter>
 #include <QMouseEvent>
 #include <QWheelEvent>
+#include <algorithm>
 #include <asm-generic/errno.h>
 #include <iostream>
 #include <qapplication.h>
@@ -20,7 +21,10 @@
 #include <qnamespace.h>
 #include <qobjectdefs.h>
 #include <qpainter.h>
+#include <qpen.h>
+#include <qpixmap.h>
 #include <qpoint.h>
+#include <qregion.h>
 #include <qsize.h>
 #include <qtmetamacros.h>
 #include <qwindowdefs.h>
@@ -34,6 +38,7 @@
 TabBarWidget::TabBarWidget(QWidget *parent)
     : QWidget(parent)
 {
+
     m_viewPortEndX=width();
     setMouseTracking(true);
     setFixedHeight(35);
@@ -305,6 +310,7 @@ void TabBarWidget::layoutTabs(int start_index)
     else{
         auto &tab=m_tabs[start_index-1];
         x = tab->rect.x() + tab-> rect.width();
+        
     }
     
     // Loop through remaining items to adjust coordinates sequentially
@@ -321,6 +327,7 @@ void TabBarWidget::layoutTabs(int start_index)
         }
     
         tab->index = i;
+        x += TabBarStyle::tabSpacing;
         tab->rect=QRect(x, 0, tab->rect.width() ,this->height());
         x += tab->rect.width();
     }
@@ -366,23 +373,30 @@ void TabBarWidget::setHoveredTab(int id){
     tabPtr->hovered=true;
     m_hoveredTab=tabPtr;
     updateTabSize(*tabPtr);
-    layoutTabs(tabPtr->index);
-    update();
+    //layoutTabs(tabPtr->index);
+    update(m_hoveredTab->rect);
     
 }
-
 
 
 void TabBarWidget::paintEvent(QPaintEvent *event)
 {
     QPainter p(this);
-    for (int i=m_firtsVisibleTabIndex;
-        i <= m_lastVisibleTabIndex;i++){
-            paintTab(p, *m_tabs[i]);
-        }
 
+    const QRegion &dirtyRegion = event->region();
+
+    for (int i = m_firtsVisibleTabIndex;
+         i <= m_lastVisibleTabIndex;
+         ++i)
+    {
+        Tab &tab = *m_tabs[i];
+
+        if (!dirtyRegion.intersects(tab.rect))
+            continue;
+
+        paintTab(p, tab);
+    }
 }
-
 
 
 void TabBarWidget::paintTab(QPainter &p,Tab &tab)
@@ -394,6 +408,7 @@ void TabBarWidget::paintTab(QPainter &p,Tab &tab)
         p.fillRect(rect,TabBarStyle::selectedColor);
         paintTabComponents(p, tab, Visibility::Selected);
 
+        paintTabBorder(p, rect, TabBarStyle::borderSelectedColor);
         
     }
     else if(tab.hovered)
@@ -401,17 +416,42 @@ void TabBarWidget::paintTab(QPainter &p,Tab &tab)
 
         p.fillRect(rect,TabBarStyle::hoverColor);
             paintTabComponents(p, tab, Visibility::Hover);
-
+            paintTabBorder(p, rect, TabBarStyle::borderHoveredColor);
     }
     else{
 
         p.fillRect(rect,TabBarStyle::bgColor);
         paintTabComponents(p, tab, Visibility::Always);
+        paintTabBorder(p, rect, TabBarStyle::borderColor);
+
     }
     
     //paintCustomButtons(p, rect,Visibility::Always);
     //drawText(p,rect,tab.title);
     //paintTabIcon(p, rect, tab.icon);
+
+}
+
+void TabBarWidget::paintTabBorder(QPainter&p,const QRect &rect,QColor &color){
+    
+    p.setPen(QPen(color,TabBarStyle::borderThinkness));
+
+    if ((TabBarStyle::borderTabs & BorderSide::Left) == BorderSide::Left ){
+        p.drawLine(rect.topLeft(),rect.bottomLeft());
+    }
+    if ((TabBarStyle::borderTabs & BorderSide::Right) == BorderSide::Right ){
+        p.drawLine(rect.topRight(),rect.bottomRight());
+            
+    }
+    if ((TabBarStyle::borderTabs & BorderSide::Top) == BorderSide::Top ){
+        p.drawLine(rect.topLeft(),rect.topRight());
+            
+    }
+    if ((TabBarStyle::borderTabs & BorderSide::Bottom) == BorderSide::Bottom ){
+        p.drawLine(rect.bottomLeft(),rect.bottomRight());
+    
+    }
+
 }
 
 
@@ -545,12 +585,34 @@ TabComponents* TabBarWidget::tabComponentsHitTest(QPoint mousePos,int tab_index)
     return nullptr;
 }
 
+void TabBarWidget::processTabMove()
+{
+    QRect oldRect = m_selectedTab->rect;
+    int deltaX = m_mousePos.x() - m_mouseLeftPressedPos.x();
+    m_mouseLeftPressedPos = m_mousePos;
 
+    m_selectedTab->rect.moveLeft(m_selectedTab->rect.x() + deltaX);
+    
+    //m_movingTab=m_selectedTab;
+    
+    //m_movingTab = std::move(m_tabs[m_selectedTab->index]);
+    //m_tabs.pop_back();
 
+    update(oldRect.united(m_selectedTab->rect));
+    
+}
 
 void TabBarWidget::mouseMoveEvent(QMouseEvent *event)
 {
     m_mousePos=event->pos();
+    
+    if (m_isMouseLeftPressed){
+        
+        processTabMove();
+
+        return;
+    }
+
     m_debouncerMouseMove->start();
 }
 
@@ -597,15 +659,33 @@ void TabBarWidget::mousePressEvent(QMouseEvent *event)
 
     setSelectedTab(id);
 
+    if (event->button()==Qt::LeftButton){
+        m_mouseLeftPressedPos=event->pos();
+        m_isMouseLeftPressed=true;
+    }
+    
 }
 
+
+void TabBarWidget::mouseReleaseEvent(QMouseEvent *event)
+{
+
+    if (event->button()==Qt::LeftButton){
+        m_mouseLeftPressedPos=QPoint();
+        m_isMouseLeftPressed=false;
+    }
+
+}
 
 
 void TabBarWidget::leaveEvent(QEvent *)
 {
+
     if (m_hoveredTab) {
         m_debouncerMouseMove->stop();
         m_hoveredTab->hovered = false;
+        updateTabSize(*m_hoveredTab);
+        layoutTabs(m_hoveredTab->index);
         update();
         m_hoveredTab = nullptr;
     }
@@ -630,6 +710,7 @@ void TabBarWidget::wheelEvent(QWheelEvent *event)
     
     if (m_hoveredTab){
         m_hoveredTab->hovered=false;
+        updateTabSize(*m_hoveredTab);
         m_hoveredTab=nullptr;
     
     }

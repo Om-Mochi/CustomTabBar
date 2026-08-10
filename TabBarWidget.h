@@ -83,6 +83,7 @@ protected:
     void paintEvent(QPaintEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
     void leaveEvent(QEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
     void resizeEvent(QResizeEvent *event) override; 
@@ -93,12 +94,15 @@ private:
     void paintHoveredTab(QPainter &p, const QRect &rect);
     void paintBgTab(QPainter &p, const QRect &rect);
     void paintTabComponents(QPainter &p,Tab& tab,Visibility v);
+    void paintTabBorder(QPainter&p,const QRect &rect,QColor &color);
     //void drawText(QPainter &p,const Tab &tab);
 
     void layoutTabs(int start_index=-1);
     void paintTab(QPainter &p,  Tab &tab);
     int tabHitTest(int mouseX) const;
     TabComponents* tabComponentsHitTest(QPoint mousePose,int tab_index) ;
+
+    void processTabMove();
 
 public slots:
     void processMouseMove();
@@ -129,6 +133,11 @@ private:
     QRect dirtyTabRect;
     Tab *m_selectedTab = nullptr;
     Tab *m_hoveredTab = nullptr;
+    Tab *m_dirtyTab = nullptr;
+    std::unique_ptr<Tab> m_movingTab=nullptr;    
+
+    bool m_isMouseLeftPressed=false;
+    QPoint m_mouseLeftPressedPos=QPoint();
 
     int m_paintedSpace=-1;
 

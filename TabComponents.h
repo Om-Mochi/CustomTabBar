@@ -1,5 +1,6 @@
 #pragma once 
 
+#include <cstdint>
 #include <qobject.h>
 #include <qpainter.h>
 #include <qsize.h>
@@ -17,6 +18,7 @@ enum class Visibility
     Selected,
     HoverAndSelected
 };
+
 
 
 enum class ComponentSide{
