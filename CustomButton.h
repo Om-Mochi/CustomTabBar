@@ -1,5 +1,7 @@
 #pragma  once
 #include "TabComponents.h"
+
+#include <qcolor.h>
 #include <qglobal.h>
 #include <qicon.h>
 #include <TabBarStyle.h>
@@ -10,7 +12,7 @@
 #include <qtmetamacros.h>
 #include <qwindowdefs.h>
 
-
+class TabBarWidget;
 class CustomButton:public TabComponents
 {
     Q_OBJECT
@@ -35,8 +37,8 @@ public:
     int getBorderThickness() const;
 
     // Visibility
-    void setVisibility(Visibility v = Visibility::Always);
-    Visibility getVisibility() const;
+    void setVisibility(Visibility v = Visibility::Always) override;
+    Visibility getVisibility() const override;
 
     // Hover state
     bool isHovered() const;
@@ -58,7 +60,7 @@ public:
     QRect getRect() const override;
     void setRect(QRect rect) override;
 
-
+    
 
 signals:    
     void whenPressed(int tabId,CustomButton& btn);
@@ -71,10 +73,11 @@ signals:
 private:
 
     friend class TabBarWidget;
+    TabBarWidget* m_ptabbar;
     QString m_buttonText;
     QIcon m_icon;
-    QColor m_bgColor = TabBarStyle::bgColor;
-    QColor m_borderColor = TabBarStyle::borderColor;
+    QColor m_bgColor;
+    QColor m_borderColor;
     int m_borderThickness = 0;
     ComponentSide side=ComponentSide::Right;
     QSize m_size=QSize(18,18);

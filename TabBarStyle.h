@@ -2,6 +2,7 @@
 
 
 #include <qcolor.h>
+#include <qfont.h>
 #include <qicon.h>
 #include <qsize.h>
 
@@ -15,27 +16,34 @@ enum BorderSide : uint8_t{
 
 };
 
+struct TabBarStyle
+{
+    struct Colors
+    {
+        QColor background = QColor("#253333");
+        QColor selected = QColor("#436083");
+        QColor hover = QColor("#568b66");
 
+        QColor border = QColor("#8c6e8f");
+        QColor selectedBorder = QColor("#a9d0ff");
+        QColor hoverBorder = QColor("#9affb0");
 
-class TabBarStyle{
-
-    public:
+        QColor title = Qt::white;
+        QColor selectedTitle = Qt::white;
+        QColor hoverTitle = Qt::white;
     
-    static QColor selectedColor;
-    static QColor hoverColor;
-    static QColor bgColor;
-    static QColor borderColor;
-    static QColor borderSelectedColor;
-    static QColor borderHoveredColor;
-    
-    static int tabSpacing;
-    static int borderThinkness;
-    static QSize iconSize;
-    static QFont m_tabFont;
+    } colors;
 
-    static BorderSide borderTabs; 
+    struct Metrics
+    {
+        int tabSpacing = 4;
+        int borderThickness = 1;
+        int paddingLeftRight = 8;
+        int paddingTopBottom = 4;
 
-    static int paddingLeftRight;
-    static int paddingTopBottom;
+        QSize iconSize;
+    } metrics;
 
+    QFont font;
+    BorderSide borders = BorderSide::Bottom;
 };

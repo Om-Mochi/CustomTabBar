@@ -5,6 +5,7 @@
 #include <qfont.h>
 #include <qobject.h>
 #include <qstyle.h>
+#include "Debug.hpp"
 #include "TabBarWidget.h"
 #include "TabComponents.h"
 #include <CustomButton.h>
@@ -37,7 +38,6 @@ int main(int argc, char *argv[])
     for (int i=0;i<10;i++){
         tabBar->addTab("INFY", QIcon(QApplication::style()->standardIcon(QStyle::SP_FileIcon)));
     }    
-    
 
     tabBar->setTabCloseble(true);
 

@@ -111,53 +111,12 @@ void CustomButton::setComponentSide(ComponentSide side){
 
 
 void CustomButton::paint(QPainter& p){
-    p.fillRect(m_rect,m_bgColor);
+    if (m_bgColor.isValid()){
+    
+        p.fillRect(m_rect,m_bgColor);
+    }
     m_icon.paint(&p, m_rect);
-    qDebug()<<m_rect;
 
-    Debug::success("PAinting Buuton");
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 

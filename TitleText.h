@@ -58,13 +58,11 @@ public:
     void setMouseOver(bool f) override;
 
 
-
 signals:
     void textChanged(int tabId, TitleText &text);
 
 private:
     friend class TabBarWidget;
-
     QString m_text;
     QFont m_font;
     QColor m_textColor = Qt::white;

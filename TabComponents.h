@@ -1,6 +1,8 @@
 #pragma once 
 
 #include <cstdint>
+#include <qcolor.h>
+#include <qfont.h>
 #include <qobject.h>
 #include <qpainter.h>
 #include <qsize.h>
@@ -8,7 +10,7 @@
 #include <TabBarStyle.h>
 #include <qwindowdefs.h>
 
-
+class TabBarWidget;
 
 enum class Visibility
 {
@@ -29,6 +31,11 @@ enum class ComponentSide{
     Bottom
 };
 
+
+struct PaintOption{
+    QColor color;
+    QFont font;
+};
 
 class TabComponents:public QObject{
 

@@ -78,7 +78,8 @@ Visibility TitleText::getVisibility() const
 
 QSize TitleText::getSize() const
 {
-    QFontMetrics fm(TabBarStyle::m_tabFont);
+
+    QFontMetrics fm(m_font);
 
     return QSize(
         fm.horizontalAdvance(m_text),
@@ -118,11 +119,10 @@ void TitleText::setMouseOver(bool f) {
 }
 
 
-
 void TitleText::paint(QPainter& p){
     
-    p.setPen(Qt::white);
-    p.setFont(TabBarStyle::m_tabFont);
+    p.setPen(m_textColor);
+    p.setFont(m_font);
     
     p.drawText(m_rect,
                Qt::AlignVCenter,

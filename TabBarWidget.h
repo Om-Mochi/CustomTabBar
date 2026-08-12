@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "TabBarStyle.h"
 #include "TabComponents.h"
 #include <QWidget>
 #include <QIcon>
@@ -54,6 +55,9 @@ public:
     explicit TabBarWidget(QWidget *parent = nullptr);
 
     int addTab(const QString &title, const QIcon &icon = {});
+    
+    void insertTab(std::unique_ptr<Tab> tab,int index);
+
     void removeTab(int id);
     void limitedPaint(int start_index=-1);
     bool isValidTabId(int id);
@@ -78,6 +82,7 @@ public:
     Tab* getSelectedTab();
     CustomButton* getCloseButton();
     
+    static TabBarStyle m_style;
     
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -103,6 +108,8 @@ private:
     TabComponents* tabComponentsHitTest(QPoint mousePose,int tab_index) ;
 
     void processTabMove();
+    void placeMovingTab();
+
 
 public slots:
     void processMouseMove();
@@ -127,6 +134,7 @@ private:
     //std::vector<CustomButton*> m_customButtonsOnRight;
     std::vector<TabComponents*> m_sharedTabComponents;
 
+  
     QTimer* m_debouncerMouseMove=nullptr;
     CustomButton* m_closeButton=nullptr;
     TabComponents* m_mouseOveredComponent=nullptr;
@@ -154,5 +162,9 @@ private:
     
     int m_scrollAmount = 20;
     QPoint m_mousePos=QPoint();
+
+    QRect m_tabPlaceIndicatorRect=QRect();
+
+    int m_movingTabPlaceIndex=-1 ;
 
 };
