@@ -20,13 +20,18 @@ set(CMAKE_AUTOUIC ON)
 
 # Define the executable
 add_executable(${PROJECT_NAME}
-    main.cpp
-    TabBarWidget.cpp
-    TabBarStyle.cpp
-    CustomButton.cpp
-    TabComponents.h
-    TabComponents.cpp
-    TitleText.cpp
+    demo/main.cpp
+    src/TabBarWidget.cpp
+    src/TabBarStyle.cpp
+    src/CustomButton.cpp
+    src/TabComponents.cpp
+    src/TitleText.cpp
+    include/TabBarWidget.h
+    include/TabBarStyle.h
+    include/TabComponents.h
+    include/CustomButton.h
+    include/TitleText.h
+    include/Debug.hpp
 
 )
 
@@ -38,4 +43,6 @@ target_link_libraries(${PROJECT_NAME}
 )
 
 # Include directories
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
