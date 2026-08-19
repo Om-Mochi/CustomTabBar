@@ -7,7 +7,7 @@
 #include <qpainter.h>
 #include <qsize.h>
 #include <qtmetamacros.h>
-#include <TabBarStyle.h>
+#include "TabBarStyle.h"
 #include <qwindowdefs.h>
 
 class TabBarWidget;
@@ -63,7 +63,9 @@ class TabComponents:public QObject{
     virtual bool isMouseOver()const=0;
     virtual void setMouseOver(bool f)=0;
     
-
+    virtual void setClickable(bool enable=true)=0;
+    virtual bool isClickable()=0;
+    
 
 signals:
     

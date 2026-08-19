@@ -18,7 +18,7 @@ public:
 
     // Text
     void setText(const QString &text);
-    const QString &getText() const;
+    const QString getText() ;
 
     // Font
     void setFont(const QFont &font);
@@ -57,6 +57,9 @@ public:
     bool isMouseOver()const override;
     void setMouseOver(bool f) override;
 
+    void setClickable(bool enable=true)override;
+    bool isClickable()override;
+    
 
 signals:
     void textChanged(int tabId, TitleText &text);
@@ -73,6 +76,6 @@ private:
     Visibility m_visibility = Visibility::Always;
     bool m_mouseOver=false;
     QRect m_rect=QRect();
-
+    bool clickable=false;
 
 };

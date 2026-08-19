@@ -10,18 +10,16 @@ TitleText::TitleText()
 
 }
 
-// Text
 void TitleText::setText(const QString &text)
 {
     m_text = text;
 }
 
-const QString &TitleText::getText() const
+const QString TitleText::getText()
 {
     return m_text;
 }
 
-// Font
 void TitleText::setFont(const QFont &font)
 {
     m_font = font;
@@ -32,7 +30,6 @@ const QFont &TitleText::getFont() const
     return m_font;
 }
 
-// Text Color
 void TitleText::setTextColor(const QColor &color)
 {
     m_textColor = color;
@@ -43,7 +40,6 @@ const QColor &TitleText::getTextColor() const
     return m_textColor;
 }
 
-// Elide Mode
 void TitleText::setElideMode(Qt::TextElideMode mode)
 {
     m_elideMode = mode;
@@ -54,7 +50,6 @@ Qt::TextElideMode TitleText::getElideMode() const
     return m_elideMode;
 }
 
-// Alignment
 void TitleText::setAlignment(Qt::Alignment alignment)
 {
     m_alignment = alignment;
@@ -65,7 +60,6 @@ Qt::Alignment TitleText::getAlignment() const
     return m_alignment;
 }
 
-// Visibility
 void TitleText::setVisibility(Visibility v)
 {
     m_visibility = v;
@@ -90,7 +84,12 @@ void TitleText::setSize(QSize size){
 
 }
 
+void TitleText::setClickable(bool enable){
+    clickable=enable;
 
+}
+bool TitleText::isClickable(){return clickable;}
+    
 
 ComponentSide TitleText::getComponentSide()const{
     return m_side;

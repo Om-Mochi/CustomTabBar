@@ -1,7 +1,6 @@
-#include "Debug.hpp"
+#include "CustomButton.h"
 #include "TabComponents.h"
 #include <qcolor.h>
-#include <CustomButton.h>
 #include <qdebug.h>
 #include <qglobal.h>
 #include <qobject.h>
@@ -22,7 +21,6 @@ const QIcon &CustomButton::getIcon() const
     return m_icon;
 }
 
-// Background color
 void CustomButton::setBgColor(const QColor &color)
 {
     m_bgColor = color;
@@ -33,7 +31,6 @@ const QColor &CustomButton::getBgColor() const
     return m_bgColor;
 }
 
-// Border color
 void CustomButton::setBorderColor(const QColor &color)
 {
     m_borderColor = color;
@@ -44,7 +41,6 @@ const QColor &CustomButton::getBorderColor() const
     return m_borderColor;
 }
 
-// Border thickness
 void CustomButton::setBorderThickness(int thickness)
 {
     m_borderThickness = thickness;
@@ -55,7 +51,6 @@ int CustomButton::getBorderThickness() const
     return m_borderThickness;
 }
 
-// Visibility
 void CustomButton::setVisibility(Visibility v)
 {
     m_visibility = v;
@@ -66,17 +61,13 @@ Visibility CustomButton::getVisibility() const
     return m_visibility;
 }
 
-// Hover state
 bool CustomButton::isHovered() const
 {
     return m_hovered;
 }
 
 
-void CustomButton::setButtonString(const QString str){
-    m_buttonText=str;
-}
-QString CustomButton::getButtonString(){return m_buttonText;}
+
 
 
 void CustomButton::setSize(QSize size){
@@ -108,6 +99,15 @@ ComponentSide CustomButton::getComponentSide()const{
 void CustomButton::setComponentSide(ComponentSide side){
     m_side=side;
 }
+
+
+void CustomButton::setClickable(bool enable){
+    clickable=enable;
+}
+
+bool CustomButton::isClickable(){return clickable;}
+    
+
 
 
 void CustomButton::paint(QPainter& p){

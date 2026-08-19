@@ -31,17 +31,21 @@ struct TabBarStyle
         QColor title = Qt::white;
         QColor selectedTitle = Qt::white;
         QColor hoverTitle = Qt::white;
-    
+        
+        QColor placeTabIndicatore = QColor("#93ffbc");
+        
     } colors;
 
     struct Metrics
     {
-        int tabSpacing = 4;
+
+        int tabSpacing = 3;
         int borderThickness = 1;
         int paddingLeftRight = 8;
         int paddingTopBottom = 4;
-
         QSize iconSize;
+        
+
     } metrics;
 
     QFont font;

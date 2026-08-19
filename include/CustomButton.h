@@ -1,10 +1,10 @@
 #pragma  once
 #include "TabComponents.h"
+#include "TabBarStyle.h"
 
 #include <qcolor.h>
 #include <qglobal.h>
 #include <qicon.h>
-#include <TabBarStyle.h>
 #include <qobject.h>
 #include <qpainter.h>
 #include <qsize.h>
@@ -43,8 +43,7 @@ public:
     // Hover state
     bool isHovered() const;
 
-    void setButtonString(const QString str);
-    QString getButtonString();
+
 
     void setSize(QSize size) override;
     QSize getSize() const override ;
@@ -60,6 +59,8 @@ public:
     QRect getRect() const override;
     void setRect(QRect rect) override;
 
+    void setClickable(bool enable=true)override;
+    bool isClickable()override;
     
 
 signals:    
@@ -74,7 +75,6 @@ private:
 
     friend class TabBarWidget;
     TabBarWidget* m_ptabbar;
-    QString m_buttonText;
     QIcon m_icon;
     QColor m_bgColor;
     QColor m_borderColor;
@@ -87,5 +87,5 @@ private:
     Visibility m_visibility = Visibility::Always;
     bool m_mouseOver=false;
     QRect m_rect;
-
+    bool clickable=true;
 };

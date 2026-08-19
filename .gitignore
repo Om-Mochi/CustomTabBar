@@ -1,5 +1,11 @@
 build/
-.vscode/
+cmake-build-*/
+compile_commands.json
 *.o
-*.a
+*.obj
 *.so
+*.a
+*.dll
+*.dylib
+*.exe
+*.app
