@@ -1,6 +1,6 @@
 #pragma once
 
-#include "TabComponents.h"
+#include "TabBar/TabComponents.h"
 
 #include <QColor>
 #include <QFont>

@@ -7,27 +7,37 @@
 #include <qpainter.h>
 #include <qsize.h>
 #include <qtmetamacros.h>
-#include "TabBarStyle.h"
+
 #include <qwindowdefs.h>
 
 class TabBarWidget;
 
 enum class Visibility
 {
+    // Hidden entirely.
     Hide,
+    // Always drawn.
     Always,
+    // Drawn on hover only.
     Hover,
+    // Drawn when selected only.
     Selected,
+    // Drawn on hover or selection.
     HoverAndSelected
 };
 
 
 
 enum class ComponentSide{
+    // Left-aligned inside the tab bounds.
     Left,
+    // Right-aligned inside the tab bounds.
     Right,
+    // Reserved for future placement modes.
     Center,
+    // Reserved for future placement modes.
     Top,
+    // Reserved for future placement modes.
     Bottom
 };
 
@@ -69,9 +79,9 @@ class TabComponents:public QObject{
 
 signals:
     
-    virtual void whenMouseEnter(int id,TabComponents& component);
-    virtual void whenMouseLeave(int id,TabComponents& component);
-    virtual void whenPressed(int id,TabComponents& component);
+    virtual void whenMouseEnter(int id,TabComponents* component);
+    virtual void whenMouseLeave(int id,TabComponents* component);
+    virtual void whenPressed(int id,TabComponents* component);
 
 
 
@@ -82,5 +92,4 @@ signals:
 
 
 };
-
 

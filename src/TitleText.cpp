@@ -1,5 +1,5 @@
-#include "TitleText.h"
-#include "TabComponents.h"
+#include "TabBar/TitleText.h"
+#include "TabBar/TabComponents.h"
 #include <qpainter.h>
 #include <qsize.h>
 #include <qwindowdefs.h>

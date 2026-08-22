@@ -1,5 +1,5 @@
-#include "CustomButton.h"
-#include "TabComponents.h"
+#include "TabBar/CustomButton.h"
+#include "TabBar/TabComponents.h"
 #include <qcolor.h>
 #include <qdebug.h>
 #include <qglobal.h>
@@ -67,9 +67,6 @@ bool CustomButton::isHovered() const
 }
 
 
-
-
-
 void CustomButton::setSize(QSize size){
     m_size=size;
 }
@@ -82,6 +79,8 @@ QRect CustomButton::getRect()  const {
 
 void CustomButton::setRect(QRect rect){
     m_rect=rect;
+    qDebug()<<"Compo Size Seted :- "<<rect.x()<<rect.right();
+
 }
 
 bool CustomButton::isMouseOver()const{
@@ -108,6 +107,21 @@ void CustomButton::setClickable(bool enable){
 bool CustomButton::isClickable(){return clickable;}
     
 
+void CustomButton::setIcon(QIcon& icon){
+    m_icon=icon;
+}
+
+QIcon CustomButton::getIcon(){
+    return m_icon;
+}
+
+void CustomButton::setBgColor(QColor& color){
+    m_bgColor=color;
+}
+QColor CustomButton::getBgColor(){
+    return m_bgColor;
+
+}
 
 
 void CustomButton::paint(QPainter& p){

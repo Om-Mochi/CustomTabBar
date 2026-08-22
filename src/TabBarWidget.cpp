@@ -1,9 +1,9 @@
-#include "TabBarWidget.h"
-#include "Debug.hpp"
-#include "TabBarStyle.h"
-#include "TitleText.h"
-#include "CustomButton.h"
-#include "TabComponents.h"
+#include "TabBar/TabBarWidget.h"
+#include "TabBar/Debug.hpp"
+#include "TabBar/TabBarStyle.h"
+#include "TabBar/TitleText.h"
+#include "TabBar/CustomButton.h"
+#include "TabBar/TabComponents.h"
 
 
 #include <QPainter>
@@ -61,6 +61,9 @@ TabBarWidget::TabBarWidget(QWidget *parent)
 
 
 
+// Creates a new Tab, wires up its icon/title components, appends it to the
+// end of the tab list, and lays out only the newly added tab (start_index =
+// last index) rather than re-laying out everything.
 TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
     {
 
@@ -70,13 +73,14 @@ TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
     //tab->title = title;
     //tab->icon = icon;
 
+    // Icon is optional: only build/attach an icon button if one was passed in.
     if (!icon.isNull()){
 
         CustomButton* iconBtn=new CustomButton();
         iconBtn->m_icon=icon;
 
         iconBtn->setSize(QSize(18,18));
-        iconBtn->setBgColor(QColor(62, 68, 81));
+        iconBtn->setBgColor(QColor());
         iconBtn->setVisibility(Visibility::Always);
         iconBtn->setComponentSide(ComponentSide::Left);
         tab->components_list.push_back(iconBtn);
@@ -84,6 +88,7 @@ TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
 
     }
 
+    // Title text is always present.
     TitleText* title_text=new TitleText();
     title_text->setText(title);
     title_text->setVisibility(Visibility::Always);
@@ -91,12 +96,15 @@ TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
     tab->components_list.push_back(title_text);
     tab->titleText= title_text;
 
+    // index is provisional here (current size, i.e. "will be last"); it gets
+    // reassigned authoritatively for every tab inside layoutTabs().
     tab->index = m_tabs.size();   
     m_tabs_hash.insert(id, tab.get());
     updateTabSize(*tab);
     //setSelectedTab(tab->id);
 
     m_tabs.push_back(std::move(tab));
+    // Only the new tab's index needs (re)layout since prior tabs are unaffected.
     layoutTabs(m_tabs.size() - 1);
     update();
     //limitedPaint(m_tabs.size() - 1);
@@ -106,10 +114,11 @@ TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
 
 
 
-
-
-void TabBarWidget::onCloseButtonHovered(TabId tabId,CustomButton& button){
-    button.setSize(QSize(22,22));
+void TabBarWidget::onCloseButtonHovered(TabId tabId,TabComponents* component){
+    //button.setSize(QSize(22,22));
+    CustomButton* button=qobject_cast<CustomButton*>(component);
+    
+    emit whenCloseButtonMouseEnter(tabId, button);
     auto &tab=m_tabs_hash[tabId];
     updateTabSize(*tab);
     layoutTabs(tab->index);
@@ -117,8 +126,10 @@ void TabBarWidget::onCloseButtonHovered(TabId tabId,CustomButton& button){
 }
 
 
-void TabBarWidget::onCloseButtonHoverLeaved(TabId tabId,CustomButton& button){
-    button.setSize(QSize(18,18));
+void TabBarWidget::onCloseButtonHoverLeaved(TabId tabId,TabComponents* component){
+    //button.setSize(QSize(18,18));
+    CustomButton* button=qobject_cast<CustomButton*>(component);
+    emit whenCloseButtonMouseLeave(tabId, button);
     auto &tab=m_tabs_hash[tabId];
     updateTabSize(*tab);
     layoutTabs(tab->index);
@@ -128,19 +139,19 @@ void TabBarWidget::onCloseButtonHoverLeaved(TabId tabId,CustomButton& button){
 
 
 
-void TabBarWidget:: onCloseButtonPressed(TabId tabID,CustomButton& btn){
-    emit whenCloseButtonPressed(tabID, btn);
+void TabBarWidget:: onCloseButtonPressed(TabId tabID,TabComponents* component){
+    CustomButton* button=qobject_cast<CustomButton*>(component);
+    emit whenCloseButtonPressed(tabID, button);
     removeTab(tabID);
 
 }
 
 
-void TabBarWidget::setCloseButtonIcon(QIcon& icon){
+void TabBarWidget::setCloseButtonIcon(const QIcon& icon){
     if(m_closeButton){
         m_closeButton->setIcon(icon);
     }
 }
-
 
 
 
@@ -326,15 +337,14 @@ void TabBarWidget::setTabCloseble(bool enable){
             m_sharedTabComponents.push_back(m_closeButton);
 
 
-            connect(m_closeButton, &CustomButton::whenHovered,
+            connect(m_closeButton, &CustomButton::whenMouseEnter,
                 this, &TabBarWidget::onCloseButtonHovered);
 
             connect(m_closeButton, &CustomButton::whenPressed,
                 this, &TabBarWidget::onCloseButtonPressed);
 
-            connect(m_closeButton, &CustomButton::whenHovereLeaved,
+            connect(m_closeButton, &CustomButton::whenMouseLeave,
                             this, &TabBarWidget::onCloseButtonHoverLeaved);
-
             }
         /*else {
             components_list.insert(components_list.begin(),m_closeButton);
@@ -352,6 +362,13 @@ void TabBarWidget::setTabCloseble(bool enable){
 
 }
 
+// Recomputes a tab's width from the sum of its visible components (icon,
+// title, close button, etc.), given the tab's current selected/hovered
+// state. Each visible component contributes its own width plus one
+// paddingLeftRight gap; the tab also gets a leading and trailing padding
+// gap. Must be called whenever a tab's selected/hovered state or its
+// component set/content changes, since that changes which components are
+// visible and therefore the total width.
 void TabBarWidget::updateTabSize(Tab& tab){
     QRect rect=tab.rect;
     int width=0;
@@ -364,6 +381,8 @@ void TabBarWidget::updateTabSize(Tab& tab){
     //width += TabBarStyle::paddingLeftRight;
     width += m_style.metrics.paddingLeftRight;
       
+    // Per-tab components (icon, title text, etc.): only count ones that are
+    // actually visible given the tab's current selected/hovered state.
     for (auto component : tab.components_list)
     {
 
@@ -385,6 +404,8 @@ void TabBarWidget::updateTabSize(Tab& tab){
 
     }
 
+    // Shared components (e.g. the close button) applied to every tab; same
+    // visibility rules as above.
     for (auto component: m_sharedTabComponents){
         
         if ((tab.selected || tab.hovered) && (component->getVisibility()==Visibility::HoverAndSelected)){
@@ -405,11 +426,22 @@ void TabBarWidget::updateTabSize(Tab& tab){
         
     }
     
+    // Trailing padding after the last component.
     
     width += m_style.metrics.paddingLeftRight;      
     tab.rect = QRect(rect.x(), 0, width, height());
 
 }
+
+
+void TabBarWidget::updateTabPaint(TabId id){
+
+    auto tab=getTabById(id);
+    updateTabSize(*tab);
+    layoutTabs(tab->index);
+    update();
+}
+ 
 
 
 
@@ -437,6 +469,14 @@ void TabBarWidget::removeTab(TabId id)
 
 
 
+// Positions tabs left-to-right starting from start_index (default 0 = full
+// relayout), reusing each tab's already-computed width (see updateTabSize)
+// and just placing its x. Tabs before start_index are assumed to already be
+// correctly positioned, so passing a later start_index avoids re-laying out
+// tabs that didn't change (e.g. after appending one new tab).
+// As a side effect this also determines which tabs are within the visible
+// viewport ([0, m_viewPortEndX)) and records the first/last visible index,
+// which paintEvent() uses to only paint visible tabs.
 void TabBarWidget::layoutTabs(int start_index)
 {
 
@@ -452,8 +492,12 @@ void TabBarWidget::layoutTabs(int start_index)
     int x;
 
     if (start_index == 0)
+        // Starting from scratch: apply the horizontal scroll offset so
+        // scrolled-past tabs land at negative x (off-screen to the left).
         x = -m_scrollOffset;
     else{
+        // Resuming mid-list: continue immediately after the previous tab,
+        // which is assumed to already be correctly positioned.
         auto &tab=m_tabs[start_index-1];
         x = tab->rect.x() + tab-> rect.width();
         
@@ -463,14 +507,18 @@ void TabBarWidget::layoutTabs(int start_index)
     for (int i = start_index; i < m_tabs.size(); ++i) {
         auto &tab=m_tabs[i];
 
+        // Track the first tab that straddles or is inside the left edge (x<=0)...
         if ((x <= 0) && (0 < x + tab->rect.width())){
             m_firtsVisibleTabIndex=i;
         }
+        // ...and the first tab that straddles or reaches the right edge (viewport end).
         if((x < m_viewPortEndX) && (m_viewPortEndX <= x + tab->rect.width())){
             m_lastVisibleTabIndex=i;
 
         }
     
+        // index is the authoritative source of truth for a tab's position
+        // in m_tabs (addTab/insertTab only set a provisional value).
         tab->index = i;
 
         x += m_style.metrics.tabSpacing;
@@ -479,6 +527,9 @@ void TabBarWidget::layoutTabs(int start_index)
     }
 
 
+    // Guard: if the detected last-visible tab is one of the final two tabs,
+    // just clamp to the actual last tab so a partially-cut-off final tab
+    // still counts as visible (avoids leaving the trailing tab unpainted).
     if (m_lastVisibleTabIndex >=  static_cast<int>(m_tabs.size()) - 2){
         m_lastVisibleTabIndex=m_tabs.size()-1;
         
@@ -489,6 +540,10 @@ void TabBarWidget::layoutTabs(int start_index)
 }
 
 
+// Marks the given tab as selected, deselecting whatever was previously
+// selected first (only one tab can be selected at a time). update_paint
+// lets callers that will trigger their own layout/paint afterward (e.g.
+// placeMovingTab) skip the redundant work here.
 void TabBarWidget::setSelectedTab(TabId id,bool update_paint){
     Tab* tabPtr=getTabById(id);
 
@@ -521,6 +576,10 @@ void TabBarWidget::setSelectedTabAndNotify(TabId id,bool update_paint){
 
 
 
+// Marks the given tab as hovered, clearing any previous hover first. A
+// selected tab is never also marked hovered (selection takes visual
+// priority — see paintTab), even though this function is still called for
+// it so the previous hover gets cleared correctly.
 void TabBarWidget::setHoveredTab(TabId id,bool update_paint){
     
     Tab* tabPtr=getTabById(id);
@@ -542,6 +601,7 @@ void TabBarWidget::setHoveredTab(TabId id,bool update_paint){
     }
     
     if(update_paint){
+        Debug::warn("Not Updateting ....");
         updateTabSize(*tabPtr);
         layoutTabs();
         update();
@@ -550,7 +610,7 @@ void TabBarWidget::setHoveredTab(TabId id,bool update_paint){
 }
 
 void TabBarWidget::setHoveredTabAndNotify(TabId id,bool update_paint){
-    setHoveredTab(id);
+    setHoveredTab(id,update_paint);
     Tab* tabPtr=getTabById(id);
     if (!tabPtr->selected){
         emit whenTabHovered(tabPtr->id,this);
@@ -573,6 +633,7 @@ void TabBarWidget::clearHoveredTab(){
 
 void TabBarWidget::paintEvent(QPaintEvent *event)
 {
+    // -1 means there are no tabs (see layoutTabs) — nothing to paint.
     if(m_firtsVisibleTabIndex == -1)return;
     
     QPainter p(this);
@@ -600,6 +661,11 @@ void TabBarWidget::paintEvent(QPaintEvent *event)
 
 
 
+// Paints a single tab's background, its components (icon/title/close
+// button, filtered by the matching Visibility level), and its border. Which
+// branch runs is mutually exclusive and priority-ordered: hovered beats
+// selected beats plain/background, matching how updateTabSize() decides
+// visibility for HoverAndSelected vs Selected vs Always components.
 void TabBarWidget::paintTab(QPainter &p,Tab &tab)
 {
     QRect rect=tab.rect;
@@ -634,6 +700,9 @@ void TabBarWidget::paintTab(QPainter &p,Tab &tab)
 
 }
 
+// Draws whichever edges are enabled in m_style.borders (a bitmask of
+// BorderSide flags), each edge checked independently so any combination
+// (e.g. Bottom only, or Left|Right) can be configured via the style.
 void TabBarWidget::paintTabBorder(QPainter&p,const QRect &rect,QColor &color){
     
     p.setPen(QPen(color,m_style.metrics.borderThickness));
@@ -662,6 +731,15 @@ void TabBarWidget::paintTabBorder(QPainter&p,const QRect &rect,QColor &color){
 }
 
 
+// Lays out and paints a tab's components left-to-right (ComponentSide::Left,
+// growing rightward from x) and right-to-left (ComponentSide::Right,
+// growing leftward from end_x), then does the same for the shared
+// components (e.g. close button) — which are only drawn at all when the
+// tab is selected or hovered, matching their HoverAndSelected/Selected
+// visibility semantics from updateTabSize().
+// Note: the `v` parameter is currently unused for filtering here (filtering
+// already happened via updateTabSize/visibility state); every component in
+// the tab's list gets positioned and painted.
 void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility v){
     QRect &rect=tab.rect;
     
@@ -734,6 +812,9 @@ void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility v){
 
 
 
+// Finds which tab (if any) contains the given x coordinate. Tabs are laid
+// out left-to-right with strictly increasing x, so their positions are
+// already sorted — this lets us binary search instead of a linear scan.
 TabId TabBarWidget::tabHitTest(int mouseX) const
 {
     //tab pos (x or end_x) is already strored in sorted way
@@ -768,9 +849,14 @@ TabId TabBarWidget::tabHitTest(int mouseX) const
 
 
 
-TabComponents* TabBarWidget::tabComponentsHitTest(QPoint mousePos,int tab_index) {
+// Finds the component (if any) under mousePos within the given tab, checking
+// shared components (e.g. close button) first, then the tab's own
+// components. Components are only hit-testable while their tab is selected
+// or hovered (matching paint/visibility rules), and only if the component
+// itself reports isClickable().
+TabComponents* TabBarWidget::tabComponentsHitTest(QPoint mousePos,TabId tab_id) {
 
-    auto &tab=m_tabs_hash[tab_index];
+    auto &tab=m_tabs_hash[tab_id];
     QRect &rect=tab->rect;
     
     if (!tab->selected && !tab->hovered){
@@ -780,10 +866,17 @@ TabComponents* TabBarWidget::tabComponentsHitTest(QPoint mousePos,int tab_index)
     
     for (int i=0; i < m_sharedTabComponents.size(); i++){
         TabComponents* component=m_sharedTabComponents[i];
-
-        QRect rect_c=component->getRect();
+        Debug::red("------------------------------------");
         
-        if (rect_c.contains(mousePos) && component->isClickable()){
+        qDebug()<<tab->titleText->getText();
+        qDebug()<<"mouse pose : "<<mousePos;
+        qDebug()<<"tab rect : "<<tab->rect.x()<<tab->rect.right();
+        qDebug()<<"com rect : "<<component->getRect().x()<<component->getRect().right();
+        qDebug()<<"id contain : "<<component->getRect().contains(mousePos);
+
+
+        
+        if (component->getRect().contains(mousePos) && component->isClickable()){
             return component;
 
         }
@@ -802,6 +895,16 @@ TabComponents* TabBarWidget::tabComponentsHitTest(QPoint mousePos,int tab_index)
     return nullptr;
 }
 
+// Drives tab reordering by drag. Called continuously while the mouse moves
+// during a left-button drag (once it clears the drag threshold in
+// mouseMoveEvent). Two phases:
+//   1) m_movingTab already set: the drag is in progress — figure out which
+//      side of the tab under the cursor we're closer to and show/update the
+//      drop-position indicator accordingly (no actual reordering yet).
+//   2) m_movingTab not yet set: this is the first move past the threshold —
+//      pull the selected tab out of m_tabs so it stops taking part in
+//      normal layout/paint while being dragged (it's still drawn separately
+//      via the drop indicator until placeMovingTab() reinserts it).
 void TabBarWidget::processTabMove()
 {
     if (m_movingTab){
@@ -819,6 +922,9 @@ void TabBarWidget::processTabMove()
         
         QRect indicatore_rect=rect;
         
+        // Cursor is left of the hovered tab's midpoint -> drop before it;
+        // otherwise -> drop after it. This decides both where the visual
+        // indicator sits and the eventual insertion index.
         if (middleX > m_mousePos.x()){
             indicatore_rect.setX(rect.x()-m_style.metrics.tabSpacing);    
             m_movingTabPlaceIndex=tab->index;
@@ -832,6 +938,8 @@ void TabBarWidget::processTabMove()
         
         indicatore_rect.setWidth(m_style.metrics.tabSpacing);
         
+        // Only force a full repaint when the indicator actually moved to a
+        // new x; otherwise just repaint its (unchanged) rect below.
         if (m_tabPlaceIndicatorRect.x()!=indicatore_rect.x()){
 
             update();
@@ -843,6 +951,8 @@ void TabBarWidget::processTabMove()
         return;
     }
 
+    // Older approach (kept for reference): move the selected tab's rect
+    // directly by the mouse delta instead of detaching it into m_movingTab.
     //QRect oldRect = m_selectedTab->rect;
     //int deltaX = m_mousePos.x() - m_mouseLeftPressedPos.x();
     //m_mouseLeftPressedPos = m_mousePos;
@@ -851,6 +961,10 @@ void TabBarWidget::processTabMove()
     
     //m_movingTab=m_selectedTab;
     
+    // First move past the drag threshold: detach the selected tab from
+    // m_tabs/m_tabs_hash into m_movingTab so the remaining tabs re-flow to
+    // fill the gap; the detached tab is reinserted by placeMovingTab() on
+    // mouse release.
     m_movingTab = std::move(m_tabs[m_selectedTab->index]);
     m_tabs.erase(m_tabs.begin()+m_movingTab->index);
     m_tabs_hash.remove(m_movingTab->id);
@@ -868,6 +982,9 @@ void TabBarWidget::mouseMoveEvent(QMouseEvent *event)
     
     if (m_isMouseLeftPressed){
 
+        // Manhattan-distance drag threshold: ignore tiny jitters right after
+        // the press and only treat it as an intentional drag once the
+        // cursor has moved far enough from where the button went down.
         const int distance =
             std::abs(m_mousePos.x() - m_mouseLeftPressedPos.x()) +
             std::abs(m_mousePos.y() - m_mouseLeftPressedPos.y());
@@ -877,16 +994,23 @@ void TabBarWidget::mouseMoveEvent(QMouseEvent *event)
         if (distance < dragThreshold)
             return;
 
+        // A drag is happening: cancel the pending hover-detection debounce
+        // (dragging shouldn't trigger hover processing) and drive reordering.
         m_debouncerMouseMove->stop();
         processTabMove();
 
         return;
     }
 
+    // Not dragging: debounce hover/tooltip processing so it doesn't run on
+    // every single mouse-move event, only once movement settles.
     m_debouncerMouseMove->start();
 }
 
 
+// Reinserts the tab that was detached in processTabMove() at the drop index
+// computed while dragging (m_movingTabPlaceIndex), re-selects it, and clears
+// all drag-related state. Called on mouse release.
 void TabBarWidget::placeMovingTab(){
     
     if (!m_movingTab){
@@ -912,6 +1036,10 @@ void TabBarWidget::placeMovingTab(){
 
 }
 
+// Debounced hover-detection: runs once mouse movement settles (see the
+// debouncer set up in the constructor / restarted in mouseMoveEvent).
+// Updates which component is mouse-over'd (firing enter/leave callbacks)
+// and which tab is hovered.
 void TabBarWidget::processMouseMove(){
 
     int id = tabHitTest(m_mousePos.x());
@@ -921,17 +1049,21 @@ void TabBarWidget::processMouseMove(){
     TabComponents* component=tabComponentsHitTest(m_mousePos,id);
     
     if (component){
-        if (component->isMouseOver()){return;}    
-            m_mouseOveredComponent=component;
-            component->setMouseOver(true);
-            component->whenMouseEnter(id,*component);
+        if (component->isMouseOver()){
+            return;
+        }    
+        Debug::info(" Mouse Over On Component : ",id);
+        m_mouseOveredComponent=component;
+        component->setMouseOver(true);
+        component->whenMouseEnter(id,component);
     }
 
     else {
         if (m_mouseOveredComponent){
+            Debug::info(" Mouse Leave On Component : ",id);
             
             m_mouseOveredComponent->setMouseOver(false);
-            m_mouseOveredComponent->whenMouseLeave(id, *m_mouseOveredComponent);
+            m_mouseOveredComponent->whenMouseLeave(id, m_mouseOveredComponent);
             m_mouseOveredComponent=nullptr;            
         }
 
@@ -950,7 +1082,7 @@ void TabBarWidget::mousePressEvent(QMouseEvent *event)
 
     TabComponents* component=tabComponentsHitTest(m_mousePos,id);
     if (component){
-        component->whenPressed(id,*component);
+        component->whenPressed(id,component);
         return;
     }
 
@@ -1010,6 +1142,9 @@ void TabBarWidget::wheelEvent(QWheelEvent *event)
     // Clamp scroll offset
     m_scrollOffset = qMax(0, m_scrollOffset);
     
+    // Scrolling moves tab positions under the cursor, so any current hover
+    // state is stale — clear it; processMouseMove() will re-detect hover
+    // against the new positions on the next mouse move.
     if (m_hoveredTab){
         m_hoveredTab->hovered=false;
         updateTabSize(*m_hoveredTab);

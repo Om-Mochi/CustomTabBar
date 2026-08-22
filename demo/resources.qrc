@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/zoom_out.png</file>
+        <file>icons/error.png</file>
+        <file>icons/collapse.png</file>
+        <file>icons/close_orange_icon.png</file>
+        <file>icons/close_icon.png</file>
+    </qresource>
+</RCC>

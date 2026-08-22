@@ -1,6 +1,5 @@
 #pragma  once
-#include "TabComponents.h"
-#include "TabBarStyle.h"
+#include "TabBar/TabComponents.h"
 
 #include <qcolor.h>
 #include <qglobal.h>
@@ -18,6 +17,7 @@ class CustomButton:public TabComponents
     Q_OBJECT
 
 public:
+    // Small icon-bearing component used for tab affordances like close buttons.
     CustomButton(QObject* parent=nullptr);
 
     // Icon
@@ -43,11 +43,17 @@ public:
     // Hover state
     bool isHovered() const;
 
+    void setIcon(QIcon& icon);
+    QIcon getIcon();
+    
+    void setBgColor(QColor& color);
+    QColor getBgColor();
 
 
     void setSize(QSize size) override;
     QSize getSize() const override ;
 
+    // Paints the optional background and icon inside the assigned rect.
     void paint(QPainter& p) override;
     
     ComponentSide getComponentSide() const override;
@@ -63,17 +69,13 @@ public:
     bool isClickable()override;
     
 
-signals:    
-    void whenPressed(int tabId,CustomButton& btn);
-    void whenHovered(int tabId,CustomButton& btn);
-    void whenHovereLeaved(int tabId,CustomButton& btn);
-
     
 
 
 private:
 
     friend class TabBarWidget;
+    // TabBarWidget owns placement and event wiring for these shared tab components.
     TabBarWidget* m_ptabbar;
     QIcon m_icon;
     QColor m_bgColor;

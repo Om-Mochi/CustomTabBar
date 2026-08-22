@@ -1,6 +1,6 @@
 
 
-#include "TabComponents.h"
+#include "TabBar/TabComponents.h"
 #include <qobject.h>
 
 
