@@ -85,10 +85,10 @@ void TitleText::setSize(QSize size){
 }
 
 void TitleText::setClickable(bool enable){
-    clickable=enable;
+    m_clickable=enable;
 
 }
-bool TitleText::isClickable(){return clickable;}
+bool TitleText::isClickable(){return m_clickable;}
     
 
 ComponentSide TitleText::getComponentSide()const{
@@ -117,9 +117,24 @@ void TitleText::setMouseOver(bool f) {
     m_mouseOver=f;
 }
 
+void TitleText::hide(){
+    m_hidden=true;
+}
+void TitleText::show(){
+    m_hidden=false;
+}
+bool TitleText::isHidden(){
+    return m_hidden;
+}
+
+void TitleText::setComponentType(ComponentType compo_type){
+    m_component_type=compo_type;
+}
+ComponentType TitleText::getComponentType(){ return m_component_type;}
 
 void TitleText::paint(QPainter& p){
     
+    if(isHidden())return;
     p.setPen(m_textColor);
     p.setFont(m_font);
     

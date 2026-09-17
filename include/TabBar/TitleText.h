@@ -16,27 +16,21 @@ class TitleText : public TabComponents
 public:
     explicit TitleText();
 
-    // Text
     void setText(const QString &text);
     const QString getText() ;
 
-    // Font
     void setFont(const QFont &font);
     const QFont &getFont() const;
 
-    // Text Color
     void setTextColor(const QColor &color);
     const QColor &getTextColor() const;
 
-    // Elide (optional)
     void setElideMode(Qt::TextElideMode mode);
     Qt::TextElideMode getElideMode() const;
 
-    // Alignment
     void setAlignment(Qt::Alignment alignment);
     Qt::Alignment getAlignment() const;
 
-    // Visibility
     void setVisibility(Visibility v = Visibility::Always) override;
     Visibility getVisibility() const override;
 
@@ -60,6 +54,13 @@ public:
     void setClickable(bool enable=true)override;
     bool isClickable()override;
     
+    void hide()override;
+    void show()override;
+    bool isHidden()override;
+
+    void setComponentType(ComponentType compo_type)override;
+    ComponentType getComponentType()override;
+
 
 signals:
     void textChanged(int tabId, TitleText &text);
@@ -71,11 +72,12 @@ private:
     QColor m_textColor = Qt::white;
     Qt::Alignment m_alignment = Qt::AlignVCenter | Qt::AlignLeft;
     ComponentSide m_side=ComponentSide::Left;
-
+    ComponentType m_component_type;
     Qt::TextElideMode m_elideMode = Qt::ElideRight;
     Visibility m_visibility = Visibility::Always;
     bool m_mouseOver=false;
     QRect m_rect=QRect();
-    bool clickable=false;
+    bool m_clickable=false;
+    bool m_hidden=false;
 
 };

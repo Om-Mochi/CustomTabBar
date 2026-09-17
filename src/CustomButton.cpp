@@ -79,7 +79,6 @@ QRect CustomButton::getRect()  const {
 
 void CustomButton::setRect(QRect rect){
     m_rect=rect;
-    qDebug()<<"Compo Size Seted :- "<<rect.x()<<rect.right();
 
 }
 
@@ -101,10 +100,10 @@ void CustomButton::setComponentSide(ComponentSide side){
 
 
 void CustomButton::setClickable(bool enable){
-    clickable=enable;
+    m_clickable=enable;
 }
 
-bool CustomButton::isClickable(){return clickable;}
+bool CustomButton::isClickable(){return m_clickable;}
     
 
 void CustomButton::setIcon(QIcon& icon){
@@ -123,8 +122,28 @@ QColor CustomButton::getBgColor(){
 
 }
 
+void CustomButton::hide(){
+    m_hidden=true;
+}
+
+void CustomButton::show(){
+    m_hidden=false;
+}
+
+bool CustomButton::isHidden(){
+    return m_hidden;
+}
+
+
+void CustomButton::setComponentType(ComponentType compo_type){
+    m_component_type=compo_type;
+}
+ComponentType CustomButton::getComponentType(){ return m_component_type;}
+
 
 void CustomButton::paint(QPainter& p){
+    if(isHidden())return;
+
     if (m_bgColor.isValid()){
     
         p.fillRect(m_rect,m_bgColor);

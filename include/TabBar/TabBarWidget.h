@@ -2,10 +2,12 @@
 
 #pragma once
 
-#include "TabBar/TabBarStyle.h"
-#include "TabBar/CustomButton.h"
 #include "TabBar/TabComponents.h"
-#include "TabBar/TitleText.h"
+#include "TabBarStyle.h"
+#include "TabBar/TabComponents.h"
+
+#include "CustomButton.h"
+#include "TitleText.h"
 #include <QWidget>
 #include <QIcon>
 #include <QVector>
@@ -14,7 +16,7 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 #include <QEvent>
-#include <atomic>
+
 #include <cstdint>
 #include <memory>
 #include <qcolor.h>
@@ -41,12 +43,9 @@ constexpr TabId InvalidTabId = std::numeric_limits<TabId>::max();
 
 struct Tab
 {
-    // Stable id used by the public API; index changes when tabs are reordered.
     TabId id=InvalidTabId;
     int index = -1;
 
-
-    // Cached geometry for hit testing and painting.
     QRect rect;
 
     bool hovered = false;
@@ -76,15 +75,13 @@ public:
     //void limitedPaint(int start_index=-1);
     bool isValidTabId(TabId id);
 
-    // Recompute a tab's width from its visible components and current style.
-
     void updateTabPaint(TabId id);
 
 //setters    
 public:
 
-    void setSelectedTab(TabId id,bool update_paint=true);
-    void setHoveredTab(TabId id,bool update_paint=true);
+    void setTabSelected(TabId id,bool update_paint=true);
+    void setTabHovered(TabId id,bool update_paint=true);
     void clearHoveredTab();
     void setTabCloseble(bool enable=true);
     void setCloseButtonIcon(const QIcon& icon);
@@ -97,6 +94,7 @@ public:
     void setTabComponent(TabId id,TabComponents *component,ComponentSide side=ComponentSide::Right);
     void setSharedTabComponent(TabComponents *component,ComponentSide side=ComponentSide::Right);
     void setTabData(TabId id, const QVariant& data);
+    void setTabBarStyle(TabBarStyle& style);
     
 //getters
 public:
@@ -119,11 +117,13 @@ public:
     Tab* getTabById(TabId id);
     Tab* getSelectedTab();
 
-
+    ComponentType initComponentType();
+    TabComponents* getTabComponentByComponentType(TabId tab_id,ComponentType component_type);
 
     CustomButton* getCloseButton();
     QVariant getTabData(TabId id);
-    static TabBarStyle m_style;
+
+    TabBarStyle getTabBarStyle();
     
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -142,23 +142,31 @@ private:
     void paintTabComponents(QPainter &p,Tab& tab,Visibility v);
     void paintTabBorder(QPainter&p,const QRect &rect,QColor &color);
     //void drawText(QPainter &p,const Tab &tab);
+    void scrollTabs(int direction);
 
-    void layoutTabs(int start_index=-1);
     void paintTab(QPainter &p,  Tab &tab);
-
+    
     TabId tabHitTest(int mouseX) const;
     
     TabComponents* tabComponentsHitTest(QPoint mousePose,TabId tab_id);
+    
+    void layoutTabs(int start_index=-1);
+    void layoutVisibleTabsOnly();
+    void findAndSetFirstVisibleTab(Tab& cur_tab);
+    void adjustVisibleLayoutForTabSizeChange(int source_tab_index,int diff_value=0);
+
     void updateTabSize(Tab& tab);
     void updateVisibleTabSizes(int start_index = -1);
 
     void updateComponentRect(TabComponents* component,QRect& tab_rect);
-
+    void updateComponentShowOrHideState(TabId tab_id);
     void processTabMove();
     void placeMovingTab();
 
-    void setSelectedTabAndNotify(TabId id,bool update_paint=true);
-    void setHoveredTabAndNotify(TabId id,bool update_paint=true);
+    void setTabSelectedAndNotify(TabId id,bool update_paint=true);
+    void setTabHoveredAndNotify(TabId id,bool update_paint=true);
+    void updateTabIndexes();
+    void adjustTabScrollOnTabSelection(Tab& tab);
 
 
 public slots:
@@ -192,7 +200,7 @@ private:
     
     CustomButton* m_closeButton=nullptr;
 
-    TabComponents* m_mouseOveredComponent=nullptr;
+    TabComponents* m_mouseOveredComponent=nullptr;  
     
     QRect dirtyTabRect;
 
@@ -200,8 +208,8 @@ private:
     Tab *m_selectedTab = nullptr;
     Tab *m_hoveredTab = nullptr;
     Tab *m_dirtyTab = nullptr;
-    
-    
+    static TabBarStyle m_style;
+
 
     std::unique_ptr<Tab> m_movingTab=nullptr;    
 
@@ -209,23 +217,32 @@ private:
     QPoint m_mouseLeftPressedPos=QPoint();
     TabId m_nextId = 100;
 
+    ComponentType m_nextComponentType = 0;
+
     int m_paintedSpace=-1;
 
     int m_firtsVisibleTabIndex = -1;
     int m_lastVisibleTabIndex = -1;
 
     int m_viewPortX = 0;
-    int m_viewPortEndX;
+    int m_viewPortRight;
     int m_scrollOffset = 0;
     int m_targetIndex = -1;
 
     int m_prevTabHitTestId=-1;
     
     int m_scrollAmount = 20;
+    int m_scrollValue = 0;
+
     QPoint m_mousePos=QPoint();
 
     QRect m_tabPlaceIndicatorRect=QRect();
 
     int m_movingTabPlaceIndex=-1 ;
+
+    ComponentType m_CloseButtonType;
+    ComponentType m_TabIconType;
+    ComponentType m_TitleTextType;
+
 
 };

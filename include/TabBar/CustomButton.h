@@ -17,30 +17,23 @@ class CustomButton:public TabComponents
     Q_OBJECT
 
 public:
-    // Small icon-bearing component used for tab affordances like close buttons.
     CustomButton(QObject* parent=nullptr);
 
-    // Icon
     void setIcon(const QIcon &icon);
     const QIcon &getIcon() const;
 
-    // Background color
     void setBgColor(const QColor &color);
     const QColor &getBgColor() const;
 
-    // Border color
     void setBorderColor(const QColor &color);
     const QColor &getBorderColor() const;
 
-    // Border thickness
     void setBorderThickness(int thickness);
     int getBorderThickness() const;
 
-    // Visibility
     void setVisibility(Visibility v = Visibility::Always) override;
     Visibility getVisibility() const override;
 
-    // Hover state
     bool isHovered() const;
 
     void setIcon(QIcon& icon);
@@ -53,7 +46,6 @@ public:
     void setSize(QSize size) override;
     QSize getSize() const override ;
 
-    // Paints the optional background and icon inside the assigned rect.
     void paint(QPainter& p) override;
     
     ComponentSide getComponentSide() const override;
@@ -68,14 +60,16 @@ public:
     void setClickable(bool enable=true)override;
     bool isClickable()override;
     
+    void hide()override;
+    void show()override;
+    bool isHidden()override;
 
-    
-
+    void setComponentType(ComponentType compo_type)override;
+    ComponentType getComponentType()override;
 
 private:
 
     friend class TabBarWidget;
-    // TabBarWidget owns placement and event wiring for these shared tab components.
     TabBarWidget* m_ptabbar;
     QIcon m_icon;
     QColor m_bgColor;
@@ -85,9 +79,11 @@ private:
     QSize m_size=QSize(18,18);
     bool m_hovered = false;
     ComponentSide m_side=ComponentSide::Left;
-    
+    ComponentType m_component_type;
     Visibility m_visibility = Visibility::Always;
     bool m_mouseOver=false;
     QRect m_rect;
-    bool clickable=true;
+    bool m_clickable=true;
+    bool m_hidden=true;
+
 };
