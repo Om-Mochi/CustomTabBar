@@ -29,6 +29,7 @@
 #include <qpoint.h>
 #include <qregion.h>
 #include <qsize.h>
+#include <qtimer.h>
 #include <qtmetamacros.h>
 #include <qwindowdefs.h>
 #include <qstyle.h>
@@ -55,16 +56,21 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     m_TitleTextType=initComponentType();
 
 
-    m_debouncerMouseMove=new QTimer();
+    m_debouncerMouseMove=new QTimer(this);
     m_debouncerMouseMove->setSingleShot(true);
     m_debouncerMouseMove->setInterval(100);
+    
 
     connect(m_debouncerMouseMove, &QTimer::timeout,
             this, &TabBarWidget::processMouseMove);
-
-        }
-
-
+            
+    m_autoTabScrollTimer=new QTimer(this);
+    
+    connect(m_autoTabScrollTimer, &QTimer::timeout,
+            this, &TabBarWidget::autoTabScrollWhenTabMoving);
+        
+            
+}
 
 
 // Creates a new Tab, wires up its icon/title components, appends it to the
@@ -703,7 +709,7 @@ void TabBarWidget::layoutVisibleTabsOnly(){
     fvtRect.setX(firstVisibleTab->rect.x() + m_scrollValue);
     fvtRect.setRight(firstVisibleTab->rect.right() + m_scrollValue); 
     
-    if ((fvtRect.x() <= 0) && (0 < fvtRect.right())){
+    if (((fvtRect.x()-m_style.metrics.tabSpacing) <= 0) && (0 < fvtRect.right())){
     }
     else {
         //if positive 
@@ -711,6 +717,7 @@ void TabBarWidget::layoutVisibleTabsOnly(){
 
             if (m_firtsVisibleTabIndex-1 < 0){
                 m_firtsVisibleTabIndex=0;
+                m_indicatorColor=m_style.colors.outOfViewPortIndicatore;
                 return;
             }
             auto& prevTab = m_tabs[m_firtsVisibleTabIndex - 1];
@@ -723,8 +730,15 @@ void TabBarWidget::layoutVisibleTabsOnly(){
             m_firtsVisibleTabIndex -= 1;
         }
         else if (m_scrollValue <= -1){
+            if (m_firtsVisibleTabIndex + 1 > total_tabs - 1){
+                // Already at the last tab — nothing further to reveal.
+                m_firtsVisibleTabIndex = total_tabs - 1;
+                m_indicatorColor = m_style.colors.outOfViewPortIndicatore;
+                m_scrollValue = 0;
+                return;
+            }
             m_firtsVisibleTabIndex += 1;
-        }
+}
         
     }
     
@@ -732,29 +746,35 @@ void TabBarWidget::layoutVisibleTabsOnly(){
 
     if (m_lastVisibleTabIndex > (total_tabs-1)){
         m_lastVisibleTabIndex=total_tabs-1;
+        m_indicatorColor=m_style.colors.outOfViewPortIndicatore;
     }
 
-    if (m_tabs[m_lastVisibleTabIndex]->rect.right() < m_viewPortRight){
+    if ((m_tabs[m_lastVisibleTabIndex]->rect.right() + m_style.metrics.tabSpacing) < m_viewPortRight){
         if (m_scrollValue <= 1){
+            m_indicatorColor=m_style.colors.outOfViewPortIndicatore;
+            Debug::brightRed("Out Of Bound......");
             m_scrollValue=0;
         }
     }
-    
+
+
     x=m_tabs[m_firtsVisibleTabIndex]->rect.x() + m_scrollValue;
     x-=m_style.metrics.tabSpacing;
+    Debug::brightYellow(" x :",x);
+    Debug::brightBlue("Scroll Val : ",m_scrollValue);
 
-    for(int i=m_firtsVisibleTabIndex;
-        i <= (total_tabs-1);++i){
+    for(int i=m_firtsVisibleTabIndex;i <= (total_tabs-1);++i){
 
         auto& tab=m_tabs[i];
         
         x+=m_style.metrics.tabSpacing;
+
         tab->rect=QRect(x, 0, tab->rect.width() ,this->height());
 
         m_lastVisibleTabIndex=i;
         
 
-        if((tab->rect.x() < m_viewPortRight) && (m_viewPortRight <= tab->rect.right())){
+        if((tab->rect.x() < m_viewPortRight) && (m_viewPortRight <= (tab->rect.right()+m_style.metrics.tabSpacing))){
             break;
         }
 
@@ -899,7 +919,7 @@ void TabBarWidget::adjustTabScrollOnTabSelection(Tab& target_tab){
         target_tab.rect.moveLeft(0);
 
         for (int i=m_lastVisibleTabIndex;i<=target_tab.index;++i){
-            scrollTabs(1);
+            scrollTabs(DirectionRight);
 
             if((target_tab.rect.x()==0) || (target_tab.rect.right()>m_viewPortRight)){
                 i=0;
@@ -992,7 +1012,7 @@ void TabBarWidget::paintEvent(QPaintEvent *event)
     }
 
     if (m_movingTab && (!m_tabPlaceIndicatorRect.isNull())){
-        p.fillRect(m_tabPlaceIndicatorRect,m_style.colors.placeTabIndicatore);
+        p.fillRect(m_tabPlaceIndicatorRect,m_indicatorColor);
         
     }
 }
@@ -1257,7 +1277,35 @@ TabComponents* TabBarWidget::tabComponentsHitTest(QPoint mousePos,TabId tab_id) 
 void TabBarWidget::processTabMove()
 {
     if (m_movingTab){
+       
+         
+        direction=DirectionNone;
+
+        if ((m_mousePos.x() >= ViewPortLeft) && (m_mousePos.x() <= AutoScrollEdgeWidth)){
+            direction=DirectionLeft;
+            m_tabPlaceIndicatorRect.moveLeft(ViewPortLeft);
+            m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
+
+            m_autoTabScrollTimer->start(AutoScrollInterval);
+            return;
+        }   
         
+        else if ((m_mousePos.x() >= (m_viewPortRight - AutoScrollEdgeWidth))
+            && (m_mousePos.x() <= m_viewPortRight)
+            ){
+            direction=DirectionRight;
+
+            m_tabPlaceIndicatorRect.moveLeft(m_viewPortRight - m_style.metrics.tabSpacing);
+            m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
+        
+            m_autoTabScrollTimer->start(AutoScrollInterval);
+            return;
+        }
+
+        else {
+            m_autoTabScrollTimer->stop();
+            direction=DirectionNone;
+        }
 
         int id= tabHitTest(m_mousePos.x());
         
@@ -1291,11 +1339,14 @@ void TabBarWidget::processTabMove()
         if (m_tabPlaceIndicatorRect.x()!=indicatore_rect.x()){
 
             update();
-            m_tabPlaceIndicatorRect=indicatore_rect;            
+            m_tabPlaceIndicatorRect=indicatore_rect;
         }
+
+        m_indicatorColor=m_style.colors.placeTabIndicatore;
         
         update(indicatore_rect);
-        
+
+
         return;
     }
 
@@ -1325,6 +1376,24 @@ void TabBarWidget::processTabMove()
     
 }
 
+void TabBarWidget::autoTabScrollWhenTabMoving(){
+
+    m_scrollAmount=5;
+    if (direction == DirectionLeft){
+        scrollTabs(DirectionLeft);
+    }
+    
+    if (direction==DirectionRight){
+        scrollTabs(DirectionRight);
+    }
+
+    if(direction==DirectionNone){
+        m_autoTabScrollTimer->stop();
+    }
+    m_scrollAmount=ScrollAmount;
+
+}
+
 void TabBarWidget::mouseMoveEvent(QMouseEvent *event)
 {
     m_mousePos=event->pos();
@@ -1338,9 +1407,9 @@ void TabBarWidget::mouseMoveEvent(QMouseEvent *event)
             std::abs(m_mousePos.x() - m_mouseLeftPressedPos.x()) +
             std::abs(m_mousePos.y() - m_mouseLeftPressedPos.y());
 
-        constexpr int dragThreshold = 10;
 
-        if (distance < dragThreshold)
+
+        if (distance < DragThreshold)
             return;
 
         // A drag is happening: cancel the pending hover-detection debounce
@@ -1361,6 +1430,7 @@ void TabBarWidget::mouseMoveEvent(QMouseEvent *event)
 // computed while dragging (m_movingTabPlaceIndex), re-selects it, and clears
 // all drag-related state. Called on mouse release.
 void TabBarWidget::placeMovingTab(){
+    m_autoTabScrollTimer->stop();
     
     if (!m_movingTab){
         return;
@@ -1526,12 +1596,14 @@ void TabBarWidget::scrollTabs(int direction)
 
 void TabBarWidget::wheelEvent(QWheelEvent *event)
 {
+    direction=DirectionNone;
     if (event->angleDelta().y() > 0) {
-        scrollTabs(-1);
+        scrollTabs(DirectionLeft);
     }
     else if (event->angleDelta().y() < 0) {
-        scrollTabs(1);
+        scrollTabs(DirectionRight);
     }
+    
 }
 
 

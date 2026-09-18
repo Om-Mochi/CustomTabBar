@@ -33,6 +33,10 @@ struct TabBarStyle
         QColor hoverTitle = Qt::white;
         
         QColor placeTabIndicatore = QColor("#93ffbc");
+        QColor autoScrollEdgeIndicatore = QColor("#cdff93");
+        QColor outOfViewPortIndicatore = QColor("#fd5d51");
+
+
         
     } colors;
 

@@ -30,6 +30,7 @@
 #include <qpainter.h>
 #include <qpoint.h>
 #include <qsize.h>
+#include <qtimer.h>
 #include <qtmetamacros.h>
 #include <qwindowdefs.h>
 
@@ -136,6 +137,7 @@ protected:
 
 
 private:
+    void paintTab(QPainter &p,  Tab &tab);
     void paintSelectedTab(QPainter &p, const QRect &rect);
     void paintHoveredTab(QPainter &p, const QRect &rect);
     void paintBgTab(QPainter &p, const QRect &rect);
@@ -144,7 +146,6 @@ private:
     //void drawText(QPainter &p,const Tab &tab);
     void scrollTabs(int direction);
 
-    void paintTab(QPainter &p,  Tab &tab);
     
     TabId tabHitTest(int mouseX) const;
     
@@ -167,7 +168,7 @@ private:
     void setTabHoveredAndNotify(TabId id,bool update_paint=true);
     void updateTabIndexes();
     void adjustTabScrollOnTabSelection(Tab& tab);
-
+    void autoTabScrollWhenTabMoving();
 
 public slots:
     void processMouseMove();
@@ -184,6 +185,21 @@ signals:
     void whenCloseButtonMouseEnter(TabId tabId,CustomButton* btn);
     void whenCloseButtonPressed(TabId tabId,CustomButton* button);
     void whenCloseButtonMouseLeave(TabId tabId,CustomButton* button);
+
+
+private:
+    static constexpr int AutoScrollEdgeWidth = 30;
+    static constexpr int AutoScrollInterval = 8;
+    static constexpr int DragThreshold = 10;
+    static constexpr int ScrollAmount = 20;
+
+    static constexpr int DirectionLeft=-1;
+    static constexpr int DirectionRight=1;
+    static constexpr int DirectionNone=0;
+
+    static constexpr int ViewPortLeft=0;
+            
+
 
 private:
 
@@ -216,8 +232,13 @@ private:
     bool m_isMouseLeftPressed=false;
     QPoint m_mouseLeftPressedPos=QPoint();
     TabId m_nextId = 100;
-
     ComponentType m_nextComponentType = 0;
+
+    QTimer* m_autoTabScrollTimer=nullptr;
+
+
+
+    int direction=DirectionNone;
 
     int m_paintedSpace=-1;
 
@@ -231,13 +252,13 @@ private:
 
     int m_prevTabHitTestId=-1;
     
-    int m_scrollAmount = 20;
+    int m_scrollAmount = ScrollAmount;
     int m_scrollValue = 0;
 
     QPoint m_mousePos=QPoint();
 
     QRect m_tabPlaceIndicatorRect=QRect();
-
+    QColor m_indicatorColor;
     int m_movingTabPlaceIndex=-1 ;
 
     ComponentType m_CloseButtonType;
