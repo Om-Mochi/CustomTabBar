@@ -1027,6 +1027,24 @@ void TabBarWidget::clearHoveredTab(){
     
 }
 
+
+void TabBarWidget::createTabAsPixmap(TabId tabId){
+
+    if(!isValidTabId(tabId))return;
+
+    auto tab=getTabById(tabId);
+
+    QPixmap pix(tab->rect.size());
+    pix.fill(Qt::transparent);
+
+    QPainter painter(&pix);
+
+    paintTab(painter, *tab);
+
+    tab->tabPix=pix;
+    
+}
+
 void TabBarWidget::paintEvent(QPaintEvent *event)
 {
     // -1 means there are no tabs (see layoutTabs) — nothing to paint.
@@ -1078,7 +1096,6 @@ void TabBarWidget::paintTab(QPainter &p,Tab &tab)
 
         p.fillRect(rect,m_style.colors.selected);
         paintTabComponents(p, tab, Visibility::Activated);
-
         paintTabBorder(p, rect, m_style.colors.selectedBorder);
         
     }

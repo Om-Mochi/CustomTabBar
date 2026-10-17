@@ -26,6 +26,7 @@
 #include <qmap.h>
 #include <qobject.h>
 #include <qpainter.h>
+#include <qpicture.h>
 #include <qpoint.h>
 #include <qsize.h>
 #include <qtmetamacros.h>
@@ -52,6 +53,8 @@ struct Tab
     QVariant data;
     // Per-tab components such as icon, title, or custom widgets.
     std::vector<Component*> components_list;
+
+    QPixmap tabPix;
 
     CustomButton* tabIcon=nullptr;
     TitleText* titleText=nullptr;
@@ -147,6 +150,7 @@ private:
     //void drawText(QPainter &p,const Tab &tab);
     void scrollTabs(int direction);
 
+    void createTabAsPixmap(TabId tabId);
     
     TabId tabHitTest(int mouseX) const;
     
