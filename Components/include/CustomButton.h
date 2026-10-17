@@ -1,5 +1,5 @@
 #pragma  once
-#include "TabBar/TabComponents.h"
+#include "ComponentInterface.h"
 
 #include <qcolor.h>
 #include <qglobal.h>
@@ -12,7 +12,7 @@
 #include <qwindowdefs.h>
 
 class TabBarWidget;
-class CustomButton:public TabComponents
+class CustomButton:public Component
 {
     Q_OBJECT
 
@@ -60,6 +60,13 @@ public:
     void setClickable(bool enable=true)override;
     bool isClickable()override;
     
+    void setToggleState(bool toggle_state=false)override;
+    void flipToggleState()override;
+
+    bool getToggleState()override;
+
+
+
     void hide()override;
     void show()override;
     bool isHidden()override;
@@ -70,7 +77,6 @@ public:
 private:
 
     friend class TabBarWidget;
-    TabBarWidget* m_ptabbar;
     QIcon m_icon;
     QColor m_bgColor;
     QColor m_borderColor;
@@ -85,5 +91,5 @@ private:
     QRect m_rect;
     bool m_clickable=true;
     bool m_hidden=true;
-
+    bool toggle_state=true;
 };

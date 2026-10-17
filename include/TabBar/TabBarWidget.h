@@ -2,10 +2,8 @@
 
 #pragma once
 
-#include "TabBar/TabComponents.h"
 #include "TabBarStyle.h"
-#include "TabBar/TabComponents.h"
-
+#include "ComponentInterface.h"
 #include "CustomButton.h"
 #include "TitleText.h"
 #include <QWidget>
@@ -30,7 +28,6 @@
 #include <qpainter.h>
 #include <qpoint.h>
 #include <qsize.h>
-#include <qtimer.h>
 #include <qtmetamacros.h>
 #include <qwindowdefs.h>
 
@@ -54,7 +51,7 @@ struct Tab
     
     QVariant data;
     // Per-tab components such as icon, title, or custom widgets.
-    std::vector<TabComponents*> components_list;
+    std::vector<Component*> components_list;
 
     CustomButton* tabIcon=nullptr;
     TitleText* titleText=nullptr;
@@ -84,6 +81,7 @@ public:
     void setTabSelected(TabId id,bool update_paint=true);
     void setTabHovered(TabId id,bool update_paint=true);
     void clearHoveredTab();
+    void clearSelectedTab();
     void setTabCloseble(bool enable=true);
     void setCloseButtonIcon(const QIcon& icon);
 
@@ -92,11 +90,11 @@ public:
     void setTabIcon(TabId id,const QIcon& icon);
     void setTabRect(TabId id,const QRect& rect);
 
-    void setTabComponent(TabId id,TabComponents *component,ComponentSide side=ComponentSide::Right);
-    void setSharedTabComponent(TabComponents *component,ComponentSide side=ComponentSide::Right);
+    void setTabComponent(TabId id,Component *component,ComponentSide side=ComponentSide::Right);
+    void setSharedTabComponent(Component *component,ComponentSide side=ComponentSide::Right);
     void setTabData(TabId id, const QVariant& data);
     void setTabBarStyle(TabBarStyle& style);
-    
+    void setCloseButtonType(ComponentType type);
 //getters
 public:
     
@@ -118,14 +116,17 @@ public:
     Tab* getTabById(TabId id);
     Tab* getSelectedTab();
 
-    ComponentType initComponentType();
-    TabComponents* getTabComponentByComponentType(TabId tab_id,ComponentType component_type);
+    static ComponentType initComponentType();
+    Component* getTabComponentByComponentType(TabId tab_id,ComponentType component_type);
 
     CustomButton* getCloseButton();
     QVariant getTabData(TabId id);
 
     TabBarStyle getTabBarStyle();
     
+    bool isTabSelected(const TabId tab_id);
+    bool isTabHovered(const TabId tab_id);
+
 protected:
     void paintEvent(QPaintEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
@@ -149,33 +150,39 @@ private:
     
     TabId tabHitTest(int mouseX) const;
     
-    TabComponents* tabComponentsHitTest(QPoint mousePose,TabId tab_id);
+    Component* tabComponentsHitTest(QPoint mousePose,TabId tab_id);
     
     void layoutTabs(int start_index=-1);
     void layoutVisibleTabsOnly();
     void findAndSetFirstVisibleTab(Tab& cur_tab);
-    void adjustVisibleLayoutForTabSizeChange(int source_tab_index,int diff_value=0);
+    void adjustVisibleLayoutOnTabSizeChange(int source_tab_index,int diff_value=0);
 
     void updateTabSize(Tab& tab);
     void updateVisibleTabSizes(int start_index = -1);
 
-    void updateComponentRect(TabComponents* component,QRect& tab_rect);
+    void updateComponentRect(Component* component,QRect& tab_rect);
     void updateComponentShowOrHideState(TabId tab_id);
     void processTabMove();
     void placeMovingTab();
 
     void setTabSelectedAndNotify(TabId id,bool update_paint=true);
     void setTabHoveredAndNotify(TabId id,bool update_paint=true);
-    void updateTabIndexes();
+    void updateTabIndexes(int from=0);
     void adjustTabScrollOnTabSelection(Tab& tab);
     void autoTabScrollWhenTabMoving();
 
+    
+    
 public slots:
     void processMouseMove();
-    void onCloseButtonPressed(TabId tabId,TabComponents* button);
-    void onCloseButtonHovered(TabId tabId,TabComponents* button);
-    void onCloseButtonHoverLeaved(TabId tabId,TabComponents* button);
-    
+    void onCloseButtonPressed(TabId tabId,Component* button);
+    void onCloseButtonHovered(TabId tabId,Component* button);
+    void onCloseButtonHoverLeaved(TabId tabId,Component* button);
+
+
+    void onComponentMouseEnter(TabId id,Component* component);
+    void onComponentPressed(TabId id,Component* component);
+    void onComponentMouseLeave(TabId id,Component* component);
     
 signals:
     void whenTabHovered(TabId id,TabBarWidget* tabbar);
@@ -185,6 +192,10 @@ signals:
     void whenCloseButtonMouseEnter(TabId tabId,CustomButton* btn);
     void whenCloseButtonPressed(TabId tabId,CustomButton* button);
     void whenCloseButtonMouseLeave(TabId tabId,CustomButton* button);
+
+    void whenComponentMouseEnter(TabBarWidget* tabbar,TabId tabId,Component* component);
+    void whenComponentPressed(TabBarWidget* tabbar,TabId tabId,Component* component);
+    void whenComponentMouseLeave(TabBarWidget* tabbar,TabId tabId,Component* component);
 
 
 private:
@@ -209,14 +220,14 @@ private:
     //std::vector<CustomButton*> m_customButtonsOnLeft;
     //std::vector<CustomButton*> m_customButtonsOnRight;
     // Components shared across all tabs, usually only visible on hover/selection.
-    std::vector<TabComponents*> m_sharedTabComponents;
+    std::vector<Component*> m_sharedTabComponents;
 
   
     QTimer* m_debouncerMouseMove=nullptr;
     
     CustomButton* m_closeButton=nullptr;
 
-    TabComponents* m_mouseOveredComponent=nullptr;  
+    Component* m_mouseOveredComponent=nullptr;  
     
     QRect dirtyTabRect;
 
@@ -232,7 +243,7 @@ private:
     bool m_isMouseLeftPressed=false;
     QPoint m_mouseLeftPressedPos=QPoint();
     TabId m_nextId = 100;
-    ComponentType m_nextComponentType = 0;
+    static ComponentType m_nextComponentType;
 
     QTimer* m_autoTabScrollTimer=nullptr;
 

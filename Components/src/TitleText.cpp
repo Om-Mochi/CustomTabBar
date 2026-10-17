@@ -1,11 +1,13 @@
-#include "TabBar/TitleText.h"
-#include "TabBar/TabComponents.h"
+#include "TitleText.h"
+#include "ComponentInterface.h"
+#include <qdebug.h>
+#include <qglobal.h>
 #include <qpainter.h>
 #include <qsize.h>
 #include <qwindowdefs.h>
 
 TitleText::TitleText()
-    : TabComponents()
+    : Component()
 {
 
 }
@@ -89,7 +91,25 @@ void TitleText::setClickable(bool enable){
 
 }
 bool TitleText::isClickable(){return m_clickable;}
-    
+
+ 
+void TitleText::setToggleState(bool state){
+    toggle_state=state;
+}
+void TitleText::flipToggleState(){
+    if (toggle_state){
+        toggle_state=false;
+    }
+    else {
+        toggle_state=true;
+    }
+}
+bool TitleText::getToggleState(){
+    return toggle_state;
+}
+
+
+
 
 ComponentSide TitleText::getComponentSide()const{
     return m_side;
@@ -137,7 +157,6 @@ void TitleText::paint(QPainter& p){
     if(isHidden())return;
     p.setPen(m_textColor);
     p.setFont(m_font);
-    
     p.drawText(m_rect,
                Qt::AlignVCenter,
                m_text);

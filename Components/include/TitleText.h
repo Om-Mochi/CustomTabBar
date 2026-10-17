@@ -1,6 +1,6 @@
 #pragma once
+#include "ComponentInterface.h"
 
-#include "TabBar/TabComponents.h"
 
 #include <QColor>
 #include <QFont>
@@ -9,7 +9,7 @@
 #include <qpainter.h>
 #include <qsize.h>
 
-class TitleText : public TabComponents
+class TitleText : public Component
 {
     Q_OBJECT
 
@@ -53,6 +53,10 @@ public:
 
     void setClickable(bool enable=true)override;
     bool isClickable()override;
+        
+    void setToggleState(bool toggle_state=false)override;
+    void flipToggleState()override;
+    bool getToggleState()override;
     
     void hide()override;
     void show()override;
@@ -79,5 +83,7 @@ private:
     QRect m_rect=QRect();
     bool m_clickable=false;
     bool m_hidden=false;
+
+    bool toggle_state=true;
 
 };

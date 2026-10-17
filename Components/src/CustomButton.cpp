@@ -1,5 +1,6 @@
-#include "TabBar/CustomButton.h"
-#include "TabBar/TabComponents.h"
+#include "CustomButton.h"
+#include "ComponentInterface.h"
+
 #include <qcolor.h>
 #include <qdebug.h>
 #include <qglobal.h>
@@ -8,7 +9,7 @@
 #include <qsize.h>
 
 
-CustomButton::CustomButton(QObject* parent):TabComponents(parent){
+CustomButton::CustomButton(QObject* parent):Component(parent){
 }
 
 void CustomButton::setIcon(const QIcon &icon)
@@ -104,7 +105,24 @@ void CustomButton::setClickable(bool enable){
 }
 
 bool CustomButton::isClickable(){return m_clickable;}
+
     
+void CustomButton::setToggleState(bool state){
+    toggle_state=state;
+}
+void CustomButton::flipToggleState(){
+    if (toggle_state){
+        toggle_state=false;
+    }
+    else {
+        toggle_state=true;
+    }
+}
+
+bool CustomButton::getToggleState(){
+    return toggle_state;
+}
+
 
 void CustomButton::setIcon(QIcon& icon){
     m_icon=icon;
@@ -145,7 +163,7 @@ void CustomButton::paint(QPainter& p){
     if(isHidden())return;
 
     if (m_bgColor.isValid()){
-    
+        
         p.fillRect(m_rect,m_bgColor);
     }
     m_icon.paint(&p, m_rect);
