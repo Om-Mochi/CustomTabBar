@@ -150,7 +150,7 @@ private:
     //void drawText(QPainter &p,const Tab &tab);
     void scrollTabs(int direction);
 
-    void createTabAsPixmap(TabId tabId);
+    void renderTabToPixmap(TabId tabId);
     
     TabId tabHitTest(int mouseX) const;
     
