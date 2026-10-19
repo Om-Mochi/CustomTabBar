@@ -113,13 +113,15 @@ TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
     m_tabs_hash.insert(id, tab.get());
     
     //  updateVisibleTabSizes();
-    updateComponentShowOrHideState(id);
-    updateTabSize(*tab);
+    //updateComponentShowOrHideState(id);
+    //updateTabSize(*tab);
     //setSelectedTab(tab->id);
-
+    //createTabAsPixmap(tab->id);
+    updateTabPaint(tab->id);
     m_tabs.push_back(std::move(tab));
     // Only the new tab's index needs (re)layout since prior tabs are unaffected.
     layoutVisibleTabsOnly();
+
     update();
     //limitedPaint(m_tabs.size() - 1);
     
@@ -612,6 +614,7 @@ void TabBarWidget::updateTabPaint(TabId id){
     updateComponentShowOrHideState(id);
     updateTabSize(*tab);
     //layoutTabs(tab->index);
+    createTabAsPixmap(tab->id);
     layoutVisibleTabsOnly();
     update();
 }
@@ -1027,22 +1030,24 @@ void TabBarWidget::clearHoveredTab(){
     
 }
 
+void TabBarWidget::createTabAsPixmap(TabId tabId)
+{
+    if (!isValidTabId(tabId))
+        return;
 
-void TabBarWidget::createTabAsPixmap(TabId tabId){
-
-    if(!isValidTabId(tabId))return;
-
-    auto tab=getTabById(tabId);
+    auto tab = getTabById(tabId);
 
     QPixmap pix(tab->rect.size());
     pix.fill(Qt::transparent);
 
     QPainter painter(&pix);
 
+    // Convert widget coordinates into pixmap-local coordinates.
+    painter.translate(-tab->rect.topLeft());
+
     paintTab(painter, *tab);
 
-    tab->tabPix=pix;
-    
+    tab->tabPix = pix;
 }
 
 void TabBarWidget::paintEvent(QPaintEvent *event)
@@ -1052,7 +1057,7 @@ void TabBarWidget::paintEvent(QPaintEvent *event)
     
     QPainter p(this);
 
-    const QRegion &dirtyRegion = event->region();
+    //const QRegion &dirtyRegion = event->region();
 
     
     for (int i = m_firtsVisibleTabIndex;
@@ -1060,11 +1065,9 @@ void TabBarWidget::paintEvent(QPaintEvent *event)
         ++i)
         {
             Tab &tab = *m_tabs[i];
-
-            if (!dirtyRegion.intersects(tab.rect)){
-                continue;};
-            
-            paintTab(p, tab);
+            //paintTab(p, tab);
+            //createTabAsPixmap(tab.id);
+            p.drawPixmap(tab.rect.topLeft(),tab.tabPix);
     }
 
     if (m_movingTab && (!m_tabPlaceIndicatorRect.isNull())){
@@ -1083,7 +1086,6 @@ void TabBarWidget::paintEvent(QPaintEvent *event)
 void TabBarWidget::paintTab(QPainter &p,Tab &tab)
 {
     QRect rect=tab.rect;
-    
     if(tab.hovered)
     {   
         
