@@ -492,8 +492,6 @@ void TabBarWidget::updateVisibleTabSizes(int start_index){
         start_index=m_firtsVisibleTabIndex;
     }
 
-    
-    Debug::info("Viewport :",start_index," ",m_lastVisibleTabIndex);
     for (int i=start_index;i <= m_lastVisibleTabIndex; ++i){
 
         updateTabSize(*m_tabs[i]);
@@ -609,7 +607,6 @@ void TabBarWidget::updateTabSize(Tab& tab){
     tab.rect = QRect(temp_rect.x(), 0, width, height());
     
     if(tab.selected || tab.hovered){
-       //Debug::error( "Activated Or Hovered Tab : ",tab.index , tab.selected);
        //layoutTabs(tab.index);
        layoutVisibleTabsOnly();
    }
@@ -638,14 +635,10 @@ void TabBarWidget::updateTabIndexes(int from){
 
 void TabBarWidget::removeTab(TabId id)
 {
-    Debug::brightCyan("Tab Removing : ",id);   
     auto tabPtr=m_tabs_hash[id];
-    Debug::warn();
     int index=tabPtr->index;
-    Debug::warn(index);
 
     int tabWidth=tabPtr->rect.width();
-    Debug::warn();
 
     if(tabPtr->selected){
         tabPtr->selected=false;
@@ -784,7 +777,6 @@ void TabBarWidget::layoutVisibleTabsOnly(){
     if ((m_tabs[m_lastVisibleTabIndex]->rect.right() + m_style.metrics.tabSpacing) < m_viewPortRight){
         if (m_scrollValue <= 1){
             m_indicatorColor=m_style.colors.outOfViewPortIndicatore;
-            Debug::brightRed("Out Of Bound......");
             m_scrollValue=0;
         }
     }
@@ -792,8 +784,6 @@ void TabBarWidget::layoutVisibleTabsOnly(){
 
     x=m_tabs[m_firtsVisibleTabIndex]->rect.x() + m_scrollValue;
     x-=m_style.metrics.tabSpacing;
-    Debug::brightYellow(" x :",x);
-    Debug::brightBlue("Scroll Val : ",m_scrollValue);
 
     for(int i=m_firtsVisibleTabIndex;i <= (total_tabs-1);++i){
 
@@ -815,8 +805,6 @@ void TabBarWidget::layoutVisibleTabsOnly(){
         //tab->rect.setRight();
     }
 
-    Debug::success(".......Visible Tab Layouting ......");
-    Debug::info("VF : ",m_firtsVisibleTabIndex," VL : ",m_lastVisibleTabIndex);
     
 }
 
@@ -888,7 +876,6 @@ void TabBarWidget::layoutTabs(int start_index)
         m_lastVisibleTabIndex=m_tabs.size()-1;
     }
 
-    Debug::warn("Viewport Upadeted :",start_index," ",m_lastVisibleTabIndex);
     
 }
 
@@ -1453,7 +1440,6 @@ void TabBarWidget::processTabMove()
             indicatore_rect.setX(rect.right()+1);    
             m_movingTabPlaceIndex=tab->index+1;
         }
-        Debug::brightMagenta("moving tb place i :",m_movingTabPlaceIndex);
         indicatore_rect.setWidth(m_style.metrics.tabSpacing);
         
         // Only force a full repaint when the indicator actually moved to a
