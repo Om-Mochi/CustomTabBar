@@ -169,6 +169,12 @@ private:
     void processTabMove();
     void placeMovingTab();
 
+    void processTabLeave();
+    void processTabEnter(TabId id); 
+    void processComponentLeave(TabId tab_id);   
+    void processComponentEnter(Component* component,TabId tab_id);
+
+    
     void setTabSelectedAndNotify(TabId id,bool update_paint=true);
     void setTabHoveredAndNotify(TabId id,bool update_paint=true);
     void updateTabIndexes(int from=0);

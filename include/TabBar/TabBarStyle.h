@@ -21,7 +21,7 @@ struct TabBarStyle
     struct Colors
     {
         QColor background = QColor("#253333");
-        QColor selected = QColor("#436083");
+        QColor selected = QColor("#283b53");
         QColor hover = QColor("#568b66");
 
         QColor border = QColor("#8c6e8f");

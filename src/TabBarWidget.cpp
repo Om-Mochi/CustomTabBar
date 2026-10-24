@@ -30,6 +30,7 @@
 #include <qpoint.h>
 #include <qregion.h>
 #include <qsize.h>
+#include <qtextdocument.h>
 #include <qtmetamacros.h>
 #include <qwindowdefs.h>
 #include <qstyle.h>
@@ -1006,6 +1007,7 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
     tabPtr->hovered=true;
     m_hoveredTab=tabPtr;
     updateComponentShowOrHideState(id);
+    QApplication::setOverrideCursor(Qt::PointingHandCursor);
     
     if(update_paint){
         updateTabSize(*tabPtr);
@@ -1019,6 +1021,7 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
 void TabBarWidget::setTabHoveredAndNotify(TabId id,bool update_paint){
     setTabHovered(id,update_paint);
     Tab* tabPtr=getTabById(id);
+
     if (!tabPtr->selected){
         emit whenTabHovered(tabPtr->id,this);
     }
@@ -1033,8 +1036,8 @@ void TabBarWidget::clearHoveredTab(){
 
         updateTabSize(*m_hoveredTab);
         //update(m_hoveredTab->rect);
-        renderTabToPixmap(m_hoveredTab->id);
 
+        renderTabToPixmap(m_hoveredTab->id);
         layoutVisibleTabsOnly();
         update();
         emit whenTabHovereLeave(m_hoveredTab->id,this);
@@ -1042,6 +1045,49 @@ void TabBarWidget::clearHoveredTab(){
     }
     
 }
+
+void TabBarWidget::processTabLeave(){
+    clearHoveredTab();
+    QApplication::setOverrideCursor(Qt::ArrowCursor);
+}
+
+void TabBarWidget::processTabEnter(TabId tab_id){
+    setTabHoveredAndNotify(tab_id);
+    QApplication::setOverrideCursor(Qt::PointingHandCursor);
+}
+
+
+void TabBarWidget::processComponentEnter(Component* component,TabId tab_id){
+
+    if (component->isMouseOver()){
+        return;
+    }    
+    if (m_mouseOveredComponent){
+        m_mouseOveredComponent->setMouseOver(false);
+        //m_mouseOveredComponent->whenMouseLeave(id, m_mouseOveredComponen);
+        onComponentMouseLeave(tab_id, m_mouseOveredComponent);
+        m_mouseOveredComponent=nullptr; 
+    }
+    m_mouseOveredComponent=component;
+    component->setMouseOver(true);
+    onComponentMouseEnter(tab_id, component);
+
+}
+
+
+void TabBarWidget::processComponentLeave(TabId tab_id){
+
+    if (m_mouseOveredComponent){
+        
+        m_mouseOveredComponent->setMouseOver(false);
+        //m_mouseOveredComponent->whenMouseLeave(tab_id, m_mouseOveredComponent);
+        onComponentMouseLeave(tab_id, m_mouseOveredComponent);
+        m_mouseOveredComponent=nullptr;            
+    
+    }
+
+}
+
 
 void TabBarWidget::renderTabToPixmap(TabId tabId)
 {
@@ -1568,41 +1614,23 @@ void TabBarWidget::processMouseMove(){
 
     int id = tabHitTest(m_mousePos.x());
 
-    if (! isValidTabId(id))return;
-    
+    if (isValidTabId(id)){
+        processTabEnter(id);
+    }
+    else {
+        processTabLeave();
+        return;
+    }
+
     Component* component=tabComponentsHitTest(m_mousePos,id);
     
-    if (component){
-        if (component->isMouseOver()){
-            return;
-        }    
-        if (m_mouseOveredComponent){
-            m_mouseOveredComponent->setMouseOver(false);
-            //m_mouseOveredComponent->whenMouseLeave(id, m_mouseOveredComponen);
-            onComponentMouseLeave(id, m_mouseOveredComponent);
-            m_mouseOveredComponent=nullptr; 
-        }
-        Debug::info(" Mouse Over On Component : ",id);
-        m_mouseOveredComponent=component;
-        component->setMouseOver(true);
-        onComponentMouseEnter(id, component);
-
+    if(component){
+        processComponentEnter(component, id);
     }
-
     else {
-        if (m_mouseOveredComponent){
-            Debug::info(" Mouse Leave On Component : ",id);
-            
-            m_mouseOveredComponent->setMouseOver(false);
-            //m_mouseOveredComponent->whenMouseLeave(id, m_mouseOveredComponent);
-            onComponentMouseLeave(id, m_mouseOveredComponent);
-            m_mouseOveredComponent=nullptr;            
-        
-        }
-
+        processComponentLeave(id);
     }
 
-    setTabHoveredAndNotify(id);
 }
 
 
@@ -1650,13 +1678,15 @@ void TabBarWidget::mouseReleaseEvent(QMouseEvent *event)
 void TabBarWidget::leaveEvent(QEvent *event)
 {
 
+    m_debouncerMouseMove->stop();
     if (m_hoveredTab) {
-        m_debouncerMouseMove->stop();
         //m_hoveredTab->hovered = false;
         //updateTabSize(*m_hoveredTab);
         clearHoveredTab();
-        
     }
+    
+    QApplication::setOverrideCursor(Qt::ArrowCursor);
+
 }
 
 void TabBarWidget::scrollTabs(int direction)
