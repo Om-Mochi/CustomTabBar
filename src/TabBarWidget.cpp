@@ -558,6 +558,7 @@ void TabBarWidget::updateVisibleTabSizes(int start_index){
 
 QList<Component*> TabBarWidget::updateComponentShowOrHideState(TabId tab_id){
     auto tab=getTabById(tab_id);
+
     QList<Component*> visible_components;
 
     if(!tab)return visible_components;
@@ -579,7 +580,6 @@ QList<Component*> TabBarWidget::updateComponentShowOrHideState(TabId tab_id){
         else if (tab->hovered && (component->getVisibility()==Visibility::Hover)){
             component->show();
             visible_components.append(component);
-
         }
         
         else if (component->getVisibility()==Visibility::Always){
@@ -596,7 +596,29 @@ QList<Component*> TabBarWidget::updateComponentShowOrHideState(TabId tab_id){
             component->hide();
         }
     }
+
+    for (int i=0;i<m_sharedTabComponents.size();++i){
+        auto component=m_sharedTabComponents[i];
+
+        if ((tab->selected || tab->hovered) && (component->getVisibility()==Visibility::HoverAndActivated)){        
+            component->show();
+            visible_components.append(component);
+        }
+
+        else if (tab->selected && (component->getVisibility()==Visibility::Activated)){
+            component->show();
+            visible_components.append(component);
+
+        }
         
+        else if (tab->hovered && (component->getVisibility()==Visibility::Hover)){
+            component->show();
+            visible_components.append(component);
+        }
+        else {
+            component->hide();
+        }
+    }
     return visible_components;
 }
 
@@ -643,24 +665,14 @@ void TabBarWidget::updateTabSize(Tab& tab){
     }
 
     for (auto component: m_sharedTabComponents){
-        
-        if ((tab.selected || tab.hovered) && (component->getVisibility()==Visibility::HoverAndActivated)){
+        QSize size=component->getSize();
+
+        if (!component->isHidden()){
             width += component->getSize().width();
             width += m_style.metrics.paddingLeftRight;
             temp_rect.setWidth(width);
-            component->show();
-
         }
-
-        else if (tab.selected && (component->getVisibility()==Visibility::Activated)){
-            width += component->getSize().width();
-            width += m_style.metrics.paddingLeftRight;
-            temp_rect.setWidth(width);
-            component->show();
-        }   
-
-        else {
-            //component->hide();
+        else{
             component->setRect(QRect());
         }
 
@@ -1267,7 +1279,6 @@ void TabBarWidget::paintEvent(QPaintEvent *event)
     QPainter p(this);
 
     //const QRegion &dirtyRegion = event->region();
-
     
     for (int i = m_firtsVisibleTabIndex;
         i <= m_lastVisibleTabIndex;
@@ -1375,7 +1386,9 @@ void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility visibility
 
     for (int i=0; i < tab.components_list.size();i++){
         Component* components=tab.components_list[i];
+
         if(components->isHidden())continue;
+
         ComponentSide side=components->getComponentSide();
 
         QSize size=components->getSize();
@@ -1413,7 +1426,7 @@ void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility visibility
 
         y=((rect.y()+rect.height())/2)-(size.height() / 2);
 
-        if (!tab.selected && !tab.hovered){continue;}
+        //if (!tab.selected && !tab.hovered){continue;}
 
         if (side==ComponentSide::Left){
             x += m_style.metrics.paddingLeftRight;
