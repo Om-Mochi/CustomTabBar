@@ -43,7 +43,7 @@ struct TabBarStyle
     struct Metrics
     {
 
-        int tabSpacing = 3;
+        int tabSpacing = 1;
         int borderThickness = 1;
         int paddingLeftRight = 8;
         int paddingTopBottom = 4;

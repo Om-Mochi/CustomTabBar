@@ -90,11 +90,12 @@ int main(int argc, char *argv[])
 
         auto *lock = makeButton(QIcon(QStringLiteral(":/icons/lock.png")), lockComponentType,
                                 Visibility::Manual);
-        tabBar->setTabComponent(id, lock, ComponentSide::Right);
+        tabBar->setTabComponent(id, lock, ComponentSide::Left);
 
         auto *size = makeButton(QIcon(QStringLiteral(":/icons/maximize.png")), sizeComponentType,
                                 Visibility::Manual);
         tabBar->setTabComponent(id, size, ComponentSide::Right);
+        
         tabBar->setTabSelected(id);
         tabBar->updateTabPaint(id);
     };

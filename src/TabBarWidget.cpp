@@ -4,6 +4,7 @@
 #include "TitleText.h"
 #include "CustomButton.h"
 #include "ComponentInterface.h"
+#include "TabBar/TabAnimator.h"
 
 
 #include <QPainter>
@@ -11,6 +12,7 @@
 #include <QWheelEvent>
 #include <algorithm>
 #include <asm-generic/errno.h>
+#include <cstdarg>
 #include <iostream>
 #include <mutex>
 #include <qapplication.h>
@@ -20,6 +22,7 @@
 #include <qfont.h>
 #include <qglobal.h>
 #include <qicon.h>
+#include <qlist.h>
 #include <qnamespace.h>
 #include <qnumeric.h>
 #include <qobject.h>
@@ -31,6 +34,7 @@
 #include <qregion.h>
 #include <qsize.h>
 #include <qtextdocument.h>
+#include <qtimer.h>
 #include <qtmetamacros.h>
 #include <qwindowdefs.h>
 #include <qstyle.h>
@@ -59,7 +63,7 @@ TabBarWidget::TabBarWidget(QWidget *parent)
 
     m_debouncerMouseMove=new QTimer(this);
     m_debouncerMouseMove->setSingleShot(true);
-    m_debouncerMouseMove->setInterval(100);
+    m_debouncerMouseMove->setInterval(MouseMoveInterval);
     
 
     connect(m_debouncerMouseMove, &QTimer::timeout,
@@ -69,8 +73,8 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     
     connect(m_autoTabScrollTimer, &QTimer::timeout,
             this, &TabBarWidget::autoTabScrollWhenTabMoving);
+
         
-            
 }
 
 
@@ -468,6 +472,59 @@ void TabBarWidget::onComponentMouseLeave(TabId id,Component* component){
 }
 
 
+void TabBarWidget::animateTab(Tab& tab,int current_w,int target_w){
+    
+    if (tab.animating){
+        return;
+    }
+        
+    tab.animator=std::make_unique<TabAnimator>();
+    AnimationValues anival;
+
+    anival.tabIndex=tab.index;
+    if(current_w==target_w){}
+
+    anival.currentOpacity=0.0;
+    anival.currentValue=current_w;
+    anival.targetValue=target_w;
+
+    connect(
+        tab.animator.get(),
+        &TabAnimator::animationStep,
+        this,
+        &TabBarWidget::onAnimationSteps
+    );
+
+    connect(tab.animator.get(), &TabAnimator::whenAnimationFinish, this,&TabBarWidget::onAnimationFinish);
+
+    tab.animating=true;
+
+    tab.animator->startAnimate(anival);
+}
+
+void TabBarWidget::onAnimationSteps(AnimationValues& val){
+    Tab* tab=&*m_tabs[val.tabIndex];
+    
+    tab->rect.setWidth(val.currentValue);
+    renderTabToPixmap(tab->id);
+    layoutVisibleTabsOnly();
+    update();
+}
+
+
+void TabBarWidget::onAnimationFinish(AnimationValues& val){
+    Tab *tab = &*m_tabs[val.tabIndex];
+
+    tab->animating = false;
+    tab->animator.reset();                
+    
+    updateComponentShowOrHideState(tab->id);
+    updateTabSize(*tab);
+    renderTabToPixmap(tab->id);
+    update();
+                
+}
+
 void TabBarWidget::updateComponentRect(Component* component,QRect& tab_rect){
 
     int x=tab_rect.x();
@@ -499,28 +556,36 @@ void TabBarWidget::updateVisibleTabSizes(int start_index){
 
 }
 
-void TabBarWidget::updateComponentShowOrHideState(TabId tab_id){
+QList<Component*> TabBarWidget::updateComponentShowOrHideState(TabId tab_id){
     auto tab=getTabById(tab_id);
-    
-    if(!tab)return;
+    QList<Component*> visible_components;
+
+    if(!tab)return visible_components;
 
     for (int i=0;i<tab->components_list.size();++i){
         auto component=tab->components_list[i];
 
         if ((tab->selected || tab->hovered) && (component->getVisibility()==Visibility::HoverAndActivated)){        
             component->show();
+            visible_components.append(component);
         }
 
         else if (tab->selected && (component->getVisibility()==Visibility::Activated)){
             component->show();
+            visible_components.append(component);
+
         }
         
         else if (tab->hovered && (component->getVisibility()==Visibility::Hover)){
             component->show();
+            visible_components.append(component);
+
         }
         
         else if (component->getVisibility()==Visibility::Always){
             component->show();
+            visible_components.append(component);
+
         }
         
         else if (component->getVisibility()==Visibility::Manual){
@@ -532,7 +597,7 @@ void TabBarWidget::updateComponentShowOrHideState(TabId tab_id){
         }
     }
         
-    
+    return visible_components;
 }
 
 
@@ -660,16 +725,15 @@ void TabBarWidget::removeTab(TabId id)
     update();
 }
 
-
-void TabBarWidget::adjustVisibleLayoutOnTabSizeChange(int source_tab_index,int diff_value){
+//Keep the visible layout aligned when a tab before the first visible tab changes size.
+void TabBarWidget::adjustVisibleLayoutOnTabSizeChange(int source_tab_index,int width_diff){
 
     if (m_firtsVisibleTabIndex < 0 || m_firtsVisibleTabIndex < source_tab_index || m_tabs.empty()){
         return;
     }
 
-
     auto& tab=m_tabs[m_firtsVisibleTabIndex];
-    tab->rect.moveLeft(tab->rect.x() - diff_value);
+    tab->rect.moveLeft(tab->rect.x() - width_diff);
 }
 
 // NOTE: no longer called (see adjustTabScrollOnTabSelection, which now
@@ -701,7 +765,7 @@ void TabBarWidget::findAndSetFirstVisibleTab(Tab& from_tab){
         }
         else if (0 > rect.right()){
             ++final_index;
-            left=rect.right()+m_style.metrics.tabSpacing;;
+            left=rect.right()+m_style.metrics.tabSpacing;
         }
         else{
             left=0;
@@ -997,8 +1061,31 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
     QApplication::setOverrideCursor(Qt::PointingHandCursor);
     
     if(update_paint){
-        updateTabSize(*tabPtr);
-        renderTabToPixmap(id);
+        //updateTabSize(*tabPtr);
+        //renderTabToPixmap(id);
+
+        int current_w=m_hoveredTab->rect.width();
+        
+        if(m_hoveredTab->animating){
+            
+            m_hoveredTab->animating=false;
+            m_hoveredTab->animator->stop();
+            m_hoveredTab->animator.reset();
+            
+        }
+
+        m_hoveredTab->hovered=true;
+        updateComponentShowOrHideState(m_hoveredTab->id);
+        updateTabSize(*m_hoveredTab);
+        int target_w=m_hoveredTab->rect.width();
+
+        m_hoveredTab->hovered=false;
+        updateComponentShowOrHideState(m_hoveredTab->id);
+        updateTabSize(*m_hoveredTab);
+
+        m_hoveredTab->hovered=true;
+        animateTab(*m_hoveredTab,current_w,target_w);
+        
         layoutVisibleTabsOnly();
         update();
     }
@@ -1018,15 +1105,40 @@ void TabBarWidget::setTabHoveredAndNotify(TabId id,bool update_paint){
 void TabBarWidget::clearHoveredTab(){
     
     if (m_hoveredTab){
+        //updateComponentShowOrHideState(m_hoveredTab->id);
+        //updateTabSize(*m_hoveredTab);
+        //update(m_hoveredTab->rect)
+        // ;
+
+
+        if(m_hoveredTab->animating){
+            
+            m_hoveredTab->animating=false;
+            m_hoveredTab->animator->stop();
+            m_hoveredTab->animator.reset();
+            
+        }
+
+        int current_w=m_hoveredTab->rect.width();
+        
         m_hoveredTab->hovered=false;
         updateComponentShowOrHideState(m_hoveredTab->id);
-
         updateTabSize(*m_hoveredTab);
-        //update(m_hoveredTab->rect);
+        int target_w=m_hoveredTab->rect.width();
 
-        renderTabToPixmap(m_hoveredTab->id);
-        layoutVisibleTabsOnly();
-        update();
+        m_hoveredTab->hovered=true;
+        updateComponentShowOrHideState(m_hoveredTab->id);
+        updateTabSize(*m_hoveredTab);
+
+        m_hoveredTab->hovered=false;
+
+
+        animateTab(*m_hoveredTab,current_w,target_w);
+
+
+        //renderTabToPixmap(m_hoveredTab->id);
+        //layoutVisibleTabsOnly();
+        //update();
         emit whenTabHovereLeave(m_hoveredTab->id,this);
         m_hoveredTab=nullptr;
     }
@@ -1228,7 +1340,7 @@ void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility visibility
             QRect rect_c=QRect(x,y,size.width(),size.height());
             components->setRect(rect_c);
             components->paint(p);
-            x += size.width();   
+            x += size.width();
         }
 
         else if (side==ComponentSide::Right){

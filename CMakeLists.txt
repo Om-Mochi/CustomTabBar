@@ -18,7 +18,8 @@ add_library(TabBar STATIC
     include/TabBar/Debug.hpp
     include/TabBar/TabBarStyle.h
     include/TabBar/TabBarWidget.h
-
+    include/TabBar/TabAnimator.h
+    src/TabAnimator.cpp
     src/TabBarWidget.cpp
 )
 

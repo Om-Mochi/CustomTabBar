@@ -6,6 +6,9 @@
 #include "ComponentInterface.h"
 #include "CustomButton.h"
 #include "TitleText.h"
+#include "TabAnimator.h"
+
+
 #include <QWidget>
 #include <QIcon>
 #include <QVector>
@@ -23,6 +26,7 @@
 #include <qfont.h>
 #include <qglobal.h>
 #include <qicon.h>
+#include <qlist.h>
 #include <qmap.h>
 #include <qobject.h>
 #include <qpainter.h>
@@ -40,6 +44,8 @@ using TabId = std::uint32_t;
 
 constexpr TabId InvalidTabId = std::numeric_limits<TabId>::max();
 
+
+
 struct Tab
 {
     TabId id=InvalidTabId;
@@ -49,7 +55,10 @@ struct Tab
 
     bool hovered = false;
     bool selected = false;
-    
+    bool animating = false;
+
+    std::unique_ptr<TabAnimator> animator;
+
     QVariant data;
     // Per-tab components such as icon, title, or custom widgets.
     std::vector<Component*> components_list;
@@ -59,7 +68,10 @@ struct Tab
     CustomButton* tabIcon=nullptr;
     TitleText* titleText=nullptr;
 
+
 };
+
+
 
 class TabBarWidget : public QWidget
 {
@@ -165,7 +177,7 @@ private:
     void updateVisibleTabSizes(int start_index = -1);
 
     void updateComponentRect(Component* component,QRect& tab_rect);
-    void updateComponentShowOrHideState(TabId tab_id);
+    QList<Component*> updateComponentShowOrHideState(TabId tab_id);
     void processTabMove();
     void placeMovingTab();
 
@@ -181,8 +193,11 @@ private:
     void adjustTabScrollOnTabSelection(Tab& tab);
     void autoTabScrollWhenTabMoving();
 
-    
-    
+
+    void animateTab(Tab& tab,int current_w,int target_w);
+    void onAnimationSteps(AnimationValues& val);
+    void onAnimationFinish(AnimationValues& val);    
+
 public slots:
     void processMouseMove();
     void onCloseButtonPressed(TabId tabId,Component* button);
@@ -219,13 +234,16 @@ private:
     static constexpr int DirectionNone=0;
 
     static constexpr int ViewPortLeft=0;
-            
+
+    static constexpr int MouseMoveInterval=10;
 
 
 private:
 
     std::vector<std::unique_ptr<Tab>> m_tabs;
     QHash<TabId, Tab*> m_tabs_hash;
+    
+
 
     //std::vector<CustomButton*> m_customButtonsOnLeft;
     //std::vector<CustomButton*> m_customButtonsOnRight;
@@ -235,6 +253,7 @@ private:
   
     QTimer* m_debouncerMouseMove=nullptr;
     
+
     CustomButton* m_closeButton=nullptr;
 
     Component* m_mouseOveredComponent=nullptr;  
