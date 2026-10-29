@@ -963,16 +963,38 @@ void TabBarWidget::setTabSelected(TabId id,bool update_paint){
     
     tabPtr->selected=true;
     m_selectedTab=tabPtr;
-    updateComponentShowOrHideState(id);
+    //updateComponentShowOrHideState(id);
     
     if(update_paint){
-        updateVisibleTabSizes();
         adjustTabScrollOnTabSelection(*m_selectedTab);
-        updateVisibleTabSizes();
-        renderTabToPixmap(id);
+        //updateVisibleTabSizes();
+        if(m_selectedTab->animating){
+            
+            m_selectedTab->animating=false;
+            m_selectedTab->animator->stop();
+            m_selectedTab->animator.reset();
+            
+        }
+        
+        int current_w=m_selectedTab->rect.width();
+        m_selectedTab->selected=true;
+        updateComponentShowOrHideState(m_selectedTab->id);
+        updateTabSize(*m_selectedTab);
+        int target_w=m_selectedTab->rect.width();
 
-        layoutVisibleTabsOnly();
-        update();
+        m_selectedTab->selected=false;
+        updateComponentShowOrHideState(m_selectedTab->id);
+        updateTabSize(*m_selectedTab);
+
+        m_selectedTab->selected=true;
+        animateTab(*m_selectedTab,current_w,target_w);
+        
+        //updateTabSize(*tabPtr);
+        //updateVisibleTabSizes();
+        //renderTabToPixmap(id);
+
+        //layoutVisibleTabsOnly();
+        //update();
     }
       
 }
@@ -980,16 +1002,41 @@ void TabBarWidget::setTabSelected(TabId id,bool update_paint){
 void TabBarWidget::clearSelectedTab(){
     if (!m_selectedTab)return;
 
+
+    if(m_selectedTab->animating){
+                
+            m_selectedTab->animating=false;
+            m_selectedTab->animator->stop();
+            m_selectedTab->animator.reset();
+            
+        }
+        
+    int current_w=m_selectedTab->rect.width();
     m_selectedTab->selected=false;
     updateComponentShowOrHideState(m_selectedTab->id);
-    int old_width=m_selectedTab->rect.width();
     updateTabSize(*m_selectedTab);
-    int new_width=m_selectedTab->rect.width();
-    adjustVisibleLayoutOnTabSizeChange(m_selectedTab->index,old_width-new_width);
-    
-    renderTabToPixmap(m_selectedTab->id);
-    layoutVisibleTabsOnly();
-    update();
+    int target_w=m_selectedTab->rect.width();
+
+    m_selectedTab->selected=true;
+    updateComponentShowOrHideState(m_selectedTab->id);
+    updateTabSize(*m_selectedTab);
+
+    m_selectedTab->selected=false;
+
+    adjustVisibleLayoutOnTabSizeChange(m_selectedTab->index,current_w-target_w);
+
+    if ((m_selectedTab->index >= m_firtsVisibleTabIndex) && (m_selectedTab->index <= m_lastVisibleTabIndex)){
+        animateTab(*m_selectedTab,current_w,target_w);
+    }
+
+    //updateComponentShowOrHideState(m_selectedTab->id);
+    //int old_width=m_selectedTab->rect.width();
+    //updateTabSize(*m_selectedTab);
+    //int new_width=m_selectedTab->rect.width();
+
+    //renderTabToPixmap(m_selectedTab->id);
+    //layoutVisibleTabsOnly();
+    //update();
 
     m_selectedTab=nullptr;
 }
@@ -1064,7 +1111,6 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
         //updateTabSize(*tabPtr);
         //renderTabToPixmap(id);
 
-        int current_w=m_hoveredTab->rect.width();
         
         if(m_hoveredTab->animating){
             
@@ -1073,7 +1119,8 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
             m_hoveredTab->animator.reset();
             
         }
-
+        
+        int current_w=m_hoveredTab->rect.width();
         m_hoveredTab->hovered=true;
         updateComponentShowOrHideState(m_hoveredTab->id);
         updateTabSize(*m_hoveredTab);
@@ -1086,8 +1133,8 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
         m_hoveredTab->hovered=true;
         animateTab(*m_hoveredTab,current_w,target_w);
         
-        layoutVisibleTabsOnly();
-        update();
+        //layoutVisibleTabsOnly();
+        //update();
     }
     
 }
