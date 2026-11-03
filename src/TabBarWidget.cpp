@@ -483,7 +483,6 @@ void TabBarWidget::animateTab(Tab& tab,int current_w,int target_w){
 
     anival.tabIndex=tab.index;
 
-    qDebug()<<current_w<<target_w;
     if(current_w==target_w){}
 
     anival.currentOpacity=0.0;
@@ -1010,7 +1009,6 @@ void TabBarWidget::setTabSelected(TabId id,bool update_paint){
 
         //layoutVisibleTabsOnly();
         //update();
-        qDebug()<<"selected .....";
 
     }
       
@@ -1027,7 +1025,7 @@ void TabBarWidget::clearSelectedTab(){
             m_selectedTab->animator.reset();
             
         }
-        
+
     
     m_selectedTab->selected=true;
     updateComponentShowOrHideState(m_selectedTab->id);
@@ -1053,7 +1051,6 @@ void TabBarWidget::clearSelectedTab(){
     //renderTabToPixmap(m_selectedTab->id);
     //layoutVisibleTabsOnly();
     //update();
-    qDebug()<<"UnSelected .....";
 
     m_selectedTab=nullptr;
 }
@@ -1149,7 +1146,6 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
 
         m_hoveredTab->hovered=true;
         animateTab(*m_hoveredTab,current_w,target_w);
-        qDebug()<<"Hovered .....";
         //layoutVisibleTabsOnly();
         //update();
     }
@@ -1174,7 +1170,6 @@ void TabBarWidget::clearHoveredTab(){
         //update(m_hoveredTab->rect)
         // ;
 
-        qDebug()<<"Hover Cleared....";
         if(m_hoveredTab->animating){
             
             m_hoveredTab->animating=false;
@@ -1218,7 +1213,7 @@ void TabBarWidget::processTabEnter(TabId tab_id){
 
 
 void TabBarWidget::processComponentEnter(Component* component,TabId tab_id){
-
+    qDebug()<<"Moouse Overed ....."<<tab_id;
     if (component->isMouseOver()){
         return;
     }    
