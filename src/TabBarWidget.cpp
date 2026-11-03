@@ -100,6 +100,7 @@ TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
         iconBtn->setBgColor(QColor());
         iconBtn->setVisibility(Visibility::Always);
         iconBtn->setComponentSide(ComponentSide::Left);
+        iconBtn->setComponentType(m_TabIconType);
         tab->components_list.push_back(iconBtn);
         tab->tabIcon=iconBtn;
 
@@ -110,6 +111,8 @@ TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
     title_text->setText(title);
     title_text->setVisibility(Visibility::Always);
     title_text->setComponentSide(ComponentSide::Left);
+    title_text->setComponentType(m_TitleTextType);
+
     tab->components_list.push_back(title_text);
     tab->titleText= title_text;
 
@@ -381,7 +384,9 @@ CustomButton* TabBarWidget::getCloseButton(){
     return m_closeButton;
 }
 
-
+ComponentType TabBarWidget::getCloseButtonType()    {return m_CloseButtonType;}
+ComponentType TabBarWidget::getTitleTextType()      {return m_TitleTextType;}
+ComponentType TabBarWidget::getTabIconButtonType()  {return m_TabIconType;}
 
 Tab* TabBarWidget::getTabById(TabId id){
     return m_tabs_hash[id];
@@ -436,6 +441,7 @@ void TabBarWidget::setTabCloseble(bool enable){
             m_closeButton->m_icon=QIcon(QApplication::style()->standardIcon(QStyle::SP_TitleBarCloseButton));
             m_closeButton->m_bgColor=QColor();
             m_closeButton->setVisibility(Visibility::HoverAndActivated);
+            m_closeButton->setComponentType(m_CloseButtonType);
             //setCustomButtons(closeButton,Sides::Right);
             m_closeButton->setComponentSide(ComponentSide::Right);
 
@@ -1202,7 +1208,15 @@ void TabBarWidget::clearHoveredTab(){
 }
 
 void TabBarWidget::processTabLeave(){
-    clearHoveredTab();
+    if(m_hoveredTab){   
+        processComponentLeave(m_hoveredTab->id);
+        clearHoveredTab();
+    }
+
+    if(m_selectedTab){
+        processComponentLeave(m_selectedTab->id);
+    }
+    
     QApplication::setOverrideCursor(Qt::ArrowCursor);
 }
 
@@ -1213,7 +1227,7 @@ void TabBarWidget::processTabEnter(TabId tab_id){
 
 
 void TabBarWidget::processComponentEnter(Component* component,TabId tab_id){
-    qDebug()<<"Moouse Overed ....."<<tab_id;
+
     if (component->isMouseOver()){
         return;
     }    
@@ -1237,7 +1251,7 @@ void TabBarWidget::processComponentLeave(TabId tab_id){
         m_mouseOveredComponent->setMouseOver(false);
         //m_mouseOveredComponent->whenMouseLeave(tab_id, m_mouseOveredComponent);
         onComponentMouseLeave(tab_id, m_mouseOveredComponent);
-        m_mouseOveredComponent=nullptr;            
+        m_mouseOveredComponent=nullptr;
     
     }
 
@@ -1505,9 +1519,12 @@ TabId TabBarWidget::tabHitTest(int mouseX) const
 // itself reports isClickable().
 Component* TabBarWidget::tabComponentsHitTest(QPoint mousePos,TabId tab_id) {
 
-    auto &tab=m_tabs_hash[tab_id];
-    QRect &rect=tab->rect;
+    const auto &tab=m_tabs_hash[tab_id];
+    const QRect &rect=tab->rect;
     
+    if (tab->animating){
+        return nullptr;}
+        
     if (!tab->selected && !tab->hovered){
         return nullptr;
     }
@@ -1517,10 +1534,11 @@ Component* TabBarWidget::tabComponentsHitTest(QPoint mousePos,TabId tab_id) {
         Component* component=m_sharedTabComponents[i];
 
         if (component->isHidden()){
-            continue;;
+            continue;                                                               
         } 
-        
-        if (component->getRect().contains(mousePos) && component->isClickable()){
+        QRect rect_c=component->getRect();
+        rect_c.translate(rect.x(),rect.y());   
+        if (rect_c.contains(mousePos) && component->isClickable()){
             return component;
 
         }
@@ -1529,9 +1547,9 @@ Component* TabBarWidget::tabComponentsHitTest(QPoint mousePos,TabId tab_id) {
     for (int i=0; i < tab->components_list.size();++i){
         Component* component=tab->components_list[i];
         if (component->isHidden()) continue;
-        
+
         QRect rect_c=component->getRect();
-        
+        rect_c.translate(rect.x(),rect.y());   
         if (rect_c.contains(mousePos) && component->isClickable()){
             return component;
         }
@@ -1778,7 +1796,6 @@ void TabBarWidget::processMouseMove(){
     }
 
     Component* component=tabComponentsHitTest(m_mousePos,id);
-    
     if(component){
         processComponentEnter(component, id);
     }
@@ -1834,12 +1851,9 @@ void TabBarWidget::leaveEvent(QEvent *event)
 {
 
     m_debouncerMouseMove->stop();
-    if (m_hoveredTab) {
         //m_hoveredTab->hovered = false;
         //updateTabSize(*m_hoveredTab);
-        clearHoveredTab();
-    }
-    
+    processTabLeave();
     QApplication::setOverrideCursor(Qt::ArrowCursor);
 
 }

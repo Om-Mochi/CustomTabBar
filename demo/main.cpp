@@ -199,35 +199,19 @@ int main(int argc, char *argv[])
         if(component->getComponentType()==LockComponentType){
             auto lockBtn=qobject_cast<CustomButton*>(component);
             lockBtn->setIcon(QIcon(QStringLiteral(":/icons/unlock.png")));
-            tb->updateTabPaint(id);
         }
 
         if(component->getComponentType()==MaximizeComponentType){
             auto maxBtn=qobject_cast<CustomButton*>(component);
             maxBtn->setIcon(QIcon(QStringLiteral(":/icons/unmaximize.png")));
-            tb->updateTabPaint(id);
         }
     
-    });
-
-    QObject::connect(
-        tabBar, &TabBarWidget::whenCloseButtonMouseEnter,
-        [&](TabId id, Component *component) {
-        
-        if (auto *button = qobject_cast<CustomButton *>(component))
-            button->setIcon(QIcon(QStringLiteral(":/icons/close_orange_icon.png")));
-        tabBar->updateTabPaint(id);
-        
-    });
-
-    QObject::connect(
-        tabBar, &TabBarWidget::whenCloseButtonMouseLeave,
-        [&](TabId id, Component *component) {
-        
-        if (auto *button = qobject_cast<CustomButton *>(component))
-            button->setIcon(QIcon(QStringLiteral(":/icons/close_icon.png")));
-        tabBar->updateTabPaint(id);
-        
+        if(component->getComponentType()==tb->getCloseButtonType()){
+            auto maxBtn=qobject_cast<CustomButton*>(component);
+            maxBtn->setIcon(QIcon(QStringLiteral(":/icons/close_orange_icon.png")));
+        }
+        tb->updateTabPaint(id);
+    
     });
 
 
@@ -241,16 +225,20 @@ int main(int argc, char *argv[])
               !component->isHidden()) {
             if (auto *button = qobject_cast<CustomButton *>(component))
               button->setIcon(QIcon(QStringLiteral(":/icons/lock.png")));
-            tb->updateTabPaint(id);
           }
 
           if (component->getComponentType() == MaximizeComponentType &&
               !component->isHidden()) {
             if (auto *button = qobject_cast<CustomButton *>(component))
               button->setIcon(QIcon(QStringLiteral(":/icons/maximize.png")));
-            tb->updateTabPaint(id);
           }
 
+        if(component->getComponentType()==tb->getCloseButtonType()){
+            auto maxBtn=qobject_cast<CustomButton*>(component);
+            maxBtn->setIcon(QIcon(QStringLiteral(":/icons/close_icon.png")));
+        }
+        tb->updateTabPaint(id);
+    
         });
 
     QObject::connect(tabBar, &TabBarWidget::whenCloseButtonMouseEnter,

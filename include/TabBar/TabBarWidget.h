@@ -44,8 +44,6 @@ using TabId = std::uint32_t;
 
 constexpr TabId InvalidTabId = std::numeric_limits<TabId>::max();
 
-
-
 struct Tab
 {
     TabId id=InvalidTabId;
@@ -70,7 +68,6 @@ struct Tab
 
 
 };
-
 
 
 class TabBarWidget : public QWidget
@@ -132,9 +129,14 @@ public:
     Tab* getSelectedTab();
 
     static ComponentType initComponentType();
+
     Component* getTabComponentByComponentType(TabId tab_id,ComponentType component_type);
 
     CustomButton* getCloseButton();
+    ComponentType getCloseButtonType();
+    ComponentType getTitleTextType();
+    ComponentType getTabIconButtonType();
+
     QVariant getTabData(TabId id);
 
     TabBarStyle getTabBarStyle();
@@ -264,6 +266,7 @@ private:
     Tab *m_selectedTab = nullptr;
     Tab *m_hoveredTab = nullptr;
     Tab *m_dirtyTab = nullptr;
+
     static TabBarStyle m_style;
 
 
@@ -272,10 +275,9 @@ private:
     bool m_isMouseLeftPressed=false;
     QPoint m_mouseLeftPressedPos=QPoint();
     TabId m_nextId = 100;
+
     static ComponentType m_nextComponentType;
-
     QTimer* m_autoTabScrollTimer=nullptr;
-
 
 
     int direction=DirectionNone;
