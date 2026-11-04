@@ -80,7 +80,8 @@ struct Tab
     bool hovered = false;
     bool selected = false;
     bool animating = false;
-
+    bool mouseTracking = true;
+    
     std::unique_ptr<TabAnimator> animator;
 
     QVariant data;
@@ -432,6 +433,7 @@ private:
     void autoTabScrollWhenTabMoving();
 
     void animateTab(Tab& tab,int current_w,int target_w);
+    void animateTabRemove(Tab& tab);    
     void stopAnimateIfTabAnimating(Tab& tab);
     
 public slots:

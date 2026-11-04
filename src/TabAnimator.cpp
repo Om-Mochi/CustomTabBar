@@ -35,7 +35,7 @@ void TabAnimator::processTabAnimation(){
     
     if(m_animVal.currentValue <= m_animVal.targetValue){
 
-        m_animVal.currentValue += AnimConsts::AnimationStep;
+        m_animVal.currentValue += m_animVal.step;
         
         if(m_animVal.currentValue >= m_animVal.targetValue){
             m_animVal.currentValue=m_animVal.targetValue;
@@ -46,7 +46,7 @@ void TabAnimator::processTabAnimation(){
 
     else if(m_animVal.currentValue >= m_animVal.targetValue){
 
-        m_animVal.currentValue -= AnimConsts::AnimationStep;
+        m_animVal.currentValue -= m_animVal.step;
         
         if(m_animVal.currentValue <= m_animVal.targetValue){
             m_animVal.currentValue=m_animVal.targetValue;

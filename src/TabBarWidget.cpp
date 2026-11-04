@@ -784,6 +784,52 @@ void TabBarWidget::animateTab(Tab& tab,int current_w,int target_w){
     tab.animator->startAnimate(anival);
 }
 
+void TabBarWidget::animateTabRemove(Tab& tab){
+    
+    if (tab.animating){
+        return;
+    }
+       
+    tab.animator=std::make_unique<TabAnimator>();
+    AnimationValues anival;
+
+    anival.tabIndex=tab.index;
+    
+    anival.currentOpacity=0.0;
+    anival.currentValue=tab.rect.width();
+    anival.targetValue=0;
+    anival.step = AnimConsts::AnimationStepHigh;
+
+    connect(
+        tab.animator.get(),
+        &TabAnimator::animationStep,
+        this,
+        &TabBarWidget::onAnimationSteps
+    );
+
+    connect(tab.animator.get(), &TabAnimator::whenAnimationFinish,
+    [this](AnimationValues& val){
+        auto tab=&*m_tabs[val.tabIndex];
+        TabId id=tab->id;
+        m_tabs.erase(m_tabs.begin() + val.tabIndex);   
+        m_tabs_hash.remove(id);
+
+        for (int i=val.tabIndex;i< m_tabs.size();++i){
+            val.tabIndex=i;
+        }
+        
+        //tabWidth+=m_style.metrics.tabSpacing;
+        //adjustVisibleLayoutOnTabSizeChange(val.tabIndex,tabWidth);
+        layoutVisibleTabsOnly();
+        update();
+    });
+
+    tab.animating=true;
+    tab.mouseTracking=false;
+    tab.animator->startAnimate(anival);
+}
+
+
 
 void TabBarWidget::updateComponentRect(Component* component,QRect& tab_rect){
 
@@ -990,25 +1036,16 @@ void TabBarWidget::removeTab(TabId id)
     int index=tabPtr->index;
 
     int tabWidth=tabPtr->rect.width();
-
+    
     if(tabPtr->selected){
         tabPtr->selected=false;
         m_selectedTab=nullptr;}
     if(tabPtr->hovered){
         tabPtr->hovered=false;
         m_hoveredTab=nullptr;}
-
-    m_tabs.erase(m_tabs.begin() + index);   
-    m_tabs_hash.remove(id);
-
-    for (int i=index;i< m_tabs.size();++i){
-        m_tabs[i]->index=i;
-    }
+    updateComponentShowOrHideState(tabPtr->id);
+    animateTabRemove(*tabPtr);
     
-    tabWidth+=m_style.metrics.tabSpacing;
-    adjustVisibleLayoutOnTabSizeChange(index,tabWidth);
-    layoutVisibleTabsOnly();
-    update();
 }
 
 /**
@@ -1578,6 +1615,8 @@ void TabBarWidget::processMouseMove(){
     int id = tabHitTest(m_mousePos.x());
 
     if (isValidTabId(id)){
+        auto tab=getTabById(id);
+        if (!tab->mouseTracking)return;
         processTabEnter(id);
     }
     else {
@@ -1611,20 +1650,50 @@ void TabBarWidget::processTabMove()
     if (!m_movingTab){
         
         //stopAnimateIfTabAnimating(*m_tabs[m_selectedTab->index]);
-        if(m_tabs[m_selectedTab->index]->animating)return;
-
-        m_movingTab = std::move(m_tabs[m_selectedTab->index]);
-
         
-        m_tabs.erase(m_tabs.begin()+m_movingTab->index);
-        m_tabs_hash.remove(m_movingTab->id);
-        m_selectedTab=nullptr;
-        m_movingTab->selected=false;
+        auto tab =m_selectedTab;
+        if(tab->animating)return;
+
+        if (tab->animating){
+            return;
+        }
         
-        processTabMove();
-        updateTabIndexes(m_movingTab->index);
-        layoutVisibleTabsOnly();   
-        update();
+        tab->animator=std::make_unique<TabAnimator>();
+        AnimationValues anival;
+
+        anival.tabIndex=tab->index;
+        
+        anival.currentOpacity=0.0;
+        anival.currentValue=tab->rect.width();
+        anival.targetValue=0;
+        anival.step = AnimConsts::AnimationStepHigh;
+
+        connect(
+            tab->animator.get(),
+            &TabAnimator::animationStep,
+            this,
+            &TabBarWidget::onAnimationSteps
+        );
+
+        connect(tab->animator.get(), &TabAnimator::whenAnimationFinish,
+        [this](AnimationValues& val){
+            auto tab=&*m_tabs[val.tabIndex];
+                
+            m_movingTab = std::move(m_tabs[tab->index]);
+            
+            m_tabs.erase(m_tabs.begin()+m_movingTab->index);
+            m_tabs_hash.remove(m_movingTab->id);
+            m_selectedTab=nullptr;
+            m_movingTab->selected=false;
+            
+            processTabMove();
+            updateTabIndexes(m_movingTab->index);
+            layoutVisibleTabsOnly();   
+            update();
+        });
+
+        tab->animating=true;
+        tab->animator->startAnimate(anival);
         return;
     }
 
@@ -1720,8 +1789,8 @@ void TabBarWidget::placeMovingTab(){
 
         m_tabs_hash[id] = &* m_tabs[m_movingTabPlaceIndex];        
 
-        setTabSelectedAndNotify(id,false);
-
+        //setTabSelectedAndNotify(id,false);
+        setTabSelected(id,false);
         m_movingTab=nullptr;
         m_tabPlaceIndicatorRect=QRect();
         updateTabSize(* m_tabs[m_movingTabPlaceIndex]);

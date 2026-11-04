@@ -18,8 +18,9 @@ namespace AnimConsts {
     constexpr int AnimationTimerInterval = 16;
 
     constexpr int OpacityStep = 15;
-    constexpr int AnimationStep = 2;
-
+    constexpr int AnimationStepLow = 2;
+    constexpr int AnimationStepMedium = AnimationStepLow * 2;
+    constexpr int AnimationStepHigh = AnimationStepLow * 3;
 
 }
 
@@ -38,7 +39,7 @@ struct AnimationValues
     
     int targetValue = 0;
     int currentValue = 0;
-        
+    int step = AnimConsts::AnimationStepLow;
     void reset()
     {
         *this = AnimationValues{};
