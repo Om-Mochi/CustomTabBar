@@ -233,7 +233,8 @@ public:
      * @brief Applies a new style (colors, metrics, borders, font) and re-lays out the bar.
      * @details The style is stored in a static member and therefore shared by all instances.
      * @param style New style.
-     */
+     */ 
+
     void setTabBarStyle(const TabBarStyle& style);
     void setCloseButtonType(ComponentType type);
 
@@ -431,6 +432,7 @@ private:
     void autoTabScrollWhenTabMoving();
 
     void animateTab(Tab& tab,int current_w,int target_w);
+    void stopAnimateIfTabAnimating(Tab& tab);
     
 public slots:
     void processMouseMove();

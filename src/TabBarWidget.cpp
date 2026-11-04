@@ -448,13 +448,7 @@ void TabBarWidget::setTabSelected(TabId id,bool update_paint){
     if(update_paint){
         adjustTabScrollOnTabSelection(*m_selectedTab);
         //updateVisibleTabSizes();
-        if(m_selectedTab->animating){
-            
-            m_selectedTab->animating=false;
-            m_selectedTab->animator->stop();
-            m_selectedTab->animator.reset();
-            
-        }
+        stopAnimateIfTabAnimating(*m_selectedTab);
         
         m_selectedTab->selected=true;
         updateComponentShowOrHideState(m_selectedTab->id);
@@ -489,14 +483,7 @@ void TabBarWidget::clearSelectedTab(){
     if (!m_selectedTab)return;
 
 
-    if(m_selectedTab->animating){
-                
-            m_selectedTab->animating=false;
-            m_selectedTab->animator->stop();
-            m_selectedTab->animator.reset();
-            
-        }
-
+    stopAnimateIfTabAnimating(*m_selectedTab);
     
     m_selectedTab->selected=true;
     updateComponentShowOrHideState(m_selectedTab->id);
@@ -735,6 +722,15 @@ void TabBarWidget::onAnimationSteps(AnimationValues& val){
     renderTabToPixmap(tab->id);
     layoutVisibleTabsOnly();
     update();
+}
+
+void TabBarWidget::stopAnimateIfTabAnimating(Tab& tab){
+
+    if(!tab.animating)return;
+    tab.animating=false;
+    tab.animator->stop();
+    tab.animator.reset();
+    
 }
 
 
@@ -1540,7 +1536,6 @@ Component* TabBarWidget::tabComponentsHitTest(QPoint mousePos,TabId tab_id) {
 
 
 
-
 /**
  * @details Implementation notes:
  * - Left button held: once the Manhattan distance from the press point reaches DragThreshold the
@@ -1612,91 +1607,91 @@ void TabBarWidget::processMouseMove(){
  */
 void TabBarWidget::processTabMove()
 {
-    if (m_movingTab){
-       
-         
-        direction=DirectionNone;
 
-        if ((m_mousePos.x() >= ViewPortLeft) && (m_mousePos.x() <= AutoScrollEdgeWidth)){
-            direction=DirectionLeft;
-            m_tabPlaceIndicatorRect.moveLeft(ViewPortLeft);
-            m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
-
-            m_autoTabScrollTimer->start(AutoScrollInterval);
-            return;
-        }   
+    if (!m_movingTab){
         
-        else if ((m_mousePos.x() >= (m_viewPortRight - AutoScrollEdgeWidth))
-            && (m_mousePos.x() <= m_viewPortRight)
-            ){
-            direction=DirectionRight;
+        //stopAnimateIfTabAnimating(*m_tabs[m_selectedTab->index]);
+        if(m_tabs[m_selectedTab->index]->animating)return;
 
-            m_tabPlaceIndicatorRect.moveLeft(m_viewPortRight - m_style.metrics.tabSpacing);
-            m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
+        m_movingTab = std::move(m_tabs[m_selectedTab->index]);
+
         
-            m_autoTabScrollTimer->start(AutoScrollInterval);
-            return;
-        }
-
-        else {
-            m_autoTabScrollTimer->stop();
-            direction=DirectionNone;
-        }
-
-
-
-        int id= tabHitTest(m_mousePos.x());
+        m_tabs.erase(m_tabs.begin()+m_movingTab->index);
+        m_tabs_hash.remove(m_movingTab->id);
+        m_selectedTab=nullptr;
+        m_movingTab->selected=false;
         
-        if (! isValidTabId(id))return;
-        //under mouse tab
-        auto &tab=m_tabs_hash[id];
-        QRect& rect=tab->rect;
-
-
-        int middleX=(rect.x()+rect.right())/2;
-        
-        QRect indicatore_rect=rect;
-        
-
-        if (middleX > m_mousePos.x()){
-            indicatore_rect.setX(rect.x()-m_style.metrics.tabSpacing);    
-            m_movingTabPlaceIndex=tab->index;
-        
-        }
-        else {
-            indicatore_rect.setX(rect.right()+1);    
-            m_movingTabPlaceIndex=tab->index+1;
-        }
-        indicatore_rect.setWidth(m_style.metrics.tabSpacing);
-        
-
-        if (m_tabPlaceIndicatorRect.x()!=indicatore_rect.x()){
-
-            update();
-            m_tabPlaceIndicatorRect=indicatore_rect;
-        }
-
-        m_indicatorColor=m_style.colors.placeTabIndicatore;
-        
-        update(indicatore_rect);
-
-
+        processTabMove();
+        updateTabIndexes(m_movingTab->index);
+        layoutVisibleTabsOnly();   
+        update();
         return;
     }
 
+        
+    direction=DirectionNone;
 
-    m_movingTab = std::move(m_tabs[m_selectedTab->index]);
-    m_tabs.erase(m_tabs.begin()+m_movingTab->index);
-    m_tabs_hash.remove(m_movingTab->id);
-    m_selectedTab=nullptr;
-    m_movingTab->selected=false;
-    
-    processTabMove();
-    updateTabIndexes(m_movingTab->index);
-    layoutVisibleTabsOnly();
+    if ((m_mousePos.x() >= ViewPortLeft) && (m_mousePos.x() <= AutoScrollEdgeWidth)){
+        direction=DirectionLeft;
+        m_tabPlaceIndicatorRect.moveLeft(ViewPortLeft);
+        m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
 
-    update();
+        m_autoTabScrollTimer->start(AutoScrollInterval);
+        return;
+    }   
     
+    else if ((m_mousePos.x() >= (m_viewPortRight - AutoScrollEdgeWidth))
+        && (m_mousePos.x() <= m_viewPortRight)
+        ){
+        direction=DirectionRight;
+
+        m_tabPlaceIndicatorRect.moveLeft(m_viewPortRight - m_style.metrics.tabSpacing);
+        m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
+    
+        m_autoTabScrollTimer->start(AutoScrollInterval);
+        return;
+    }
+
+    else {
+        m_autoTabScrollTimer->stop();
+        direction=DirectionNone;
+    }
+
+
+    int id= tabHitTest(m_mousePos.x());
+    
+    if (! isValidTabId(id))return;
+    //under mouse tab
+    auto &tab=m_tabs_hash[id];
+    QRect& rect=tab->rect;
+
+
+    int middleX=(rect.x()+rect.right())/2;
+    
+    QRect indicatore_rect=rect;
+    
+
+    if (middleX > m_mousePos.x()){
+        indicatore_rect.setX(rect.x()-m_style.metrics.tabSpacing);    
+        m_movingTabPlaceIndex=tab->index;
+    
+    }
+    else {
+        indicatore_rect.setX(rect.right()+1);    
+        m_movingTabPlaceIndex=tab->index+1;
+    }
+    indicatore_rect.setWidth(m_style.metrics.tabSpacing);
+    
+
+    if (m_tabPlaceIndicatorRect.x()!=indicatore_rect.x()){
+
+        update();
+        m_tabPlaceIndicatorRect=indicatore_rect;
+    }
+
+    m_indicatorColor=m_style.colors.placeTabIndicatore;
+    
+    update(indicatore_rect);
 }
 
 
