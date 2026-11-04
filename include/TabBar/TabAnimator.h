@@ -1,3 +1,9 @@
+/**
+ * @file TabAnimator.h
+ * @brief Small timer-driven animator that moves a tab's width toward a target value.
+ * @details One TabAnimator is created per animation (see TabBarWidget::animateTab()). It
+ * emits animationStep() on every timer tick and whenAnimationFinish() once the target is reached.
+ */
 #pragma once
 
 #include <qobject.h>
@@ -19,6 +25,11 @@ namespace AnimConsts {
 
 
 
+/**
+ * @brief Snapshot of an animation, passed to the animator and back through its signals.
+ * @details Only tabIndex, currentValue and targetValue are used by the width animation; the
+ * opacity fields are reserved for fading.
+ */
 struct AnimationValues
 {    
     int tabIndex=-1;
@@ -35,6 +46,19 @@ struct AnimationValues
 };
 
 
+/**
+ * @brief Animates an integer value (a tab width) from a start to a target value in fixed steps.
+ * @details Every AnimConsts::AnimationTimerInterval milliseconds the value moves by
+ * AnimConsts::AnimationStep pixels toward the target, so the duration depends on the distance.
+ * Usage:
+ * @code
+ * AnimationValues v;
+ * v.tabIndex = 2; v.currentValue = 80; v.targetValue = 140;
+ * connect(&animator, &TabAnimator::animationStep, this, &MyClass::onStep);
+ * connect(&animator, &TabAnimator::whenAnimationFinish, this, &MyClass::onDone);
+ * animator.startAnimate(v);
+ * @endcode
+ */
 class TabAnimator:public QObject{
     Q_OBJECT
 
@@ -45,8 +69,18 @@ class TabAnimator:public QObject{
     QTimer* m_animFadeOutTimer=nullptr;
     QTimer* m_animFadeInTimer=nullptr;
     
+    /**
+     * @brief Performs one animation tick (called by the timer).
+     * @details Moves the value one step toward the target, emits animationStep(), and when the
+     * target is reached stops the timer and emits whenAnimationFinish().
+     */
     void processTabAnimation();     
     void stop();
+
+    /**
+     * @brief Starts the animation.
+     * @param val Start values: currentValue is the start width, targetValue the end width, tabIndex identifies the tab.
+     */
     void startAnimate(AnimationValues& val);
     
     private: 

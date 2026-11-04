@@ -15,7 +15,6 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 
 add_library(TabBar STATIC
 
-    include/TabBar/Debug.hpp
     include/TabBar/TabBarStyle.h
     include/TabBar/TabBarWidget.h
     include/TabBar/TabAnimator.h

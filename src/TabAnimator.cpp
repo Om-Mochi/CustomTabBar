@@ -23,6 +23,14 @@ void TabAnimator::startAnimate(AnimationValues& val){
 void TabAnimator::stop(){
     m_animTabTimer->stop();
 }
+
+/**
+ * @details Implementation notes:
+ * - Direction is chosen on every tick: if currentValue <= targetValue it grows, otherwise it shrinks.
+ * - The step is clamped so the value never overshoots; reaching the target sets the @c finish flag.
+ * - animationStep() is always emitted first (also on the final tick), then, if finished, the
+ *   timer is stopped and whenAnimationFinish() is emitted. The slot may destroy this animator.
+ */
 void TabAnimator::processTabAnimation(){
     
     if(m_animVal.currentValue <= m_animVal.targetValue){

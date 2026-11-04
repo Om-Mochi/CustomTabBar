@@ -1,3 +1,7 @@
+/**
+ * @file TabBarStyle.h
+ * @brief Visual style (colors, metrics, borders, font) of TabBarWidget.
+ */
 #pragma once
 
 
@@ -6,6 +10,10 @@
 #include <qicon.h>
 #include <qsize.h>
 
+/**
+ * @brief Bit flags selecting which sides of a tab get a border.
+ * @details Values can be combined with bitwise OR (the result must be cast back to BorderSide).
+ */
 enum BorderSide : uint8_t{
     None   = 0,
     Left   = 1<<0,
@@ -16,6 +24,16 @@ enum BorderSide : uint8_t{
 
 };
 
+/**
+ * @brief Collection of all appearance settings used when painting a TabBarWidget.
+ * @details Defaults give a dark theme. Apply a modified copy with TabBarWidget::setTabBarStyle().
+ * @code
+ * TabBarStyle s = tabBar->getTabBarStyle();
+ * s.colors.selected = QColor("#1e1e2e");
+ * s.borders = BorderSide::Bottom;
+ * tabBar->setTabBarStyle(s);
+ * @endcode
+ */
 struct TabBarStyle
 {
     struct Colors
