@@ -38,6 +38,7 @@ struct AnimationValues
     float maxOpacity = AnimConsts::MaxOpacity;
     
     int targetValue = 0;
+    int initialWidth = 0;
     int currentValue = 0;
     int step = AnimConsts::AnimationStepLow;
     void reset()

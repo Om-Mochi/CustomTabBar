@@ -35,6 +35,7 @@
 #include <QEvent>
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <qcolor.h>
 #include <qcoreevent.h>
@@ -432,10 +433,18 @@ private:
     void adjustTabScrollOnTabSelection(Tab& tab);
     void autoTabScrollWhenTabMoving();
 
-    void animateTab(Tab& tab,int current_w,int target_w);
-    void animateTabRemove(Tab& tab);    
+    void animateTab(Tab& tab,int current_w,int target_w,
+        void (TabBarWidget::*onFinishSlot)(AnimationValues&),
+        int step=AnimConsts::AnimationStepLow);
+    void animateTab(Tab& tab,int current_w,int target_w,
+        std::function<void(AnimationValues&)>onFinishSlot,
+        int step=AnimConsts::AnimationStepLow);
+    
     void stopAnimateIfTabAnimating(Tab& tab);
     
+    void onRemoveAnimationFinish(AnimationValues& val);
+    void removeTabPermenent(Tab& tab,int tab_width);
+
 public slots:
     void processMouseMove();
     void onCloseButtonPressed(TabId tabId,Component* button);
