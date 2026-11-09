@@ -14,10 +14,12 @@
 namespace AnimConsts {
 
     constexpr float MaxOpacity = 255;
-
-    constexpr int AnimationTimerInterval = 16;
+    
+    constexpr int AnimationTimerInterval60F = 16;
+    constexpr int AnimationTimerInterval30F = 33;
 
     constexpr int OpacityStep = 15;
+    constexpr int AnimationStepVeryLow = 1;
     constexpr int AnimationStepLow = 2;
     constexpr int AnimationStepMedium = AnimationStepLow * 2;
     constexpr int AnimationStepHigh = AnimationStepLow * 3;
@@ -33,12 +35,11 @@ namespace AnimConsts {
  */
 struct AnimationValues
 {    
-    int tabIndex=-1;
     float currentOpacity = AnimConsts::MaxOpacity;
     float maxOpacity = AnimConsts::MaxOpacity;
     
     int targetValue = 0;
-    int initialWidth = 0;
+    int initialValue = 0;
     int currentValue = 0;
     int step = AnimConsts::AnimationStepLow;
     void reset()
@@ -66,11 +67,12 @@ class TabAnimator:public QObject{
 
     public:
     explicit TabAnimator();
-
+    ~TabAnimator();
     QTimer* m_animTabTimer=nullptr;
     QTimer* m_animFadeOutTimer=nullptr;
     QTimer* m_animFadeInTimer=nullptr;
     
+
     /**
      * @brief Performs one animation tick (called by the timer).
      * @details Moves the value one step toward the target, emits animationStep(), and when the
@@ -85,13 +87,27 @@ class TabAnimator:public QObject{
      */
     void startAnimate(AnimationValues& val);
     
+
+    template<typename T>
+    void setTargetObj(T* object)
+    {
+        m_targetObject = static_cast<void*>(object);
+    }
+    template<typename T>
+    T* getTarget(){
+        return static_cast<T*>(m_targetObject);
+    }
+    
     private: 
-    AnimationValues m_animVal;
+
+    void*m_targetObject=nullptr;
+
+    AnimationValues m_animVal;    
     bool finish=false;
 
     signals:
-    void whenAnimationFinish(AnimationValues& val);
-    void animationStep(AnimationValues& val);
-
+    void whenAnimationFinish(AnimationValues& val,TabAnimator* animator);
+    void animationStep(AnimationValues& val,TabAnimator* animator);
+    void whenDestroyed(AnimationValues& val,TabAnimator* animator);
 
 };

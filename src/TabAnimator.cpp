@@ -14,9 +14,15 @@ TabAnimator::TabAnimator():QObject(nullptr){
 
 }
 
+TabAnimator::~TabAnimator(){
+    emit whenDestroyed(m_animVal,this);    
+    m_animTabTimer->stop();
+}
+
+
 void TabAnimator::startAnimate(AnimationValues& val){
     m_animVal=val;
-    m_animTabTimer->start(AnimConsts::AnimationTimerInterval);
+    m_animTabTimer->start(AnimConsts::AnimationTimerInterval60F);
     
 }
 
@@ -57,10 +63,10 @@ void TabAnimator::processTabAnimation(){
     }
     
 
-    emit animationStep(m_animVal);
+    emit animationStep(m_animVal,this);
 
     if (finish){
         m_animTabTimer->stop();
-        emit whenAnimationFinish(m_animVal);
+        emit whenAnimationFinish(m_animVal,this);
     }
 }
