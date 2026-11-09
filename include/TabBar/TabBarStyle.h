@@ -8,6 +8,7 @@
 #include <qcolor.h>
 #include <qfont.h>
 #include <qicon.h>
+#include <qnamespace.h>
 #include <qsize.h>
 
 /**
@@ -54,7 +55,8 @@ struct TabBarStyle
         QColor autoScrollEdgeIndicatore = QColor("#cdff93");
         QColor outOfViewPortIndicatore = QColor("#fd5d51");
 
-
+        QColor scrollButton=QColor("#8082a5");
+        QColor scrollButtonHover=QColor("#9ca1ff");
         
     } colors;
 

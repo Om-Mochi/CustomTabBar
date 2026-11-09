@@ -39,6 +39,7 @@
 #include <memory>
 #include <qcolor.h>
 #include <qcoreevent.h>
+#include <qdatetime.h>
 #include <qevent.h>
 #include <qfont.h>
 #include <qglobal.h>
@@ -53,8 +54,6 @@
 #include <qtmetamacros.h>
 #include <qwindowdefs.h>
 
-
-#include <utility>
 #include <vector>
 
 /**
@@ -73,6 +72,7 @@ constexpr TabId InvalidTabId = std::numeric_limits<TabId>::max();
  */
 struct Tab
 {
+    explicit Tab();
     TabId id=InvalidTabId;
     int index = -1;
 
@@ -82,9 +82,9 @@ struct Tab
     bool selected = false;
     bool animating = false;
     bool mouseTracking = true;
-    
+        
     std::unique_ptr<TabAnimator> animator;
-
+    void initAnimator();
     QVariant data;
     /** @brief Components belonging to this tab only, in layout order (left group first, then right group). */
     // Per-tab components such as icon, title, or custom widgets.
@@ -96,6 +96,60 @@ struct Tab
     CustomButton* tabIcon=nullptr;
     TitleText* titleText=nullptr;
 
+
+};
+
+
+struct ScrollButtonStyle{
+    public:
+    QColor scrollButtonNormal=QColor("#beb1ba");
+    QColor scrollButtonHover=QColor("#beb1ba");
+    QColor scrollButtonPress=QColor("#ffa6e1");
+    QColor scrollButton=scrollButtonNormal;
+
+};
+
+
+struct ScrollButton{
+  private:
+
+    QRect m_rect=QRect(0,0,10,40);
+    int m_height=45;
+    int m_defaultWidth=7;
+    int m_hoverWidth=15;
+    int m_currentWidth=m_defaultWidth;
+    bool m_visible=false;
+    bool m_pressed=false;
+    bool m_mouseOver=false;
+    bool m_animating=false;
+    std::unique_ptr<TabAnimator> m_animator;
+    ScrollButtonStyle m_style;
+
+    public:
+    QRect& getRect();
+    int getDefultWidth();
+    int getHoverWidth();
+    int getCurrentWidth();
+    int getHeight();
+    bool isVisible();
+    bool isPressed();
+    bool isMouseOver();
+    TabAnimator* getAnimator();
+    bool isAnimating();
+    ScrollButtonStyle getStyle()const;
+
+    void setPressed(bool enable=true);
+    void setVisible(bool enable=true);
+    void setRect(const QRect& rect);
+    void setCurrentWidth(int w);
+    void setDefaultWidth(int w);
+    void setHoverWitdh(int w);
+    void setX(int x);
+    void setY(int y);
+    void setMouseOver(bool enable);
+    void initAnimator();
+    void clearAnimator();
+    void setStyle(ScrollButtonStyle& style);
 
 };
 
@@ -136,7 +190,7 @@ public:
      * @param tab Tab to insert; ownership is transferred to the tab bar.
      * @param index Target position in the tab list.
      */
-    void insertTab(std::unique_ptr<Tab> tab,int index);
+    void insertTab(Tab* tab,int index);
 
     /**
      * @brief Removes a tab and updates the layout.
@@ -318,6 +372,7 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void leaveEvent(QEvent *event) override;
+    void enterEvent(QEnterEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
     void resizeEvent(QResizeEvent *event) override; 
 
@@ -346,6 +401,8 @@ private:
      */
     void paintTabComponents(QPainter &p,Tab& tab,Visibility v);
     void paintTabBorder(QPainter&p,const QRect &rect,const QColor &color);
+    void paintScrollButton(QPainter&p);
+
 
     /**
      * @brief Renders a tab into its cached pixmap (Tab::tabPix).
@@ -374,6 +431,7 @@ private:
      */
     Component* tabComponentsHitTest(QPoint mousePose,TabId tab_id);
     
+
     /**
      * @brief Recomputes the position of the visible tabs and the first/last visible indexes.
      * @details Called after every change that can move or resize tabs, including scrolling.
@@ -434,16 +492,22 @@ private:
     void autoTabScrollWhenTabMoving();
 
     void animateTab(Tab& tab,int current_w,int target_w,
-        void (TabBarWidget::*onFinishSlot)(AnimationValues&),
+        void (TabBarWidget::*onFinishSlot)(AnimationValues&,TabAnimator*),
         int step=AnimConsts::AnimationStepLow);
+
     void animateTab(Tab& tab,int current_w,int target_w,
-        std::function<void(AnimationValues&)>onFinishSlot,
+        std::function<void(AnimationValues&,TabAnimator*)>onFinishSlot,
         int step=AnimConsts::AnimationStepLow);
     
+
     void stopAnimateIfTabAnimating(Tab& tab);
     
-    void onRemoveAnimationFinish(AnimationValues& val);
+    void onRemoveAnimationFinish(AnimationValues& val,TabAnimator* animator);
     void removeTabPermenent(Tab& tab,int tab_width);
+
+    void animateScrollButtonShow(bool hover=false,ScrollButton *scrollBtn=nullptr);
+    void animateScrollButtonHide(bool hover=false,ScrollButton *scrollBtn=nullptr);
+
 
 public slots:
     void processMouseMove();
@@ -453,8 +517,9 @@ public slots:
     void onComponentMouseEnter(TabId id,Component* component);
     void onComponentPressed(TabId id,Component* component);
     void onComponentMouseLeave(TabId id,Component* component);
-    void onAnimationSteps(AnimationValues& val);
-    void onAnimationFinish(AnimationValues& val);    
+    void onAnimationSteps(AnimationValues& val,TabAnimator* animator);
+    void onAnimationFinish(AnimationValues& val,TabAnimator* animator);   
+    void showAndAnimateScrollButtons(); 
     
 signals:
 
@@ -478,7 +543,9 @@ signals:
 
 private:
     static constexpr int AutoScrollEdgeWidth = 30;
-    static constexpr int AutoScrollInterval = 8;
+    static constexpr int AutoScrollIntervalSlow = 4;
+    static constexpr int AutoScrollIntervalNormal = 8;
+    static constexpr int AutoScrollIntervalFast = 12;
     static constexpr int DragThreshold = 10;
     static constexpr int ScrollAmount = 20;
 
@@ -488,7 +555,7 @@ private:
 
     static constexpr int ViewPortLeft=0;
 
-    static constexpr int MouseMoveInterval=10;
+    static constexpr int MouseMoveInterval=200;
 
 private:
 
@@ -513,6 +580,9 @@ private:
     /** Style (colors, metrics, borders, font); static, so shared by all instances. */
     static TabBarStyle m_style;
 
+    ScrollButton m_leftScrollBtn;
+    ScrollButton m_rightScrollBtn;
+    
 
     /** Tab detached from m_tabs while it is being dragged; nullptr when no drag is in progress. */
     std::unique_ptr<Tab> m_movingTab=nullptr;    
@@ -523,9 +593,9 @@ private:
 
     static ComponentType m_nextComponentType;
     QTimer* m_autoTabScrollTimer=nullptr;
+    QTimer* m_scrollButtonDebouncer= nullptr;
 
-
-    int direction=DirectionNone;
+    int m_direction=DirectionNone;
 
     int m_paintedSpace=-1;
 
@@ -533,7 +603,7 @@ private:
     int m_firtsVisibleTabIndex = -1;
     int m_lastVisibleTabIndex = -1;
 
-    int m_viewPortX = 0;
+    int m_tabAreaRight;
     int m_viewPortRight;
     int m_scrollOffset = 0;
     int m_targetIndex = -1;
@@ -543,6 +613,9 @@ private:
     int m_scrollAmount = ScrollAmount;
     /** Signed pixel delta of the scroll step being applied by layoutVisibleTabsOnly(); 0 otherwise. */
     int m_scrollValue = 0;
+
+    bool m_needScrolling=false;
+
 
     QPoint m_mousePos=QPoint();
 

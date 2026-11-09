@@ -13,6 +13,7 @@
 #include <asm-generic/errno.h>
 #include <cstdarg>
 #include <iostream>
+#include <memory>
 #include <mutex>
 #include <qapplication.h>
 #include <qcolor.h>
@@ -47,6 +48,16 @@
 TabBarStyle TabBarWidget::m_style=TabBarStyle();
 ComponentType TabBarWidget::m_nextComponentType=20;
 
+
+Tab::Tab(){
+    initAnimator();
+}
+
+void Tab::initAnimator(){
+    animator=std::make_unique<TabAnimator>();
+    animator->setTargetObj<Tab>(this);
+}
+
 TabBarWidget::TabBarWidget(QWidget *parent)
     : QWidget(parent)
 {
@@ -59,16 +70,23 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     m_TabIconType=initComponentType();
     m_TitleTextType=initComponentType();
 
-
     m_debouncerMouseMove=new QTimer(this);
     m_debouncerMouseMove->setSingleShot(true);
     m_debouncerMouseMove->setInterval(MouseMoveInterval);
     
-
     connect(m_debouncerMouseMove, &QTimer::timeout,
             this, &TabBarWidget::processMouseMove);
             
+    m_scrollButtonDebouncer=new QTimer(this);
+    m_scrollButtonDebouncer->setSingleShot(true);
+    m_scrollButtonDebouncer->setInterval(MouseMoveInterval);
+    
+    connect(m_scrollButtonDebouncer, &QTimer::timeout,
+            this, &TabBarWidget::showAndAnimateScrollButtons);
+    
+    
     m_autoTabScrollTimer=new QTimer(this);
+    m_autoTabScrollTimer->setInterval(AutoScrollIntervalNormal);
     
     connect(m_autoTabScrollTimer, &QTimer::timeout,
             this, &TabBarWidget::autoTabScrollWhenTabMoving);
@@ -390,7 +408,7 @@ QVariant TabBarWidget::getTabData(TabId id)
 }
 
 
-void TabBarWidget::insertTab(std::unique_ptr<Tab> tab,int index){
+void TabBarWidget::insertTab(Tab* tab,int index){
 
     ///
 
@@ -714,9 +732,8 @@ void TabBarWidget::onComponentMouseLeave(TabId id,Component* component){
  * - Each step sets the tab width, re-renders the pixmap and re-lays out the strip so
  *   neighbouring tabs follow the animated width.
  */
-void TabBarWidget::onAnimationSteps(AnimationValues& val){
-    Tab* tab=&*m_tabs[val.tabIndex];
-    
+void TabBarWidget::onAnimationSteps(AnimationValues& val,TabAnimator* animator){    
+    auto tab=animator->getTarget<Tab>();
     tab->rect.setWidth(val.currentValue);
     renderTabToPixmap(tab->id);
     layoutVisibleTabsOnly();
@@ -729,13 +746,11 @@ void TabBarWidget::stopAnimateIfTabAnimating(Tab& tab){
     tab.animating=false;
     tab.animator->stop();
     tab.animator.reset();
-    
 }
 
 
-void TabBarWidget::onAnimationFinish(AnimationValues& val){
-    Tab *tab = &*m_tabs[val.tabIndex];
-
+void TabBarWidget::onAnimationFinish(AnimationValues& val,TabAnimator* animator){
+    auto tab=animator->getTarget<Tab>();
     tab->animating = false;
     tab->animator.reset();                
     
@@ -754,23 +769,21 @@ void TabBarWidget::onAnimationFinish(AnimationValues& val){
  */
 void TabBarWidget::animateTab(
     Tab &tab, int initial_w, int target_w,
-    void (TabBarWidget::*onFinishSlot)(AnimationValues&),
+    void (TabBarWidget::*onFinishSlot)(AnimationValues&,TabAnimator*),
     int step) {
 
     if (tab.animating) {
         return;
     }
 
-    tab.animator = std::make_unique<TabAnimator>();
+    tab.initAnimator();
     AnimationValues anival;
-
-    anival.tabIndex = tab.index;
 
     if (initial_w == target_w) {
     }
 
     // anival.currentOpacity=anma;
-    anival.initialWidth = initial_w;
+    anival.initialValue = initial_w;
     anival.targetValue = target_w;
     anival.currentValue = initial_w;
     anival.step = step;
@@ -781,6 +794,7 @@ void TabBarWidget::animateTab(
     connect(tab.animator.get(), &TabAnimator::whenAnimationFinish, this,
             onFinishSlot);
 
+
     tab.animating = true;
     tab.animator->startAnimate(anival);
 }
@@ -788,23 +802,21 @@ void TabBarWidget::animateTab(
 
 void TabBarWidget::animateTab(
     Tab &tab, int initial_w, int target_w,
-    std::function<void(AnimationValues&)>onFinishSlot,
+    std::function<void(AnimationValues&,TabAnimator*)>onFinishSlot,
     int step) {
 
     if (tab.animating) {
         return;
     }
 
-    tab.animator = std::make_unique<TabAnimator>();
+    tab.initAnimator();
     AnimationValues anival;
-
-    anival.tabIndex = tab.index;
 
     if (initial_w == target_w) {
     }
 
     // anival.currentOpacity=anma;
-    anival.initialWidth = initial_w;
+    anival.initialValue = initial_w;
     anival.targetValue = target_w;
     anival.currentValue = initial_w;
     anival.step = step;
@@ -1038,9 +1050,9 @@ void TabBarWidget::removeTab(TabId id)
     animateTab(*tabPtr,tabWidth,0,&TabBarWidget::onRemoveAnimationFinish);
 }
 
-void TabBarWidget::onRemoveAnimationFinish(AnimationValues& val){
-    auto tab=&*m_tabs[val.tabIndex];
-    removeTabPermenent(*tab,val.initialWidth);
+void TabBarWidget::onRemoveAnimationFinish(AnimationValues& val,TabAnimator* animator){
+    auto tab=animator->getTarget<Tab>();
+    removeTabPermenent(*tab,val.initialValue);
 }
 
 
@@ -1098,11 +1110,13 @@ void TabBarWidget::layoutVisibleTabsOnly(){
         m_lastVisibleTabIndex = -1 ;   
         return;
     }
-    int x=0;
+
+    int x=ViewPortLeft;
     int total_tabs=static_cast<int>(m_tabs.size());
     
     
     if(m_lastVisibleTabIndex < 0){
+        m_needScrolling=false;
         m_firtsVisibleTabIndex = 0;
         m_lastVisibleTabIndex = total_tabs-1;
     }
@@ -1114,7 +1128,7 @@ void TabBarWidget::layoutVisibleTabsOnly(){
     fvtRect.setX(firstVisibleTab->rect.x() + m_scrollValue);
     fvtRect.setRight(firstVisibleTab->rect.right() + m_scrollValue); 
     
-    if (((fvtRect.x()-m_style.metrics.tabSpacing) <= 0) && (0 < fvtRect.right())){
+    if (((fvtRect.x()-m_style.metrics.tabSpacing) <= ViewPortLeft) && (ViewPortLeft < fvtRect.right())){
     }
     else {
         //if positive 
@@ -1162,6 +1176,12 @@ void TabBarWidget::layoutVisibleTabsOnly(){
     }
 
 
+    // Not scrolled: the first tab always starts at the viewport's left edge.
+    if ((m_firtsVisibleTabIndex == 0) && (m_scrollOffset == 0)){
+        m_tabs[0]->rect.moveLeft(ViewPortLeft);
+        m_scrollValue = 0;
+    }
+
     x=m_tabs[m_firtsVisibleTabIndex]->rect.x() + m_scrollValue;
     x-=m_style.metrics.tabSpacing;
 
@@ -1177,9 +1197,9 @@ void TabBarWidget::layoutVisibleTabsOnly(){
         tab->index=i;
 
         if((tab->rect.x() < m_viewPortRight) && (m_viewPortRight <= (tab->rect.right()+m_style.metrics.tabSpacing))){
+            m_needScrolling=true;   
             break;
         }
-
 
         x+=tab->rect.width();
         //tab->rect.setRight();
@@ -1199,18 +1219,18 @@ void TabBarWidget::layoutVisibleTabsOnly(){
 void TabBarWidget::adjustTabScrollOnTabSelection(Tab& target_tab){
     if (target_tab.index <= m_firtsVisibleTabIndex){
 
-        target_tab.rect.moveLeft(0);
+        target_tab.rect.moveLeft(ViewPortLeft);
         m_firtsVisibleTabIndex=target_tab.index;
     }
 
     else if(target_tab.index >= m_lastVisibleTabIndex){
         //m_lastVisibleTabIndex=0;
-        target_tab.rect.moveLeft(0);
+        target_tab.rect.moveLeft(ViewPortLeft);
 
         for (int i=m_lastVisibleTabIndex;i<=target_tab.index;++i){
             scrollTabs(DirectionRight);
 
-            if((target_tab.rect.x()==0) || (target_tab.rect.right()>m_viewPortRight)){
+            if((target_tab.rect.x()==ViewPortLeft) || (target_tab.rect.right()>m_viewPortRight)){
                 i=0;
             }
             else {
@@ -1223,6 +1243,7 @@ void TabBarWidget::adjustTabScrollOnTabSelection(Tab& target_tab){
 }
 
 void TabBarWidget::processTabEnter(TabId tab_id){
+
     setTabHoveredAndNotify(tab_id);
     QApplication::setOverrideCursor(Qt::PointingHandCursor);
 }
@@ -1302,6 +1323,7 @@ void TabBarWidget::renderTabToPixmap(TabId tabId)
     auto tab = getTabById(tabId);
     auto back_rect=tab->rect;
     
+    // Pixmap-local coordinates: the tab must be drawn at x = 0 here (NOT ViewPortLeft).
     tab->rect.moveLeft(0);
 
     QPixmap pix(tab->rect.size());
@@ -1336,6 +1358,8 @@ void TabBarWidget::paintEvent(QPaintEvent *event)
             //createTabAsPixmap(tab.id);
             p.drawPixmap(tab.rect.topLeft(),tab.tabPix);
     }
+
+    paintScrollButton(p);
 
     if (m_movingTab && (!m_tabPlaceIndicatorRect.isNull())){
         p.fillRect(m_tabPlaceIndicatorRect,m_indicatorColor);
@@ -1625,6 +1649,37 @@ void TabBarWidget::mouseMoveEvent(QMouseEvent *event)
  */
 void TabBarWidget::processMouseMove(){
 
+    if(m_leftScrollBtn.getRect().contains(m_mousePos)){
+        if (!m_leftScrollBtn.isMouseOver()){
+            m_leftScrollBtn.setMouseOver(true);
+            animateScrollButtonShow(true,&m_leftScrollBtn);
+        }
+        clearHoveredTab();
+        return;
+    }
+    else {
+        if(m_leftScrollBtn.isMouseOver()){
+            m_leftScrollBtn.setMouseOver(false);
+            animateScrollButtonHide(true,&m_leftScrollBtn);
+        }
+    }
+    
+    if(m_rightScrollBtn.getRect().contains(m_mousePos)){
+        if (!m_rightScrollBtn.isMouseOver()){
+            m_rightScrollBtn.setMouseOver(true);
+            animateScrollButtonShow(true,&m_rightScrollBtn);
+        }
+        clearHoveredTab();
+        return;
+    }
+    else {
+        if(m_rightScrollBtn.isMouseOver()){
+            m_rightScrollBtn.setMouseOver(false);
+            animateScrollButtonHide(true,&m_rightScrollBtn);
+        }
+    }
+
+
     int id = tabHitTest(m_mousePos.x());
 
     if (isValidTabId(id)){
@@ -1664,9 +1719,8 @@ void TabBarWidget::processTabMove()
         
         //stopAnimateIfTabAnimating(*m_tabs[m_selectedTab->index]);
         animateTab(*m_selectedTab,m_selectedTab->rect.width(),0,
-        [this](AnimationValues& val){
-            auto tab=&*m_tabs[val.tabIndex];
-                
+        [this](AnimationValues& val,TabAnimator* animator){
+            auto tab=animator->getTarget<Tab>();
             m_movingTab = std::move(m_tabs[tab->index]);
             
             m_tabs.erase(m_tabs.begin()+m_movingTab->index);
@@ -1686,33 +1740,38 @@ void TabBarWidget::processTabMove()
         return;
     }
 
-        
-    direction=DirectionNone;
+    //m_leftScrollBtn.setVisible(false);
+    //m_rightScrollBtn.setVisible(false);
+    animateScrollButtonHide(false,&m_leftScrollBtn);
+    animateScrollButtonHide(false,&m_rightScrollBtn);
 
-    if ((m_mousePos.x() >= ViewPortLeft) && (m_mousePos.x() <= AutoScrollEdgeWidth)){
-        direction=DirectionLeft;
+
+    m_direction=DirectionNone;
+
+    if ((m_mousePos.x() >= ViewPortLeft) && (m_mousePos.x() <= (ViewPortLeft + AutoScrollEdgeWidth))){
+        m_direction=DirectionLeft;
         m_tabPlaceIndicatorRect.moveLeft(ViewPortLeft);
         m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
 
-        m_autoTabScrollTimer->start(AutoScrollInterval);
+        m_autoTabScrollTimer->start(AutoScrollIntervalNormal);
         return;
     }   
     
     else if ((m_mousePos.x() >= (m_viewPortRight - AutoScrollEdgeWidth))
         && (m_mousePos.x() <= m_viewPortRight)
         ){
-        direction=DirectionRight;
+        m_direction=DirectionRight;
 
         m_tabPlaceIndicatorRect.moveLeft(m_viewPortRight - m_style.metrics.tabSpacing);
         m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
     
-        m_autoTabScrollTimer->start(AutoScrollInterval);
+        m_autoTabScrollTimer->start(AutoScrollIntervalNormal);
         return;
     }
 
     else {
         m_autoTabScrollTimer->stop();
-        direction=DirectionNone;
+        m_direction=DirectionNone;
     }
 
 
@@ -1754,9 +1813,6 @@ void TabBarWidget::processTabMove()
 
 
 
-
-
-
 /**
  * @details Implementation notes:
  * - Stops auto-scroll. The tab is inserted at m_movingTabPlaceIndex; if no drop index was chosen
@@ -1781,7 +1837,7 @@ void TabBarWidget::placeMovingTab(){
 
 
         if(m_movingTabPlaceIndex==0){
-            m_tabs[m_movingTabPlaceIndex]->rect.moveLeft(0);
+            m_tabs[m_movingTabPlaceIndex]->rect.moveLeft(ViewPortLeft);
         }
         //setTabSelectedAndNotify(id,false);
 
@@ -1792,16 +1848,13 @@ void TabBarWidget::placeMovingTab(){
         //updateTabIndexes();
         
         animateTab(*m_tabs[m_movingTabPlaceIndex],0,m_tabs[m_movingTabPlaceIndex]->rect.width(),
-        [this](AnimationValues& val){
-            auto tab=&*m_tabs[val.tabIndex];
-
+        [this](AnimationValues& val,TabAnimator* animator){
+            auto tab= animator->getTarget<Tab>();
             tab->animating = false;
             tab->animator.reset();  
             
             renderTabToPixmap( tab->id);
-            layoutVisibleTabsOnly();
-            updateTabIndexes();
-            update();
+
             m_movingTabPlaceIndex=-1;
         },AnimConsts::AnimationStepHigh);
     }
@@ -1822,20 +1875,25 @@ void TabBarWidget::placeMovingTab(){
         //updateTabIndexes();
         
         animateTab(*m_tabs[m_movingTabPlaceIndex],0,m_tabs[m_movingTabPlaceIndex]->rect.width(),
-        [this](AnimationValues& val){
-            auto tab=&*m_tabs[val.tabIndex];
-
+        [this](AnimationValues& val,TabAnimator* animator){
+            auto tab=animator->getTarget<Tab>();
             tab->animating = false;
             tab->animator.reset();  
             
             renderTabToPixmap( tab->id);
-            layoutVisibleTabsOnly();
-            updateTabIndexes();
-            update();
+
             m_movingTabPlaceIndex=-1;
         },AnimConsts::AnimationStepHigh);
 
     }
+
+    m_leftScrollBtn.setVisible(true);
+    m_rightScrollBtn.setVisible(true);
+    animateScrollButtonShow(false,&m_leftScrollBtn);
+    animateScrollButtonShow(false,&m_rightScrollBtn);
+    layoutVisibleTabsOnly();
+    updateTabIndexes();
+    update();
 }
 
 /**
@@ -1847,15 +1905,15 @@ void TabBarWidget::placeMovingTab(){
 void TabBarWidget::autoTabScrollWhenTabMoving(){
 
     m_scrollAmount=5;
-    if (direction == DirectionLeft){
+    if (m_direction == DirectionLeft){
         scrollTabs(DirectionLeft);
     }
     
-    if (direction==DirectionRight){
+    if (m_direction==DirectionRight){
         scrollTabs(DirectionRight);
     }
 
-    if(direction==DirectionNone){
+    if(m_direction==DirectionNone){
         m_autoTabScrollTimer->stop();
     }
     m_scrollAmount=ScrollAmount;
@@ -1891,7 +1949,7 @@ void TabBarWidget::scrollTabs(int direction)
 
 void TabBarWidget::wheelEvent(QWheelEvent *event)
 {
-    direction=DirectionNone;
+    m_direction=DirectionNone;
     if (event->angleDelta().y() > 0) {
         scrollTabs(DirectionLeft);
     }
@@ -1909,6 +1967,30 @@ void TabBarWidget::wheelEvent(QWheelEvent *event)
  */
 void TabBarWidget::mousePressEvent(QMouseEvent *event)
 {
+    int auto_sc_interval=AutoScrollIntervalNormal;
+
+    if(event->button() == Qt::LeftButton){
+        auto_sc_interval=AutoScrollIntervalSlow;    
+    }
+    else if (event->button() == Qt::RightButton) {
+        auto_sc_interval=AutoScrollIntervalFast;    
+    }
+
+
+    if (m_leftScrollBtn.isMouseOver()){
+        m_leftScrollBtn.setPressed(true);
+        m_direction=DirectionLeft;
+        m_autoTabScrollTimer->start(auto_sc_interval);
+        return;
+    }
+
+    if (m_rightScrollBtn.isMouseOver()){
+        m_rightScrollBtn.setPressed(true);
+        m_direction=DirectionRight;
+        m_autoTabScrollTimer->start(auto_sc_interval);
+        return;
+    }
+
     int id = tabHitTest(event->pos().x());
     
     if (! isValidTabId(id))return;
@@ -1936,32 +2018,235 @@ void TabBarWidget::mousePressEvent(QMouseEvent *event)
 void TabBarWidget::mouseReleaseEvent(QMouseEvent *event)
 {
 
+    if(m_leftScrollBtn.isPressed()){
+        m_leftScrollBtn.setPressed(false);
+        m_autoTabScrollTimer->stop();
+    }
+    if(m_rightScrollBtn.isPressed()){
+        m_rightScrollBtn.setPressed(false);
+        m_autoTabScrollTimer->stop();
+    }
+
     if (event->button()==Qt::LeftButton){
+
+
         m_mouseLeftPressedPos=QPoint();
         m_isMouseLeftPressed=false;
 
         placeMovingTab();
         
     }
-
+    update();
 }
 
 
 void TabBarWidget::leaveEvent(QEvent *event)
 {
+    //m_leftScrollBtn.setVisible(false);
+    //m_rightScrollBtn.setVisible(false);
+    m_scrollButtonDebouncer->stop();
+
+    animateScrollButtonHide(false,&m_leftScrollBtn);
+    animateScrollButtonHide(false,&m_rightScrollBtn);
 
     m_debouncerMouseMove->stop();
         //m_hoveredTab->hovered = false;
         //updateTabSize(*m_hoveredTab);
     processTabLeave();
     QApplication::setOverrideCursor(Qt::ArrowCursor);
+    update();
+
+}
+
+void TabBarWidget::enterEvent(QEnterEvent*event){
+    
+    if (m_needScrolling){
+        m_scrollButtonDebouncer->start();
+    }
+    //animateTab()
+    update();
+
+}
+
+void TabBarWidget::resizeEvent(QResizeEvent *event){
+    m_viewPortRight = width();
+    m_rightScrollBtn.setX(m_viewPortRight - m_rightScrollBtn.getRect().width());
+    layoutVisibleTabsOnly();
+    update();
+}
+
+void TabBarWidget::animateScrollButtonShow(bool hover,ScrollButton *scrollBtn){
+
+    AnimationValues anival;
+    scrollBtn->initAnimator();
+
+    // anival.currentOpacity=anma;
+    if(hover){
+        anival.initialValue = scrollBtn->getCurrentWidth();
+        anival.targetValue = scrollBtn->getHoverWidth();
+        anival.currentValue = anival.initialValue;
+    }
+    else {
+        anival.initialValue = 0;
+        anival.targetValue = scrollBtn->getDefultWidth();;
+        anival.currentValue = anival.initialValue;
+    }
+    anival.step = AnimConsts::AnimationStepVeryLow;
+
+    connect(scrollBtn->getAnimator(), &TabAnimator::animationStep, this,
+            [this](AnimationValues& val,TabAnimator* animator){
+                auto btn=animator->getTarget<ScrollButton>();
+                if(btn==&m_leftScrollBtn){
+                    btn->setCurrentWidth(val.currentValue);
+                }else {
+                    btn->setCurrentWidth(val.currentValue);
+                    btn->setX(m_viewPortRight-val.currentValue);
+                }
+                
+                update();
+            });
+
+    connect(scrollBtn->getAnimator(), &TabAnimator::whenAnimationFinish, this,
+            [this](AnimationValues& val,TabAnimator* animator){
+                //m_leftScrollBtn.getRect().setWidth(val.currentValue);
+                auto btn=animator->getTarget<ScrollButton>();
+
+                //m_rightScrollBtn.getRect().setWidth(val.currentValue);
+                //m_rightScrollBtn.getRect().moveLeft(m_viewPortRight-val.currentValue);
+                btn->getAnimator()->stop();
+                btn->clearAnimator();
+                update();
+            });
+
+    scrollBtn->getAnimator()->startAnimate(anival);
+
+}
+
+void TabBarWidget::animateScrollButtonHide(bool hover,ScrollButton *scrollBtn){
+
+    AnimationValues anival;
+
+    scrollBtn->initAnimator();
+    // anival.currentOpacity=anma;
+
+    if(hover){
+        anival.initialValue = scrollBtn->getCurrentWidth();
+        anival.targetValue = scrollBtn->getDefultWidth();
+        anival.currentValue = anival.initialValue;
+
+        }
+    else {
+        anival.initialValue = scrollBtn->getCurrentWidth();
+        anival.targetValue = 0;
+        anival.currentValue = anival.initialValue;
+    }
+    anival.step = AnimConsts::AnimationStepVeryLow;
+
+    connect(scrollBtn->getAnimator(), &TabAnimator::animationStep, this,
+            [this](AnimationValues& val,TabAnimator* animator){
+                auto btn=animator->getTarget<ScrollButton>();
+                if(btn==&m_leftScrollBtn){
+                    btn->setCurrentWidth(val.currentValue);
+                }else {
+                    btn->setCurrentWidth(val.currentValue);
+                    btn->setX(m_viewPortRight-val.currentValue);
+                }
+                
+                update();
+            });
+
+    connect(scrollBtn->getAnimator(), &TabAnimator::whenAnimationFinish, this,
+            [this](AnimationValues& val,TabAnimator* animator){
+                //scrollBtn.getRect().setWidth(val.currentValue);
+                auto btn = animator->getTarget<ScrollButton>();
+                
+                if(val.currentValue==0){
+
+                    btn->setVisible(false);
+                    btn->setVisible(false);
+                } 
+                //m_rightScrollBtn.getRect().setWidth(val.currentValue);
+                //m_rightScrollBtn.getRect().moveLeft(m_viewPortRight-val.currentValue);
+                btn->getAnimator()->stop();
+                btn->clearAnimator();
+                update();
+
+            });
+        scrollBtn->getAnimator()->startAnimate(anival);
 
 }
 
 
+void TabBarWidget::showAndAnimateScrollButtons(){
+    m_leftScrollBtn.setVisible(true);
+    m_rightScrollBtn.setVisible(true);
+    animateScrollButtonShow(false,&m_leftScrollBtn);
+    animateScrollButtonShow(false,&m_rightScrollBtn);
+}
 
-void TabBarWidget::resizeEvent(QResizeEvent *event){
-    m_viewPortRight = width();
-    layoutVisibleTabsOnly();
-    update();
+void TabBarWidget::paintScrollButton(QPainter&p){
+    if(!m_leftScrollBtn.isVisible())return;
+
+    p.fillRect(m_leftScrollBtn.getRect(),m_leftScrollBtn.getStyle().scrollButton);
+    p.fillRect(m_rightScrollBtn.getRect(),m_rightScrollBtn.getStyle().scrollButton);
+
+}
+
+
+QRect& ScrollButton::getRect()                          {return m_rect;} 
+bool ScrollButton::isVisible()                          {return m_visible;}
+bool ScrollButton::isPressed()                          {return m_pressed;}
+bool ScrollButton::isMouseOver()                        {return m_mouseOver;}
+int ScrollButton::getHeight()                           {return m_height;}
+int ScrollButton::getDefultWidth()                      {return m_defaultWidth;}
+int ScrollButton::getCurrentWidth()                     {return m_currentWidth;}
+int ScrollButton::getHoverWidth()                       {return m_hoverWidth;}
+TabAnimator* ScrollButton::getAnimator()                {return m_animator.get();}
+ScrollButtonStyle ScrollButton::getStyle()const         {return m_style;}
+
+
+void ScrollButton::setRect(const QRect& rect)           {m_rect=rect;}
+void ScrollButton::setX(int x)                          {m_rect.moveLeft(x);}
+void ScrollButton::setY(int y)                          {m_rect.moveTop(y);}
+void ScrollButton::setDefaultWidth(int w)               {m_defaultWidth=w;}
+void ScrollButton::setHoverWitdh(int w)                 {m_hoverWidth=w;}
+void ScrollButton::setStyle(ScrollButtonStyle& style)   {m_style=style;}
+
+void ScrollButton::setPressed(bool enable){
+    m_pressed=enable;
+    if(enable){
+        m_style.scrollButton=m_style.scrollButtonPress;
+    }else {
+        m_style.scrollButton=m_style.scrollButtonNormal;
+    }
+}
+void ScrollButton::setVisible(bool enable){
+    m_visible=enable;
+    m_style.scrollButton=m_style.scrollButtonNormal;
+    
+}
+
+void ScrollButton::setMouseOver(bool enable){
+    m_mouseOver=enable;
+    if(enable){
+        m_style.scrollButton=m_style.scrollButtonHover;
+    }else {
+        m_style.scrollButton=m_style.scrollButtonNormal;
+    }
+}
+
+void ScrollButton::setCurrentWidth(int w){
+    m_rect.setWidth(w);
+    m_currentWidth=w;}
+
+void ScrollButton::initAnimator(){
+    m_animator=std::make_unique<TabAnimator>();
+    m_animator->setTargetObj<ScrollButton>(this);
+}
+
+void ScrollButton::clearAnimator(){
+    if(!m_animator) return;
+    m_animator->stop();
+    // Called from inside the animator's own finish signal, so delete it safely after the emit returns.
+    m_animator.release()->deleteLater();
 }
