@@ -1,0 +1,19 @@
+<map id="Components/include/ComponentInterface.h" name="Components/include/ComponentInterface.h">
+<area shape="rect" id="Node000001" title="Abstract interface for small paintable UI parts (&quot;components&quot;) that live inside a tab." alt="" coords="340,5,511,45"/>
+<area shape="rect" id="Node000002" href="$CustomButton_8h_source.html" title=" " alt="" coords="176,101,331,141"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="380,54,289,103,287,98,378,49"/>
+<area shape="rect" id="Node000004" href="$TabBarWidget_8h.html" title="Custom&#45;painted, scrollable and drag&#45;reorderable tab bar widget." alt="" coords="257,211,479,236"/>
+<area shape="poly" id="edge9_Node000001_Node000004" title=" " alt="" coords="411,59,396,94,380,160,372,211,367,210,375,158,391,92,406,56"/>
+<area shape="rect" id="Node000006" href="$TitleText_8h_source.html" title=" " alt="" coords="405,101,560,141"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="446,55,473,99,469,102,442,58"/>
+<area shape="rect" id="Node000008" href="$moc__ComponentInterface_8cpp_source.html" title=" " alt="" coords="584,93,811,148"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="494,47,622,91,620,96,492,52"/>
+<area shape="rect" id="Node000003" href="$moc__CustomButton_8cpp_source.html" title=" " alt="" coords="5,196,232,251"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="219,151,156,198,152,194,215,147"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="287,148,356,208,353,212,284,152"/>
+<area shape="rect" id="Node000005" href="$moc__TabBarWidget_8cpp_source.html" title=" " alt="" coords="233,299,503,339"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="371,250,371,298,365,298,365,250"/>
+<area shape="poly" id="edge7_Node000006_Node000004" title=" " alt="" coords="452,152,383,212,380,208,449,148"/>
+<area shape="rect" id="Node000007" href="$moc__TitleText_8cpp_source.html" title=" " alt="" coords="504,196,731,251"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="521,147,584,194,580,198,517,151"/>
+</map>

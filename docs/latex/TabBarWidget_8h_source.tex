@@ -1,0 +1,363 @@
+\doxysection{Tab\+Bar\+Widget.\+h}
+\hypertarget{TabBarWidget_8h_source}{}\label{TabBarWidget_8h_source}\index{include/TabBar/TabBarWidget.h@{include/TabBar/TabBarWidget.h}}
+\mbox{\hyperlink{TabBarWidget_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00017\ \textcolor{comment}{//\ TabBarWidget.h}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{TabBarStyle_8h}{TabBarStyle.h}}"{}}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{ComponentInterface_8h}{ComponentInterface.h}}"{}}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ "{}CustomButton.h"{}}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ "{}TitleText.h"{}}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{TabAnimator_8h}{TabAnimator.h}}"{}}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <QWidget>}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <QIcon>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <QVector>}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <QString>}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <QPainter>}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <QMouseEvent>}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ <QWheelEvent>}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ <QEvent>}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#include\ <cstdint>}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#include\ <qcolor.h>}}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#include\ <qcoreevent.h>}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#include\ <qevent.h>}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#include\ <qfont.h>}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#include\ <qglobal.h>}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#include\ <qicon.h>}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#include\ <qlist.h>}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#include\ <qmap.h>}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#include\ <qobject.h>}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#include\ <qpainter.h>}}
+\DoxyCodeLine{00050\ \textcolor{preprocessor}{\#include\ <qpicture.h>}}
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#include\ <qpoint.h>}}
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#include\ <qsize.h>}}
+\DoxyCodeLine{00053\ \textcolor{preprocessor}{\#include\ <qtmetamacros.h>}}
+\DoxyCodeLine{00054\ \textcolor{preprocessor}{\#include\ <qwindowdefs.h>}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00058\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00064\ \textcolor{keyword}{using\ }\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ =\ std::uint32\_t;}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{keyword}{constexpr}\ \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ InvalidTabId\ =\ std::numeric\_limits<TabId>::max();}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00074\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structTab}{Tab}}}
+\DoxyCodeLine{00075\ \{}
+\DoxyCodeLine{00076\ \ \ \ \ \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id}=InvalidTabId;}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordtype}{int}\ index\ =\ -\/1;}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \ \ \ \ QRect\ rect;}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keywordtype}{bool}\ hovered\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordtype}{bool}\ selected\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keywordtype}{bool}\ animating\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keywordtype}{bool}\ mouseTracking\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00085\ \ \ \ \ }
+\DoxyCodeLine{00086\ \ \ \ \ std::unique\_ptr<TabAnimator>\ animator;}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \ \ \ \ QVariant\ data;}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{comment}{//\ Per-\/tab\ components\ such\ as\ icon,\ title,\ or\ custom\ widgets.}}
+\DoxyCodeLine{00091\ \ \ \ \ std::vector<Component*>\ \mbox{\hyperlink{structTab_a0194a46146622f4c85521dd1a33f2b22}{components\_list}};}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00094\ \ \ \ \ QPixmap\ \mbox{\hyperlink{structTab_ad7c923103a4eae08163f5b8ea2c83d38}{tabPix}};}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \ \ \ \ \mbox{\hyperlink{classCustomButton}{CustomButton}}*\ tabIcon=\textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00097\ \ \ \ \ \mbox{\hyperlink{classTitleText}{TitleText}}*\ titleText=\textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \};}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structScrollButton}{ScrollButton}}\{}
+\DoxyCodeLine{00104\ \ \ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \ \ \ \ QRect\ m\_rect=QRect(0,0,10,40);}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_height=45;}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_width=20;}
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_visible=\textcolor{keyword}{false};}
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_pressed=\textcolor{keyword}{false};}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_mouseOver=\textcolor{keyword}{false};}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00114\ \ \ \ \ QRect\&\ getRect();}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keywordtype}{int}\ getWidth();}
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{keywordtype}{int}\ getHeight();}
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{keywordtype}{bool}\ isVisible();}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordtype}{bool}\ isPressed();}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordtype}{bool}\ isMouseOver();}
+\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordtype}{void}\ setPressed(\textcolor{keywordtype}{bool}\ enable=\textcolor{keyword}{true});}
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keywordtype}{void}\ setVisible(\textcolor{keywordtype}{bool}\ enable=\textcolor{keyword}{true});}
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keywordtype}{void}\ setRect(\textcolor{keyword}{const}\ QRect\&\ rect);}
+\DoxyCodeLine{00123\ \ \ \ \ \textcolor{keywordtype}{void}\ setX(\textcolor{keywordtype}{int}\ x);}
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keywordtype}{void}\ setY(\textcolor{keywordtype}{int}\ y);}
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{keywordtype}{void}\ setMouseOver(\textcolor{keywordtype}{bool}\ enable);}
+\DoxyCodeLine{00126\ \};}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00140\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}\ :\ \textcolor{keyword}{public}\ QWidget}
+\DoxyCodeLine{00141\ \{}
+\DoxyCodeLine{00142\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{00143\ }
+\DoxyCodeLine{00144\ \textcolor{keyword}{public}:\ \ \ \ }
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}(QWidget\ *parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00156\ \ \ \ \ \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \mbox{\hyperlink{classTabBarWidget_ac273a7e73b36ed9f744e26e686c0262f}{addTab}}(\textcolor{keyword}{const}\ QString\ \&title,\ \textcolor{keyword}{const}\ QIcon\ \&icon\ =\ \{\});}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00164\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_ad13c1ca5199f781069605f1d21912d1e}{insertTab}}(std::unique\_ptr<Tab>\ tab,\textcolor{keywordtype}{int}\ index);}
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00172\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_ad2283d95a28a86cc0037bab11b2369a2}{removeTab}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{00173\ }
+\DoxyCodeLine{00180\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classTabBarWidget_adc300c7affbd2b8fbb1bfff0de177479}{isValidTabId}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{00181\ \ \ \ \ }
+\DoxyCodeLine{00186\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_a37a60fa550c31ba68751515e0f7447f0}{updateTabPaint}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{00187\ \ \ \ \ }
+\DoxyCodeLine{00197\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_aae55d1a08cc6a1454350443f6e056ebc}{setTabSelected}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\textcolor{keywordtype}{bool}\ update\_paint=\textcolor{keyword}{true});}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00206\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_a10d1339a9e6726c95b4964d40b66cb1a}{setTabHovered}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\textcolor{keywordtype}{bool}\ update\_paint=\textcolor{keyword}{true});}
+\DoxyCodeLine{00207\ }
+\DoxyCodeLine{00215\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_a1ed51ef5171412cb0d7cbbd798258f9e}{setTabCloseble}}(\textcolor{keywordtype}{bool}\ enable=\textcolor{keyword}{true});}
+\DoxyCodeLine{00216\ }
+\DoxyCodeLine{00217\ \ \ \ \ \textcolor{keywordtype}{void}\ setCloseButtonIcon(\textcolor{keyword}{const}\ QIcon\&\ icon);}
+\DoxyCodeLine{00218\ \ \ \ \ \textcolor{keywordtype}{void}\ setTabFont(\textcolor{keyword}{const}\ QFont\&\ font);}
+\DoxyCodeLine{00219\ \ \ \ \ \textcolor{keywordtype}{void}\ setTabTitle(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\textcolor{keyword}{const}\ QString\&\ title);}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00227\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_ae9980e27459d7997f8c8dec90a8f8b6b}{setTabIcon}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\textcolor{keyword}{const}\ QIcon\&\ icon);}
+\DoxyCodeLine{00228\ }
+\DoxyCodeLine{00236\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_a615c4134546ecbcbdcd1f5ecb268b97d}{setTabRect}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\textcolor{keyword}{const}\ QRect\&\ rect);}
+\DoxyCodeLine{00237\ }
+\DoxyCodeLine{00247\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_ada875ee716b01d225be8d8a460954f06}{setTabComponent}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\mbox{\hyperlink{classComponent}{Component}}\ *component,\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{ComponentSide}}\ side=\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}{ComponentSide::Right}});}
+\DoxyCodeLine{00248\ }
+\DoxyCodeLine{00256\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_aff18c5aea7ad3090f2054b895bc6c076}{setSharedTabComponent}}(\mbox{\hyperlink{classComponent}{Component}}\ *component,\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{ComponentSide}}\ side=\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}{ComponentSide::Right}});}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00258\ \ \ \ \ \textcolor{keywordtype}{void}\ setTabData(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\ \textcolor{keyword}{const}\ QVariant\&\ data);}
+\DoxyCodeLine{00265\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_aba7b9f494409a11638f12427993ff9f2}{setTabBarStyle}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structTabBarStyle}{TabBarStyle}}\&\ style);}
+\DoxyCodeLine{00266\ \ \ \ \ \textcolor{keywordtype}{void}\ setCloseButtonType(\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ type);}
+\DoxyCodeLine{00267\ }
+\DoxyCodeLine{00273\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_a9d3372fe71d5d1785d942d6e1f8f94ce}{clearHoveredTab}}();}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_a92c4ae4594dcf52ec6470cf402448b05}{clearSelectedTab}}();}
+\DoxyCodeLine{00280\ }
+\DoxyCodeLine{00281\ \ \ \ \ \textcolor{keywordtype}{int}\ count();}
+\DoxyCodeLine{00282\ \ \ \ \ \textcolor{keywordtype}{int}\ getIndexById(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{00283\ \ \ \ \ \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ getIdByIndex(\textcolor{keywordtype}{int}\ index);}
+\DoxyCodeLine{00284\ \ \ \ \ QRect\ getTabRect(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});\ \ \ \ }
+\DoxyCodeLine{00285\ \ \ \ \ QIcon\ getTabIcon(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{00286\ \ \ \ \ QString\ getTabTitle(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{00287\ \ \ \ \ QFont\ getTabFont();}
+\DoxyCodeLine{00288\ }
+\DoxyCodeLine{00289\ \ \ \ \ \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ getSelectedTabId();}
+\DoxyCodeLine{00290\ \ \ \ \ \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ getHoveredTabId();}
+\DoxyCodeLine{00291\ \ \ \ \ }
+\DoxyCodeLine{00297\ \ \ \ \ \mbox{\hyperlink{structTab}{Tab}}*\ \mbox{\hyperlink{classTabBarWidget_a0f8b02e51e08c37dab85b9d7b9c24a96}{getTabById}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{00298\ \ \ \ \ \mbox{\hyperlink{structTab}{Tab}}*\ getSelectedTab();}
+\DoxyCodeLine{00299\ }
+\DoxyCodeLine{00306\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ \mbox{\hyperlink{classTabBarWidget_aba1c7bf3854a973b494376b2e6fad626}{initComponentType}}();}
+\DoxyCodeLine{00307\ }
+\DoxyCodeLine{00315\ \ \ \ \ \mbox{\hyperlink{classComponent}{Component}}*\ \mbox{\hyperlink{classTabBarWidget_a28c8766c3ab72d192ae37ea707da3313}{getTabComponentByComponentType}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tab\_id,\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ component\_type);}
+\DoxyCodeLine{00316\ \ \ \ \ \mbox{\hyperlink{classCustomButton}{CustomButton}}*\ getCloseButton();}
+\DoxyCodeLine{00317\ \ \ \ \ }
+\DoxyCodeLine{00318\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ getCloseButtonType();}
+\DoxyCodeLine{00319\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ getTitleTextType();}
+\DoxyCodeLine{00320\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ getTabIconButtonType();}
+\DoxyCodeLine{00321\ }
+\DoxyCodeLine{00322\ \ \ \ \ QVariant\ getTabData(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{00323\ \ \ \ \ \mbox{\hyperlink{structTabBarStyle}{TabBarStyle}}\ getTabBarStyle();}
+\DoxyCodeLine{00324\ \ \ \ \ }
+\DoxyCodeLine{00325\ \ \ \ \ \textcolor{keywordtype}{bool}\ isTabSelected(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tab\_id);}
+\DoxyCodeLine{00326\ \ \ \ \ \textcolor{keywordtype}{bool}\ isTabHovered(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tab\_id);}
+\DoxyCodeLine{00327\ }
+\DoxyCodeLine{00328\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00329\ \ \ \ \ \textcolor{keywordtype}{void}\ paintEvent(QPaintEvent\ *event)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00335\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_ac75ef7d5e9c2551d16acd394e7910fae}{mouseMoveEvent}}(QMouseEvent\ *event)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00336\ }
+\DoxyCodeLine{00343\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_a4b405a2aaeb967256b65583418e03ab9}{mousePressEvent}}(QMouseEvent\ *event)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00344\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseReleaseEvent(QMouseEvent\ *event)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00345\ \ \ \ \ \textcolor{keywordtype}{void}\ leaveEvent(QEvent\ *event)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00346\ \ \ \ \ \textcolor{keywordtype}{void}\ enterEvent(QEnterEvent\ *event)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00347\ \ \ \ \ \textcolor{keywordtype}{void}\ wheelEvent(QWheelEvent\ *event)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00348\ \ \ \ \ \textcolor{keywordtype}{void}\ resizeEvent(QResizeEvent\ *event)\ \textcolor{keyword}{override};\ }
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00350\ }
+\DoxyCodeLine{00351\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00359\ \ \ \ \ \textcolor{keywordtype}{void}\ paintTab(QPainter\ \&p,\ \ \mbox{\hyperlink{structTab}{Tab}}\ \&tab);}
+\DoxyCodeLine{00360\ \ \ \ \ \textcolor{keywordtype}{void}\ paintSelectedTab(QPainter\ \&p,\ \textcolor{keyword}{const}\ QRect\ \&rect);}
+\DoxyCodeLine{00361\ \ \ \ \ \textcolor{keywordtype}{void}\ paintHoveredTab(QPainter\ \&p,\ \textcolor{keyword}{const}\ QRect\ \&rect);}
+\DoxyCodeLine{00362\ \ \ \ \ \textcolor{keywordtype}{void}\ paintBgTab(QPainter\ \&p,\ \textcolor{keyword}{const}\ QRect\ \&rect);}
+\DoxyCodeLine{00373\ \ \ \ \ \textcolor{keywordtype}{void}\ paintTabComponents(QPainter\ \&p,\mbox{\hyperlink{structTab}{Tab}}\&\ tab,\mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}}\ v);}
+\DoxyCodeLine{00374\ \ \ \ \ \textcolor{keywordtype}{void}\ paintTabBorder(QPainter\&p,\textcolor{keyword}{const}\ QRect\ \&rect,\textcolor{keyword}{const}\ QColor\ \&color);}
+\DoxyCodeLine{00375\ \ \ \ \ \textcolor{keywordtype}{void}\ paintScrollButton(QPainter\&p);}
+\DoxyCodeLine{00376\ }
+\DoxyCodeLine{00377\ }
+\DoxyCodeLine{00382\ \ \ \ \ \textcolor{keywordtype}{void}\ renderTabToPixmap(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId);}
+\DoxyCodeLine{00383\ }
+\DoxyCodeLine{00384\ \ \ \ \ \textcolor{comment}{//void\ drawText(QPainter\ \&p,const\ Tab\ \&tab);}}
+\DoxyCodeLine{00385\ \ \ \ \ \textcolor{keywordtype}{void}\ scrollTabs(\textcolor{keywordtype}{int}\ direction);}
+\DoxyCodeLine{00386\ }
+\DoxyCodeLine{00393\ \ \ \ \ \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabHitTest(\textcolor{keywordtype}{int}\ mouseX)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00394\ \ \ \ \ }
+\DoxyCodeLine{00403\ \ \ \ \ \mbox{\hyperlink{classComponent}{Component}}*\ tabComponentsHitTest(QPoint\ mousePose,\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tab\_id);}
+\DoxyCodeLine{00404\ \ \ \ \ }
+\DoxyCodeLine{00405\ }
+\DoxyCodeLine{00410\ \ \ \ \ \textcolor{keywordtype}{void}\ layoutVisibleTabsOnly();}
+\DoxyCodeLine{00411\ }
+\DoxyCodeLine{00417\ \ \ \ \ \textcolor{keywordtype}{void}\ adjustVisibleLayoutOnTabSizeChange(\textcolor{keywordtype}{int}\ source\_tab\_index,\textcolor{keywordtype}{int}\ diff\_value=0);}
+\DoxyCodeLine{00418\ }
+\DoxyCodeLine{00423\ \ \ \ \ \textcolor{keywordtype}{void}\ updateTabSize(\mbox{\hyperlink{structTab}{Tab}}\&\ tab);}
+\DoxyCodeLine{00424\ \ \ \ \ \textcolor{keywordtype}{void}\ updateVisibleTabSizes(\textcolor{keywordtype}{int}\ start\_index\ =\ -\/1);}
+\DoxyCodeLine{00425\ }
+\DoxyCodeLine{00426\ \ \ \ \ \textcolor{keywordtype}{void}\ updateComponentRect(\mbox{\hyperlink{classComponent}{Component}}*\ component,QRect\&\ tab\_rect);}
+\DoxyCodeLine{00427\ }
+\DoxyCodeLine{00434\ \ \ \ \ QList<Component*>\ updateComponentShowOrHideState(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tab\_id);}
+\DoxyCodeLine{00435\ }
+\DoxyCodeLine{00437\ \ \ \ \ \textcolor{keywordtype}{void}\ processTabMove();}
+\DoxyCodeLine{00438\ }
+\DoxyCodeLine{00440\ \ \ \ \ \textcolor{keywordtype}{void}\ placeMovingTab();}
+\DoxyCodeLine{00441\ }
+\DoxyCodeLine{00442\ }
+\DoxyCodeLine{00443\ \ \ \ \ \textcolor{keywordtype}{void}\ processTabLeave();}
+\DoxyCodeLine{00444\ \ \ \ \ \textcolor{keywordtype}{void}\ processTabEnter(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id});\ }
+\DoxyCodeLine{00445\ \ \ \ \ \textcolor{keywordtype}{void}\ processComponentLeave(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tab\_id);\ \ \ }
+\DoxyCodeLine{00446\ \ \ \ \ \textcolor{keywordtype}{void}\ processComponentEnter(\mbox{\hyperlink{classComponent}{Component}}*\ component,\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tab\_id);}
+\DoxyCodeLine{00447\ }
+\DoxyCodeLine{00448\ \ \ \ \ }
+\DoxyCodeLine{00454\ \ \ \ \ \textcolor{keywordtype}{void}\ setTabSelectedAndNotify(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\textcolor{keywordtype}{bool}\ update\_paint=\textcolor{keyword}{true});}
+\DoxyCodeLine{00455\ \ \ \ \ \textcolor{keywordtype}{void}\ setTabHoveredAndNotify(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\textcolor{keywordtype}{bool}\ update\_paint=\textcolor{keyword}{true});}
+\DoxyCodeLine{00456\ \ \ \ \ \textcolor{keywordtype}{void}\ updateTabIndexes(\textcolor{keywordtype}{int}\ from=0);}
+\DoxyCodeLine{00457\ }
+\DoxyCodeLine{00462\ \ \ \ \ \textcolor{keywordtype}{void}\ adjustTabScrollOnTabSelection(\mbox{\hyperlink{structTab}{Tab}}\&\ tab);}
+\DoxyCodeLine{00463\ \ \ \ \ \textcolor{keywordtype}{void}\ autoTabScrollWhenTabMoving();}
+\DoxyCodeLine{00464\ }
+\DoxyCodeLine{00465\ \ \ \ \ \textcolor{keywordtype}{void}\ animateTab(\mbox{\hyperlink{structTab}{Tab}}\&\ tab,\textcolor{keywordtype}{int}\ current\_w,\textcolor{keywordtype}{int}\ target\_w,}
+\DoxyCodeLine{00466\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ (\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}::*onFinishSlot)(\mbox{\hyperlink{structAnimationValues}{AnimationValues}}\&),}
+\DoxyCodeLine{00467\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ step=AnimConsts::AnimationStepLow);}
+\DoxyCodeLine{00468\ \ \ \ \ \textcolor{keywordtype}{void}\ animateTab(\mbox{\hyperlink{structTab}{Tab}}\&\ tab,\textcolor{keywordtype}{int}\ current\_w,\textcolor{keywordtype}{int}\ target\_w,}
+\DoxyCodeLine{00469\ \ \ \ \ \ \ \ \ std::function<\textcolor{keywordtype}{void}(\mbox{\hyperlink{structAnimationValues}{AnimationValues}}\&)>onFinishSlot,}
+\DoxyCodeLine{00470\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ step=AnimConsts::AnimationStepLow);}
+\DoxyCodeLine{00471\ \ \ \ \ }
+\DoxyCodeLine{00472\ \ \ \ \ \textcolor{keywordtype}{void}\ stopAnimateIfTabAnimating(\mbox{\hyperlink{structTab}{Tab}}\&\ tab);}
+\DoxyCodeLine{00473\ \ \ \ \ }
+\DoxyCodeLine{00474\ \ \ \ \ \textcolor{keywordtype}{void}\ onRemoveAnimationFinish(\mbox{\hyperlink{structAnimationValues}{AnimationValues}}\&\ val);}
+\DoxyCodeLine{00475\ \ \ \ \ \textcolor{keywordtype}{void}\ removeTabPermenent(\mbox{\hyperlink{structTab}{Tab}}\&\ tab,\textcolor{keywordtype}{int}\ tab\_width);}
+\DoxyCodeLine{00476\ }
+\DoxyCodeLine{00477\ \ \ \ \ \textcolor{keywordtype}{void}\ animateScrollButtonShow(\textcolor{keywordtype}{bool}\ hover=\textcolor{keyword}{false});}
+\DoxyCodeLine{00478\ \ \ \ \ \textcolor{keywordtype}{void}\ animateScrollButtonHide(\textcolor{keywordtype}{bool}\ hover=\textcolor{keyword}{false});}
+\DoxyCodeLine{00479\ }
+\DoxyCodeLine{00480\ }
+\DoxyCodeLine{00481\ \textcolor{keyword}{public}\ slots:}
+\DoxyCodeLine{00482\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_aadb391b821279c011d3f007c54e49105}{processMouseMove}}();}
+\DoxyCodeLine{00483\ \ \ \ \ \textcolor{keywordtype}{void}\ onCloseButtonPressed(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId,\mbox{\hyperlink{classComponent}{Component}}*\ button);}
+\DoxyCodeLine{00484\ \ \ \ \ \textcolor{keywordtype}{void}\ onCloseButtonHovered(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId,\mbox{\hyperlink{classComponent}{Component}}*\ button);}
+\DoxyCodeLine{00485\ \ \ \ \ \textcolor{keywordtype}{void}\ onCloseButtonHoverLeaved(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId,\mbox{\hyperlink{classComponent}{Component}}*\ button);}
+\DoxyCodeLine{00486\ \ \ \ \ \textcolor{keywordtype}{void}\ onComponentMouseEnter(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\mbox{\hyperlink{classComponent}{Component}}*\ component);}
+\DoxyCodeLine{00487\ \ \ \ \ \textcolor{keywordtype}{void}\ onComponentPressed(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\mbox{\hyperlink{classComponent}{Component}}*\ component);}
+\DoxyCodeLine{00488\ \ \ \ \ \textcolor{keywordtype}{void}\ onComponentMouseLeave(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\mbox{\hyperlink{classComponent}{Component}}*\ component);}
+\DoxyCodeLine{00489\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_acac2bbf50a44fdf3ca6da017a79661a4}{onAnimationSteps}}(\mbox{\hyperlink{structAnimationValues}{AnimationValues}}\&\ val);}
+\DoxyCodeLine{00490\ \ \ \ \ \textcolor{keywordtype}{void}\ onAnimationFinish(\mbox{\hyperlink{structAnimationValues}{AnimationValues}}\&\ val);\ \ \ \ }
+\DoxyCodeLine{00491\ \ \ \ \ }
+\DoxyCodeLine{00492\ signals:}
+\DoxyCodeLine{00493\ }
+\DoxyCodeLine{00499\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classTabBarWidget_a4028038378383e39d06f13bf145c00b0}{whenTabHovered}}(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}*\ tabbar);}
+\DoxyCodeLine{00500\ \ \ \ \ \textcolor{keywordtype}{void}\ whenTabHovereLeave(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}*\ tabbar);}
+\DoxyCodeLine{00501\ \ \ \ \ \textcolor{keywordtype}{void}\ whenTabSelected(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id},\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}*\ tabbar);}
+\DoxyCodeLine{00502\ }
+\DoxyCodeLine{00503\ \ \ \ \ \textcolor{keywordtype}{void}\ whenCloseButtonMouseEnter(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId,\mbox{\hyperlink{classCustomButton}{CustomButton}}*\ btn);}
+\DoxyCodeLine{00504\ \ \ \ \ \textcolor{keywordtype}{void}\ whenCloseButtonPressed(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId,\mbox{\hyperlink{classCustomButton}{CustomButton}}*\ button);}
+\DoxyCodeLine{00505\ \ \ \ \ \textcolor{keywordtype}{void}\ whenCloseButtonMouseLeave(\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId,\mbox{\hyperlink{classCustomButton}{CustomButton}}*\ button);}
+\DoxyCodeLine{00506\ }
+\DoxyCodeLine{00507\ \ \ \ \ \textcolor{keywordtype}{void}\ whenComponentMouseEnter(\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}*\ tabbar,\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId,\mbox{\hyperlink{classComponent}{Component}}*\ component);}
+\DoxyCodeLine{00508\ \ \ \ \ \textcolor{keywordtype}{void}\ whenComponentPressed(\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}*\ tabbar,\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId,\mbox{\hyperlink{classComponent}{Component}}*\ component);}
+\DoxyCodeLine{00509\ \ \ \ \ \textcolor{keywordtype}{void}\ whenComponentMouseLeave(\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}*\ tabbar,\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ tabId,\mbox{\hyperlink{classComponent}{Component}}*\ component);}
+\DoxyCodeLine{00510\ }
+\DoxyCodeLine{00511\ }
+\DoxyCodeLine{00512\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00513\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ AutoScrollEdgeWidth\ =\ 30;}
+\DoxyCodeLine{00514\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ AutoScrollInterval\ =\ 8;}
+\DoxyCodeLine{00515\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ DragThreshold\ =\ 10;}
+\DoxyCodeLine{00516\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ ScrollAmount\ =\ 20;}
+\DoxyCodeLine{00517\ }
+\DoxyCodeLine{00518\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ DirectionLeft=-\/1;}
+\DoxyCodeLine{00519\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ DirectionRight=1;}
+\DoxyCodeLine{00520\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ DirectionNone=0;}
+\DoxyCodeLine{00521\ }
+\DoxyCodeLine{00522\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ ViewPortLeft=10;}
+\DoxyCodeLine{00523\ }
+\DoxyCodeLine{00524\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ MouseMoveInterval=10;}
+\DoxyCodeLine{00525\ }
+\DoxyCodeLine{00526\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00527\ }
+\DoxyCodeLine{00528\ \ \ \ \ std::vector<std::unique\_ptr<Tab>>\ m\_tabs;}
+\DoxyCodeLine{00529\ \ \ \ \ QHash<TabId,\ Tab*>\ m\_tabs\_hash;}
+\DoxyCodeLine{00530\ \ \ \ \ }
+\DoxyCodeLine{00531\ \ \ \ \ \textcolor{comment}{//\ Components\ shared\ across\ all\ tabs,\ usually\ only\ visible\ on\ hover/selection.}}
+\DoxyCodeLine{00532\ \ \ \ \ std::vector<Component*>\ m\_sharedTabComponents;}
+\DoxyCodeLine{00533\ \ \ \ \ }
+\DoxyCodeLine{00534\ \ \ \ \ QTimer*\ m\_debouncerMouseMove=\textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00535\ }
+\DoxyCodeLine{00536\ \ \ \ \ \mbox{\hyperlink{classCustomButton}{CustomButton}}*\ m\_closeButton=\textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00537\ }
+\DoxyCodeLine{00538\ \ \ \ \ \mbox{\hyperlink{classComponent}{Component}}*\ m\_mouseOveredComponent=\textcolor{keyword}{nullptr};\ \ }
+\DoxyCodeLine{00539\ \ \ \ \ }
+\DoxyCodeLine{00540\ \ \ \ \ QRect\ dirtyTabRect;}
+\DoxyCodeLine{00541\ }
+\DoxyCodeLine{00542\ \ \ \ \ \mbox{\hyperlink{structTab}{Tab}}\ *m\_selectedTab\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00543\ \ \ \ \ \mbox{\hyperlink{structTab}{Tab}}\ *m\_hoveredTab\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00544\ \ \ \ \ \mbox{\hyperlink{structTab}{Tab}}\ *m\_dirtyTab\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00545\ }
+\DoxyCodeLine{00547\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structTabBarStyle}{TabBarStyle}}\ m\_style;}
+\DoxyCodeLine{00548\ }
+\DoxyCodeLine{00549\ \ \ \ \ \mbox{\hyperlink{structScrollButton}{ScrollButton}}\ m\_leftScrollBtn;}
+\DoxyCodeLine{00550\ \ \ \ \ }
+\DoxyCodeLine{00551\ \ \ \ \ \mbox{\hyperlink{structScrollButton}{ScrollButton}}\ m\_rightScrollBtn;}
+\DoxyCodeLine{00552\ \ \ \ \ std::unique\_ptr<TabAnimator>\ m\_scrollBtnAnimator;\ \ \ \ }
+\DoxyCodeLine{00553\ }
+\DoxyCodeLine{00554\ }
+\DoxyCodeLine{00556\ \ \ \ \ std::unique\_ptr<Tab>\ m\_movingTab=\textcolor{keyword}{nullptr};\ \ \ \ }
+\DoxyCodeLine{00557\ }
+\DoxyCodeLine{00558\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_isMouseLeftPressed=\textcolor{keyword}{false};}
+\DoxyCodeLine{00559\ \ \ \ \ QPoint\ m\_mouseLeftPressedPos=QPoint();}
+\DoxyCodeLine{00560\ \ \ \ \ \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ m\_nextId\ =\ 100;}
+\DoxyCodeLine{00561\ }
+\DoxyCodeLine{00562\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ m\_nextComponentType;}
+\DoxyCodeLine{00563\ \ \ \ \ QTimer*\ m\_autoTabScrollTimer=\textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00564\ }
+\DoxyCodeLine{00565\ }
+\DoxyCodeLine{00566\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_direction=DirectionNone;}
+\DoxyCodeLine{00567\ }
+\DoxyCodeLine{00568\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_paintedSpace=-\/1;}
+\DoxyCodeLine{00569\ }
+\DoxyCodeLine{00571\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_firtsVisibleTabIndex\ =\ -\/1;}
+\DoxyCodeLine{00572\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_lastVisibleTabIndex\ =\ -\/1;}
+\DoxyCodeLine{00573\ }
+\DoxyCodeLine{00574\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_tabAreaRight;}
+\DoxyCodeLine{00575\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_viewPortRight;}
+\DoxyCodeLine{00576\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_scrollOffset\ =\ 0;}
+\DoxyCodeLine{00577\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_targetIndex\ =\ -\/1;}
+\DoxyCodeLine{00578\ }
+\DoxyCodeLine{00579\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_prevTabHitTestId=-\/1;}
+\DoxyCodeLine{00580\ \ \ \ \ }
+\DoxyCodeLine{00581\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_scrollAmount\ =\ ScrollAmount;}
+\DoxyCodeLine{00583\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_scrollValue\ =\ 0;}
+\DoxyCodeLine{00584\ }
+\DoxyCodeLine{00585\ \ \ \ \ QPoint\ m\_mousePos=QPoint();}
+\DoxyCodeLine{00586\ }
+\DoxyCodeLine{00587\ \ \ \ \ QRect\ m\_tabPlaceIndicatorRect=QRect();}
+\DoxyCodeLine{00588\ \ \ \ \ QColor\ m\_indicatorColor;}
+\DoxyCodeLine{00590\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_movingTabPlaceIndex=-\/1\ ;}
+\DoxyCodeLine{00591\ }
+\DoxyCodeLine{00592\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ m\_CloseButtonType;}
+\DoxyCodeLine{00593\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ m\_TabIconType;}
+\DoxyCodeLine{00594\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ m\_TitleTextType;}
+\DoxyCodeLine{00595\ }
+\DoxyCodeLine{00596\ }
+\DoxyCodeLine{00597\ \};}
+
+\end{DoxyCode}

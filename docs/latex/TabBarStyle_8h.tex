@@ -1,0 +1,69 @@
+\doxysection{include/\+Tab\+Bar/\+Tab\+Bar\+Style.h File Reference}
+\hypertarget{TabBarStyle_8h}{}\label{TabBarStyle_8h}\index{include/TabBar/TabBarStyle.h@{include/TabBar/TabBarStyle.h}}
+
+
+Visual style (colors, metrics, borders, font) of \doxylink{classTabBarWidget}{Tab\+Bar\+Widget}.  
+
+
+{\ttfamily \#include $<$qcolor.\+h$>$}\newline
+{\ttfamily \#include $<$qfont.\+h$>$}\newline
+{\ttfamily \#include $<$qicon.\+h$>$}\newline
+{\ttfamily \#include $<$qnamespace.\+h$>$}\newline
+{\ttfamily \#include $<$qsize.\+h$>$}\newline
+Include dependency graph for Tab\+Bar\+Style.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{TabBarStyle_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=283pt]{TabBarStyle_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structTabBarStyle}{Tab\+Bar\+Style}}
+\begin{DoxyCompactList}\small\item\em Collection of all appearance settings used when painting a \doxylink{classTabBarWidget}{Tab\+Bar\+Widget}. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structTabBarStyle_1_1Colors}{Tab\+Bar\+Style\+::\+Colors}}
+\item 
+struct \mbox{\hyperlink{structTabBarStyle_1_1Metrics}{Tab\+Bar\+Style\+::\+Metrics}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum \mbox{\hyperlink{TabBarStyle_8h_a39d014bcac0e9cb7bc393640f5f9b9b1}{Border\+Side}} \+: uint8\+\_\+t \{ \newline
+{\bfseries None} = 0
+, {\bfseries Left} = 1\texorpdfstring{$<$}{<}\texorpdfstring{$<$}{<}0
+, {\bfseries Right} = 1\texorpdfstring{$<$}{<}\texorpdfstring{$<$}{<}1
+, {\bfseries Top} = 1\texorpdfstring{$<$}{<}\texorpdfstring{$<$}{<}2
+, \newline
+{\bfseries Bottom} = 1\texorpdfstring{$<$}{<}\texorpdfstring{$<$}{<}3
+, {\bfseries All} = 0b1111
+ \}
+\begin{DoxyCompactList}\small\item\em Bit flags selecting which sides of a tab get a border. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Visual style (colors, metrics, borders, font) of \doxylink{classTabBarWidget}{Tab\+Bar\+Widget}. 
+
+
+
+\doxysubsection{Enumeration Type Documentation}
+\Hypertarget{TabBarStyle_8h_a39d014bcac0e9cb7bc393640f5f9b9b1}\label{TabBarStyle_8h_a39d014bcac0e9cb7bc393640f5f9b9b1} 
+\index{TabBarStyle.h@{TabBarStyle.h}!BorderSide@{BorderSide}}
+\index{BorderSide@{BorderSide}!TabBarStyle.h@{TabBarStyle.h}}
+\doxysubsubsection{\texorpdfstring{BorderSide}{BorderSide}}
+{\footnotesize\ttfamily enum \mbox{\hyperlink{TabBarStyle_8h_a39d014bcac0e9cb7bc393640f5f9b9b1}{Border\+Side}} \+: uint8\+\_\+t}
+
+
+
+Bit flags selecting which sides of a tab get a border. 
+
+Values can be combined with bitwise OR (the result must be cast back to Border\+Side). 

@@ -1,0 +1,456 @@
+\doxysection{Custom\+Button Class Reference}
+\hypertarget{classCustomButton}{}\label{classCustomButton}\index{CustomButton@{CustomButton}}
+
+
+Inheritance diagram for Custom\+Button\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=166pt]{classCustomButton__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Custom\+Button\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=166pt]{classCustomButton__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCustomButton_a117a5e695372bcac6366ea3b90315fdd}\label{classCustomButton_a117a5e695372bcac6366ea3b90315fdd} 
+{\bfseries Custom\+Button} (QObject \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\Hypertarget{classCustomButton_a6f17b71901e6203ff37b9249dac1e7de}\label{classCustomButton_a6f17b71901e6203ff37b9249dac1e7de} 
+void {\bfseries set\+Icon} (const QIcon \&icon)
+\item 
+\Hypertarget{classCustomButton_a7e99d9893eaec6a709c9e5a5a8830486}\label{classCustomButton_a7e99d9893eaec6a709c9e5a5a8830486} 
+const QIcon \& {\bfseries get\+Icon} () const
+\item 
+\Hypertarget{classCustomButton_a8c35861c27f72737d307345a566ac8fb}\label{classCustomButton_a8c35861c27f72737d307345a566ac8fb} 
+void {\bfseries set\+Bg\+Color} (const QColor \&color)
+\item 
+\Hypertarget{classCustomButton_aebd831e570580f06f6c6bcf90f7c058a}\label{classCustomButton_aebd831e570580f06f6c6bcf90f7c058a} 
+const QColor \& {\bfseries get\+Bg\+Color} () const
+\item 
+\Hypertarget{classCustomButton_a6c289e35d587548aef1b6ba328f5f55b}\label{classCustomButton_a6c289e35d587548aef1b6ba328f5f55b} 
+void {\bfseries set\+Border\+Color} (const QColor \&color)
+\item 
+\Hypertarget{classCustomButton_a2d8bd1c31cb41e1c19539be5c7d8eecf}\label{classCustomButton_a2d8bd1c31cb41e1c19539be5c7d8eecf} 
+const QColor \& {\bfseries get\+Border\+Color} () const
+\item 
+\Hypertarget{classCustomButton_ae9a5eae4d7438f5e3e379c8bc956de52}\label{classCustomButton_ae9a5eae4d7438f5e3e379c8bc956de52} 
+void {\bfseries set\+Border\+Thickness} (int thickness)
+\item 
+\Hypertarget{classCustomButton_a7410c756637925888bf02d1079d94a38}\label{classCustomButton_a7410c756637925888bf02d1079d94a38} 
+int {\bfseries get\+Border\+Thickness} () const
+\item 
+void \mbox{\hyperlink{classCustomButton_abb5a7516512a0929e55fe7e5d942e570}{set\+Visibility}} (\mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}} v=\mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162a68eec46437c384d8dad18d5464ebc35c}{Visibility\+::\+Always}}) override
+\begin{DoxyCompactList}\small\item\em Sets the rule that decides when the component is shown. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}} \mbox{\hyperlink{classCustomButton_a41b1da7691a8643719191e179e81c20b}{get\+Visibility}} () const override
+\begin{DoxyCompactList}\small\item\em Returns the rule that decides when the component is shown. \end{DoxyCompactList}\item 
+\Hypertarget{classCustomButton_aa95ac56ec4f7b769966271ae26146512}\label{classCustomButton_aa95ac56ec4f7b769966271ae26146512} 
+bool {\bfseries is\+Hovered} () const
+\item 
+\Hypertarget{classCustomButton_ac3c4079a946c96561ccb747113ebabb3}\label{classCustomButton_ac3c4079a946c96561ccb747113ebabb3} 
+void {\bfseries set\+Icon} (QIcon \&icon)
+\item 
+\Hypertarget{classCustomButton_aa3eb55ec3e0645c262c744b406ccd85e}\label{classCustomButton_aa3eb55ec3e0645c262c744b406ccd85e} 
+QIcon {\bfseries get\+Icon} ()
+\item 
+\Hypertarget{classCustomButton_aef8d4958e4a3064b18f725837d6cf87b}\label{classCustomButton_aef8d4958e4a3064b18f725837d6cf87b} 
+void {\bfseries set\+Bg\+Color} (QColor \&color)
+\item 
+\Hypertarget{classCustomButton_aa4866fce707a44b4ea2a1f67c6bd9615}\label{classCustomButton_aa4866fce707a44b4ea2a1f67c6bd9615} 
+QColor {\bfseries get\+Bg\+Color} ()
+\item 
+void \mbox{\hyperlink{classCustomButton_a75ea0721c5c64e3caf721a944f9f5566}{set\+Size}} (QSize size) override
+\begin{DoxyCompactList}\small\item\em Sets the preferred size of the component. \end{DoxyCompactList}\item 
+QSize \mbox{\hyperlink{classCustomButton_aba4bd35121cbce6c04b56d080ed1ac77}{get\+Size}} () const override
+\begin{DoxyCompactList}\small\item\em Returns the preferred size of the component in pixels. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCustomButton_a9447d12b465b95bcc9f3517f82700b25}{paint}} (QPainter \&p) override
+\begin{DoxyCompactList}\small\item\em Paints the component using its current rect. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}} \mbox{\hyperlink{classCustomButton_a64b413cfd1e724c7439391cf89bd7e15}{get\+Component\+Side}} () const override
+\begin{DoxyCompactList}\small\item\em Returns the side of the tab the component is aligned to. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCustomButton_a77e986fc9c18437562d537b6812b178d}{set\+Component\+Side}} (\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}} side) override
+\begin{DoxyCompactList}\small\item\em Sets the side of the tab the component is aligned to. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classCustomButton_aeace7551f1da250e8af5a4c3d0fffbd6}{is\+Mouse\+Over}} () const override
+\begin{DoxyCompactList}\small\item\em Returns true while the mouse pointer is over this component. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCustomButton_a775c190b10b1a16b4fb4c66192d8377d}{set\+Mouse\+Over}} (bool f) override
+\begin{DoxyCompactList}\small\item\em Sets the mouse-\/over flag; called by \doxylink{classTabBarWidget}{Tab\+Bar\+Widget} on enter/leave. \end{DoxyCompactList}\item 
+QRect \mbox{\hyperlink{classCustomButton_af394670d257d37cf6fe3b19b01fda5d0}{get\+Rect}} () const override
+\begin{DoxyCompactList}\small\item\em Returns the rectangle the component was last placed at (tab-\/local coordinates). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCustomButton_aa229cda845f72dd44ea1758f9ef270a7}{set\+Rect}} (QRect rect) override
+\begin{DoxyCompactList}\small\item\em Stores the rectangle the component occupies; used for painting and hit-\/testing. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCustomButton_a26041034f880d1bef7576397a7250609}{set\+Clickable}} (bool enable=true) override
+\begin{DoxyCompactList}\small\item\em Enables or disables mouse interaction with the component. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classCustomButton_ac980e3885cdc258cc197321f98afa871}{is\+Clickable}} () override
+\begin{DoxyCompactList}\small\item\em Returns true if the component reacts to mouse presses. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCustomButton_a2f2299a987b454f1002a0e71a70aab9a}{set\+Toggle\+State}} (bool toggle\+\_\+state=false) override
+\begin{DoxyCompactList}\small\item\em Sets the component\textquotesingle{}s on/off (toggle) state. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCustomButton_af4700c3c31a48d650f9eb69dbe93f02e}{flip\+Toggle\+State}} () override
+\begin{DoxyCompactList}\small\item\em Inverts the toggle state; called by \doxylink{classTabBarWidget}{Tab\+Bar\+Widget} on every mouse press. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classCustomButton_a9fc5b1afab3e960962d7167f949fad3a}{get\+Toggle\+State}} () override
+\item 
+void \mbox{\hyperlink{classCustomButton_acdbc426e304e9c54022cd5876656a888}{hide}} () override
+\begin{DoxyCompactList}\small\item\em Marks the component hidden (it is then skipped by layout, painting and hit-\/testing). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCustomButton_a035e285c5b40f88f39ed1936cba8a9d8}{show}} () override
+\item 
+bool \mbox{\hyperlink{classCustomButton_a3bf4a2f7d49995965f2f70bb445299a8}{is\+Hidden}} () override
+\item 
+void \mbox{\hyperlink{classCustomButton_af63046d90f8c8584bcddbcab4670351d}{set\+Component\+Type}} (\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} compo\+\_\+type) override
+\begin{DoxyCompactList}\small\item\em Tags the component with a type id so it can be found later. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} \mbox{\hyperlink{classCustomButton_aa25ddd509aa9076d3b00dba5956386a2}{get\+Component\+Type}} () override
+\begin{DoxyCompactList}\small\item\em Returns the type id of the component. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \mbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classComponent_a92c3a0b0e4f3a659d4a433aec2b41f74}{Component}} (QObject \texorpdfstring{$\ast$}{*}parent=nullptr)
+\begin{DoxyCompactList}\small\item\em Constructs a component. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCustomButton_af1a94405172f6b62df1915e6968de280}\label{classCustomButton_af1a94405172f6b62df1915e6968de280} 
+class {\bfseries Tab\+Bar\+Widget}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classCustomButton_af4700c3c31a48d650f9eb69dbe93f02e}\label{classCustomButton_af4700c3c31a48d650f9eb69dbe93f02e} 
+\index{CustomButton@{CustomButton}!flipToggleState@{flipToggleState}}
+\index{flipToggleState@{flipToggleState}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{flipToggleState()}{flipToggleState()}}
+{\footnotesize\ttfamily void Custom\+Button\+::flip\+Toggle\+State (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Inverts the toggle state; called by \doxylink{classTabBarWidget}{Tab\+Bar\+Widget} on every mouse press. 
+
+
+
+Implements \mbox{\hyperlink{classComponent_a993ac45029fc404fb505cf6ff276a057}{Component}}.
+
+\Hypertarget{classCustomButton_a64b413cfd1e724c7439391cf89bd7e15}\label{classCustomButton_a64b413cfd1e724c7439391cf89bd7e15} 
+\index{CustomButton@{CustomButton}!getComponentSide@{getComponentSide}}
+\index{getComponentSide@{getComponentSide}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{getComponentSide()}{getComponentSide()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}} Custom\+Button\+::get\+Component\+Side (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Returns the side of the tab the component is aligned to. 
+
+
+
+Implements \mbox{\hyperlink{classComponent_a862a3b1e3210cdb28e42344f24976c29}{Component}}.
+
+\Hypertarget{classCustomButton_aa25ddd509aa9076d3b00dba5956386a2}\label{classCustomButton_aa25ddd509aa9076d3b00dba5956386a2} 
+\index{CustomButton@{CustomButton}!getComponentType@{getComponentType}}
+\index{getComponentType@{getComponentType}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{getComponentType()}{getComponentType()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} Custom\+Button\+::get\+Component\+Type (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Returns the type id of the component. 
+
+
+
+Implements \mbox{\hyperlink{classComponent_a51e7a03b78679ff61b26621a0cc61c22}{Component}}.
+
+\Hypertarget{classCustomButton_af394670d257d37cf6fe3b19b01fda5d0}\label{classCustomButton_af394670d257d37cf6fe3b19b01fda5d0} 
+\index{CustomButton@{CustomButton}!getRect@{getRect}}
+\index{getRect@{getRect}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{getRect()}{getRect()}}
+{\footnotesize\ttfamily QRect Custom\+Button\+::get\+Rect (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Returns the rectangle the component was last placed at (tab-\/local coordinates). 
+
+
+
+Implements \mbox{\hyperlink{classComponent_a60f0889dc95a72b1a56c7764c63c432a}{Component}}.
+
+\Hypertarget{classCustomButton_aba4bd35121cbce6c04b56d080ed1ac77}\label{classCustomButton_aba4bd35121cbce6c04b56d080ed1ac77} 
+\index{CustomButton@{CustomButton}!getSize@{getSize}}
+\index{getSize@{getSize}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{getSize()}{getSize()}}
+{\footnotesize\ttfamily QSize Custom\+Button\+::get\+Size (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Returns the preferred size of the component in pixels. 
+
+
+
+Implements \mbox{\hyperlink{classComponent_a4643edea3dabf845c965d14c91e8d7c6}{Component}}.
+
+\Hypertarget{classCustomButton_a9fc5b1afab3e960962d7167f949fad3a}\label{classCustomButton_a9fc5b1afab3e960962d7167f949fad3a} 
+\index{CustomButton@{CustomButton}!getToggleState@{getToggleState}}
+\index{getToggleState@{getToggleState}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{getToggleState()}{getToggleState()}}
+{\footnotesize\ttfamily bool Custom\+Button\+::get\+Toggle\+State (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \mbox{\hyperlink{classComponent}{Component}}.
+
+\Hypertarget{classCustomButton_a41b1da7691a8643719191e179e81c20b}\label{classCustomButton_a41b1da7691a8643719191e179e81c20b} 
+\index{CustomButton@{CustomButton}!getVisibility@{getVisibility}}
+\index{getVisibility@{getVisibility}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{getVisibility()}{getVisibility()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}} Custom\+Button\+::get\+Visibility (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Returns the rule that decides when the component is shown. 
+
+
+
+Implements \mbox{\hyperlink{classComponent_ad57cefaa3fafa511ffcc01c83d23522b}{Component}}.
+
+\Hypertarget{classCustomButton_acdbc426e304e9c54022cd5876656a888}\label{classCustomButton_acdbc426e304e9c54022cd5876656a888} 
+\index{CustomButton@{CustomButton}!hide@{hide}}
+\index{hide@{hide}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{hide()}{hide()}}
+{\footnotesize\ttfamily void Custom\+Button\+::hide (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Marks the component hidden (it is then skipped by layout, painting and hit-\/testing). 
+
+
+
+Implements \mbox{\hyperlink{classComponent_a094c41604d47533a9bcb5719f982ad3c}{Component}}.
+
+\Hypertarget{classCustomButton_ac980e3885cdc258cc197321f98afa871}\label{classCustomButton_ac980e3885cdc258cc197321f98afa871} 
+\index{CustomButton@{CustomButton}!isClickable@{isClickable}}
+\index{isClickable@{isClickable}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{isClickable()}{isClickable()}}
+{\footnotesize\ttfamily bool Custom\+Button\+::is\+Clickable (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Returns true if the component reacts to mouse presses. 
+
+
+
+Implements \mbox{\hyperlink{classComponent_a5f418459dbf1aba79124b9c4b0c5cf3e}{Component}}.
+
+\Hypertarget{classCustomButton_a3bf4a2f7d49995965f2f70bb445299a8}\label{classCustomButton_a3bf4a2f7d49995965f2f70bb445299a8} 
+\index{CustomButton@{CustomButton}!isHidden@{isHidden}}
+\index{isHidden@{isHidden}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{isHidden()}{isHidden()}}
+{\footnotesize\ttfamily bool Custom\+Button\+::is\+Hidden (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \mbox{\hyperlink{classComponent}{Component}}.
+
+\Hypertarget{classCustomButton_aeace7551f1da250e8af5a4c3d0fffbd6}\label{classCustomButton_aeace7551f1da250e8af5a4c3d0fffbd6} 
+\index{CustomButton@{CustomButton}!isMouseOver@{isMouseOver}}
+\index{isMouseOver@{isMouseOver}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{isMouseOver()}{isMouseOver()}}
+{\footnotesize\ttfamily bool Custom\+Button\+::is\+Mouse\+Over (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Returns true while the mouse pointer is over this component. 
+
+
+
+Implements \mbox{\hyperlink{classComponent_a547ff1dad6afd7a5023e5c049ed0ca4b}{Component}}.
+
+\Hypertarget{classCustomButton_a9447d12b465b95bcc9f3517f82700b25}\label{classCustomButton_a9447d12b465b95bcc9f3517f82700b25} 
+\index{CustomButton@{CustomButton}!paint@{paint}}
+\index{paint@{paint}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{paint()}{paint()}}
+{\footnotesize\ttfamily void Custom\+Button\+::paint (\begin{DoxyParamCaption}\item[{QPainter \&}]{p }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Paints the component using its current rect. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em p} & Painter to draw with; already targeted at the tab\textquotesingle{}s surface. \\
+\hline
+\end{DoxyParams}
+
+
+Implements \mbox{\hyperlink{classComponent_a60ae38eb6c86bfc3036cfe0050f34461}{Component}}.
+
+\Hypertarget{classCustomButton_a26041034f880d1bef7576397a7250609}\label{classCustomButton_a26041034f880d1bef7576397a7250609} 
+\index{CustomButton@{CustomButton}!setClickable@{setClickable}}
+\index{setClickable@{setClickable}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{setClickable()}{setClickable()}}
+{\footnotesize\ttfamily void Custom\+Button\+::set\+Clickable (\begin{DoxyParamCaption}\item[{bool}]{enable = {\ttfamily true} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Enables or disables mouse interaction with the component. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em enable} & true to make the component clickable. \\
+\hline
+\end{DoxyParams}
+
+
+Implements \mbox{\hyperlink{classComponent_a4c08a71208a9d4816ca99c36e8dc4124}{Component}}.
+
+\Hypertarget{classCustomButton_a77e986fc9c18437562d537b6812b178d}\label{classCustomButton_a77e986fc9c18437562d537b6812b178d} 
+\index{CustomButton@{CustomButton}!setComponentSide@{setComponentSide}}
+\index{setComponentSide@{setComponentSide}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{setComponentSide()}{setComponentSide()}}
+{\footnotesize\ttfamily void Custom\+Button\+::set\+Component\+Side (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}}}]{side }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Sets the side of the tab the component is aligned to. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em side} & New alignment side. \\
+\hline
+\end{DoxyParams}
+
+
+Implements \mbox{\hyperlink{classComponent_ad91d6bb095f1eeee6b5b4679bfa40fe8}{Component}}.
+
+\Hypertarget{classCustomButton_af63046d90f8c8584bcddbcab4670351d}\label{classCustomButton_af63046d90f8c8584bcddbcab4670351d} 
+\index{CustomButton@{CustomButton}!setComponentType@{setComponentType}}
+\index{setComponentType@{setComponentType}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{setComponentType()}{setComponentType()}}
+{\footnotesize\ttfamily void Custom\+Button\+::set\+Component\+Type (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}}}]{compo\+\_\+type }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Tags the component with a type id so it can be found later. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em compo\+\_\+type} & Type id, normally obtained from \doxylink{classTabBarWidget_aba1c7bf3854a973b494376b2e6fad626}{Tab\+Bar\+Widget\+::init\+Component\+Type()}. \\
+\hline
+\end{DoxyParams}
+
+
+Implements \mbox{\hyperlink{classComponent_a125ddbc5e4e08e7de8f710e46efb5a6d}{Component}}.
+
+\Hypertarget{classCustomButton_a775c190b10b1a16b4fb4c66192d8377d}\label{classCustomButton_a775c190b10b1a16b4fb4c66192d8377d} 
+\index{CustomButton@{CustomButton}!setMouseOver@{setMouseOver}}
+\index{setMouseOver@{setMouseOver}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{setMouseOver()}{setMouseOver()}}
+{\footnotesize\ttfamily void Custom\+Button\+::set\+Mouse\+Over (\begin{DoxyParamCaption}\item[{bool}]{f }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Sets the mouse-\/over flag; called by \doxylink{classTabBarWidget}{Tab\+Bar\+Widget} on enter/leave. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em f} & true when the pointer entered the component, false when it left. \\
+\hline
+\end{DoxyParams}
+
+
+Implements \mbox{\hyperlink{classComponent_ab7ca3fb7125a27db72379b26caf59f75}{Component}}.
+
+\Hypertarget{classCustomButton_aa229cda845f72dd44ea1758f9ef270a7}\label{classCustomButton_aa229cda845f72dd44ea1758f9ef270a7} 
+\index{CustomButton@{CustomButton}!setRect@{setRect}}
+\index{setRect@{setRect}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{setRect()}{setRect()}}
+{\footnotesize\ttfamily void Custom\+Button\+::set\+Rect (\begin{DoxyParamCaption}\item[{QRect}]{rect }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Stores the rectangle the component occupies; used for painting and hit-\/testing. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em rect} & Rectangle in tab-\/local coordinates (an empty QRect for a hidden component). \\
+\hline
+\end{DoxyParams}
+
+
+Implements \mbox{\hyperlink{classComponent_ad2aceabb77cb417275d56ccecb287266}{Component}}.
+
+\Hypertarget{classCustomButton_a75ea0721c5c64e3caf721a944f9f5566}\label{classCustomButton_a75ea0721c5c64e3caf721a944f9f5566} 
+\index{CustomButton@{CustomButton}!setSize@{setSize}}
+\index{setSize@{setSize}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{setSize()}{setSize()}}
+{\footnotesize\ttfamily void Custom\+Button\+::set\+Size (\begin{DoxyParamCaption}\item[{QSize}]{size }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Sets the preferred size of the component. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em size} & New size in pixels. \\
+\hline
+\end{DoxyParams}
+
+
+Implements \mbox{\hyperlink{classComponent_afa173e0b8045c58f70aa8ccc79d87ab5}{Component}}.
+
+\Hypertarget{classCustomButton_a2f2299a987b454f1002a0e71a70aab9a}\label{classCustomButton_a2f2299a987b454f1002a0e71a70aab9a} 
+\index{CustomButton@{CustomButton}!setToggleState@{setToggleState}}
+\index{setToggleState@{setToggleState}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{setToggleState()}{setToggleState()}}
+{\footnotesize\ttfamily void Custom\+Button\+::set\+Toggle\+State (\begin{DoxyParamCaption}\item[{bool}]{toggle\+\_\+state = {\ttfamily false} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Sets the component\textquotesingle{}s on/off (toggle) state. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em toggle\+\_\+state} & New state. \\
+\hline
+\end{DoxyParams}
+
+
+Implements \mbox{\hyperlink{classComponent_a67076b2bc7a87a3b407f3a73c45a30ae}{Component}}.
+
+\Hypertarget{classCustomButton_abb5a7516512a0929e55fe7e5d942e570}\label{classCustomButton_abb5a7516512a0929e55fe7e5d942e570} 
+\index{CustomButton@{CustomButton}!setVisibility@{setVisibility}}
+\index{setVisibility@{setVisibility}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{setVisibility()}{setVisibility()}}
+{\footnotesize\ttfamily void Custom\+Button\+::set\+Visibility (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}}}]{v = {\ttfamily \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162a68eec46437c384d8dad18d5464ebc35c}{Visibility\+::\+Always}}} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Sets the rule that decides when the component is shown. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em v} & New visibility policy. \\
+\hline
+\end{DoxyParams}
+
+
+Implements \mbox{\hyperlink{classComponent_aa1a464cdbcdb41ad55c19ab852d5893c}{Component}}.
+
+\Hypertarget{classCustomButton_a035e285c5b40f88f39ed1936cba8a9d8}\label{classCustomButton_a035e285c5b40f88f39ed1936cba8a9d8} 
+\index{CustomButton@{CustomButton}!show@{show}}
+\index{show@{show}!CustomButton@{CustomButton}}
+\doxysubsubsection{\texorpdfstring{show()}{show()}}
+{\footnotesize\ttfamily void Custom\+Button\+::show (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \mbox{\hyperlink{classComponent}{Component}}.
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+Components/include/Custom\+Button.\+h\item 
+Components/src/Custom\+Button.\+cpp\end{DoxyCompactItemize}

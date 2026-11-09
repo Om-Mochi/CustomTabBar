@@ -1,0 +1,66 @@
+\doxysection{Tab\+Bar\+Style.\+h}
+\hypertarget{TabBarStyle_8h_source}{}\label{TabBarStyle_8h_source}\index{include/TabBar/TabBarStyle.h@{include/TabBar/TabBarStyle.h}}
+\mbox{\hyperlink{TabBarStyle_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <qcolor.h>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <qfont.h>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <qicon.h>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <qnamespace.h>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <qsize.h>}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00018\ \textcolor{keyword}{enum}\ \mbox{\hyperlink{TabBarStyle_8h_a39d014bcac0e9cb7bc393640f5f9b9b1}{BorderSide}}\ :\ uint8\_t\{}
+\DoxyCodeLine{00019\ \ \ \ \ None\ \ \ =\ 0,}
+\DoxyCodeLine{00020\ \ \ \ \ Left\ \ \ =\ 1<<0,}
+\DoxyCodeLine{00021\ \ \ \ \ Right\ \ =\ 1<<1,}
+\DoxyCodeLine{00022\ \ \ \ \ Top\ \ \ \ =\ 1<<2,}
+\DoxyCodeLine{00023\ \ \ \ \ Bottom\ =\ 1<<3,}
+\DoxyCodeLine{00024\ \ \ \ \ All\ \ \ \ =\ 0b1111,}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \};}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00038\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structTabBarStyle}{TabBarStyle}}}
+\DoxyCodeLine{00039\ \{}
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structTabBarStyle_1_1Colors}{Colors}}}
+\DoxyCodeLine{00041\ \ \ \ \ \{}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ QColor\ background\ =\ QColor(\textcolor{stringliteral}{"{}\#253333"{}});}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ QColor\ selected\ =\ QColor(\textcolor{stringliteral}{"{}\#283b53"{}});}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ QColor\ hover\ =\ QColor(\textcolor{stringliteral}{"{}\#568b66"{}});}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ QColor\ border\ =\ QColor(\textcolor{stringliteral}{"{}\#8c6e8f"{}});}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ QColor\ selectedBorder\ =\ QColor(\textcolor{stringliteral}{"{}\#a9d0ff"{}});}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ QColor\ hoverBorder\ =\ QColor(\textcolor{stringliteral}{"{}\#9affb0"{}});}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ QColor\ title\ =\ Qt::white;}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ QColor\ selectedTitle\ =\ Qt::white;}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ QColor\ hoverTitle\ =\ Qt::white;}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ QColor\ placeTabIndicatore\ =\ QColor(\textcolor{stringliteral}{"{}\#93ffbc"{}});}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ QColor\ autoScrollEdgeIndicatore\ =\ QColor(\textcolor{stringliteral}{"{}\#cdff93"{}});}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ QColor\ outOfViewPortIndicatore\ =\ QColor(\textcolor{stringliteral}{"{}\#fd5d51"{}});}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ QColor\ scrollButton=QColor(\textcolor{stringliteral}{"{}\#8082a5"{}});}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ QColor\ scrollButtonHover=QColor(\textcolor{stringliteral}{"{}\#9ca1ff"{}});}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00061\ \ \ \ \ \}\ colors;}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structTabBarStyle_1_1Metrics}{Metrics}}}
+\DoxyCodeLine{00064\ \ \ \ \ \{}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ tabSpacing\ =\ 1;}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ borderThickness\ =\ 1;}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ paddingLeftRight\ =\ 8;}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ paddingTopBottom\ =\ 4;}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ QSize\ iconSize;}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \ \ \ \ \}\ metrics;}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ QFont\ font;}
+\DoxyCodeLine{00076\ \ \ \ \ \mbox{\hyperlink{TabBarStyle_8h_a39d014bcac0e9cb7bc393640f5f9b9b1}{BorderSide}}\ borders\ =\ BorderSide::Bottom;}
+\DoxyCodeLine{00077\ \};}
+
+\end{DoxyCode}

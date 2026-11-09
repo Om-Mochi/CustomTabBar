@@ -1,0 +1,9 @@
+<map id="include/TabBar/TabAnimator.h" name="include/TabBar/TabAnimator.h">
+<area shape="rect" id="Node000001" title="Small timer&#45;driven animator that moves a tab&#39;s width toward a target value." alt="" coords="163,5,377,31"/>
+<area shape="rect" id="Node000002" href="$moc__TabAnimator_8cpp_source.html" title=" " alt="" coords="5,79,268,119"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="240,40,170,81,167,76,237,35"/>
+<area shape="rect" id="Node000003" href="$TabBarWidget_8h.html" title="Custom&#45;painted, scrollable and drag&#45;reorderable tab bar widget." alt="" coords="292,86,515,111"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="303,35,385,83,382,88,300,40"/>
+<area shape="rect" id="Node000004" href="$moc__TabBarWidget_8cpp_source.html" title=" " alt="" coords="268,167,539,207"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="406,125,406,166,401,166,401,125"/>
+</map>

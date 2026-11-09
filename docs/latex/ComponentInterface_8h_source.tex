@@ -1,0 +1,94 @@
+\doxysection{Component\+Interface.\+h}
+\hypertarget{ComponentInterface_8h_source}{}\label{ComponentInterface_8h_source}\index{Components/include/ComponentInterface.h@{Components/include/ComponentInterface.h}}
+\mbox{\hyperlink{ComponentInterface_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#pragma\ once\ }}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <cstdint>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <qcolor.h>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <qfont.h>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <qobject.h>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <qpainter.h>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <qsize.h>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <qtmetamacros.h>}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <qwidget.h>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <qwindowdefs.h>}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00027\ \textcolor{keyword}{enum\ class}\ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}}}
+\DoxyCodeLine{00028\ \{}
+\DoxyCodeLine{00030\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162a68eec46437c384d8dad18d5464ebc35c}{Always}},}
+\DoxyCodeLine{00032\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162aeee0168be69b854c20621fc6f01cc3fc}{Hover}},}
+\DoxyCodeLine{00034\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162acb456215c3333db0551bd0788bc258c7}{Activated}},}
+\DoxyCodeLine{00036\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162aeeaa0883db973159a850cdbae12d2336}{HoverAndActivated}},}
+\DoxyCodeLine{00038\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162ae1ba155a9f2e8c3be94020eef32a0301}{Manual}}}
+\DoxyCodeLine{00039\ \};}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00046\ \textcolor{keyword}{enum\ class}\ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{ComponentSide}}\{}
+\DoxyCodeLine{00048\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa945d5e233cf7d6240f6b783b36a374ff}{Left}},}
+\DoxyCodeLine{00050\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}{Right}},}
+\DoxyCodeLine{00052\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa4f1f6016fc9f3f2353c0cc7c67b292bd}{Center}},}
+\DoxyCodeLine{00054\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baaa4ffdcf0dc1f31b9acaf295d75b51d00}{Top}},}
+\DoxyCodeLine{00056\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa2ad9d63b69c4a10a5cc9cad923133bc4}{Bottom}}}
+\DoxyCodeLine{00057\ \};}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00064\ \textcolor{keyword}{using\ }\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ =\ std::uint32\_t;}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00075\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classComponent}{Component}}:\textcolor{keyword}{public}\ QObject\{}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{00078\ \ \ \ \ }
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classComponent}{Component}}(QObject\ *parent=\textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classComponent}{\string~Component}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00086\ \ \ \ \ }
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_a60ae38eb6c86bfc3036cfe0050f34461}{paint}}(QPainter\&p)\ =\ \ 0;}
+\DoxyCodeLine{00092\ \ \ \ \ }
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keyword}{virtual}\ QSize\ \mbox{\hyperlink{classComponent_a4643edea3dabf845c965d14c91e8d7c6}{getSize}}()\ \textcolor{keyword}{const}\ =0;}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_afa173e0b8045c58f70aa8ccc79d87ab5}{setSize}}(QSize\ size)=0;}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{ComponentSide}}\ \mbox{\hyperlink{classComponent_a862a3b1e3210cdb28e42344f24976c29}{getComponentSide}}()\ \textcolor{keyword}{const}=0;}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_ad91d6bb095f1eeee6b5b4679bfa40fe8}{setComponentSide}}(\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{ComponentSide}}\ side)=0;}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}}\ \mbox{\hyperlink{classComponent_ad57cefaa3fafa511ffcc01c83d23522b}{getVisibility}}()\ \textcolor{keyword}{const}=0;}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_aa1a464cdbcdb41ad55c19ab852d5893c}{setVisibility}}(\mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}}\ v)=0;}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keyword}{virtual}\ QRect\ \mbox{\hyperlink{classComponent_a60f0889dc95a72b1a56c7764c63c432a}{getRect}}()\ \textcolor{keyword}{const}=0;}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_ad2aceabb77cb417275d56ccecb287266}{setRect}}(QRect\ rect)=0\ ;}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00131\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classComponent_a547ff1dad6afd7a5023e5c049ed0ca4b}{isMouseOver}}()\textcolor{keyword}{const}=0;}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_ab7ca3fb7125a27db72379b26caf59f75}{setMouseOver}}(\textcolor{keywordtype}{bool}\ f)=0;\ \ \ \ }
+\DoxyCodeLine{00138\ \ \ \ \ }
+\DoxyCodeLine{00143\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_a4c08a71208a9d4816ca99c36e8dc4124}{setClickable}}(\textcolor{keywordtype}{bool}\ enable=\textcolor{keyword}{true})=0;}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00146\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classComponent_a5f418459dbf1aba79124b9c4b0c5cf3e}{isClickable}}()=0;}
+\DoxyCodeLine{00147\ }
+\DoxyCodeLine{00152\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_a67076b2bc7a87a3b407f3a73c45a30ae}{setToggleState}}(\textcolor{keywordtype}{bool}\ toggle\_state=\textcolor{keyword}{false})=0;}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_a993ac45029fc404fb505cf6ff276a057}{flipToggleState}}()=0;}
+\DoxyCodeLine{00156\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{bool}\ getToggleState()=0;}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ }
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_a094c41604d47533a9bcb5719f982ad3c}{hide}}()=0;}
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ show()=0;}
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{bool}\ isHidden()=0;}
+\DoxyCodeLine{00163\ }
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classComponent_a125ddbc5e4e08e7de8f710e46efb5a6d}{setComponentType}}(\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ compo\_type)=0;}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00171\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ \mbox{\hyperlink{classComponent_a51e7a03b78679ff61b26621a0cc61c22}{getComponentType}}()=0;}
+\DoxyCodeLine{00172\ \ \ \ \ }
+\DoxyCodeLine{00173\ \};}
+\DoxyCodeLine{00174\ }
+
+\end{DoxyCode}

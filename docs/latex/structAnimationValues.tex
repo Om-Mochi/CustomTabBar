@@ -1,0 +1,51 @@
+\doxysection{Animation\+Values Struct Reference}
+\hypertarget{structAnimationValues}{}\label{structAnimationValues}\index{AnimationValues@{AnimationValues}}
+
+
+Snapshot of an animation, passed to the animator and back through its signals.  
+
+
+
+
+{\ttfamily \#include $<$Tab\+Animator.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{structAnimationValues_a28c0d9434a93a7f40e9a6ba57fb5d987}\label{structAnimationValues_a28c0d9434a93a7f40e9a6ba57fb5d987} 
+void {\bfseries reset} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{structAnimationValues_a13752dfc2bad34584623c7646687a1d6}\label{structAnimationValues_a13752dfc2bad34584623c7646687a1d6} 
+int {\bfseries tab\+Index} =-\/1
+\item 
+\Hypertarget{structAnimationValues_a15c80b9f9eafbee3c4ed5c9d6c4beead}\label{structAnimationValues_a15c80b9f9eafbee3c4ed5c9d6c4beead} 
+float {\bfseries current\+Opacity} = Anim\+Consts\+::\+Max\+Opacity
+\item 
+\Hypertarget{structAnimationValues_a90f4500ea441322a22f16a6cc2380da9}\label{structAnimationValues_a90f4500ea441322a22f16a6cc2380da9} 
+float {\bfseries max\+Opacity} = Anim\+Consts\+::\+Max\+Opacity
+\item 
+\Hypertarget{structAnimationValues_a8e710b395e4b324635e774940b8205d0}\label{structAnimationValues_a8e710b395e4b324635e774940b8205d0} 
+int {\bfseries target\+Value} = 0
+\item 
+\Hypertarget{structAnimationValues_aeb87cf0311317dd6f80c0524349fe9ff}\label{structAnimationValues_aeb87cf0311317dd6f80c0524349fe9ff} 
+int {\bfseries initial\+Value} = 0
+\item 
+\Hypertarget{structAnimationValues_a53fbcfa0cb5ede5e927430e0f4b71a99}\label{structAnimationValues_a53fbcfa0cb5ede5e927430e0f4b71a99} 
+int {\bfseries current\+Value} = 0
+\item 
+\Hypertarget{structAnimationValues_a45c4f4c7f78f62c0382fa223d5d2ed27}\label{structAnimationValues_a45c4f4c7f78f62c0382fa223d5d2ed27} 
+int {\bfseries step} = Anim\+Consts\+::\+Animation\+Step\+Low
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Snapshot of an animation, passed to the animator and back through its signals. 
+
+Only tab\+Index, current\+Value and target\+Value are used by the width animation; the opacity fields are reserved for fading. 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+include/\+Tab\+Bar/\mbox{\hyperlink{TabAnimator_8h}{Tab\+Animator.\+h}}\end{DoxyCompactItemize}

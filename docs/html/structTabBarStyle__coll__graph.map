@@ -1,0 +1,7 @@
+<map id="TabBarStyle" name="TabBarStyle">
+<area shape="rect" id="Node000001" title="Collection of all appearance settings used when painting a TabBarWidget." alt="" coords="118,93,217,119"/>
+<area shape="rect" id="Node000002" href="$structTabBarStyle_1_1Colors.html" title=" " alt="" coords="5,5,153,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,38,157,91,153,95,99,42"/>
+<area shape="rect" id="Node000003" href="$structTabBarStyle_1_1Metrics.html" title=" " alt="" coords="178,5,333,31"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="236,42,181,95,178,91,232,38"/>
+</map>

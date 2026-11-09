@@ -1,0 +1,157 @@
+\doxysection{Components/include/\+Component\+Interface.h File Reference}
+\hypertarget{ComponentInterface_8h}{}\label{ComponentInterface_8h}\index{Components/include/ComponentInterface.h@{Components/include/ComponentInterface.h}}
+
+
+Abstract interface for small paintable UI parts ("{}components"{}) that live inside a tab.  
+
+
+{\ttfamily \#include $<$cstdint$>$}\newline
+{\ttfamily \#include $<$qcolor.\+h$>$}\newline
+{\ttfamily \#include $<$qfont.\+h$>$}\newline
+{\ttfamily \#include $<$qobject.\+h$>$}\newline
+{\ttfamily \#include $<$qpainter.\+h$>$}\newline
+{\ttfamily \#include $<$qsize.\+h$>$}\newline
+{\ttfamily \#include $<$qtmetamacros.\+h$>$}\newline
+{\ttfamily \#include $<$qwidget.\+h$>$}\newline
+{\ttfamily \#include $<$qwindowdefs.\+h$>$}\newline
+Include dependency graph for Component\+Interface.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{ComponentInterface_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{ComponentInterface_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+class \mbox{\hyperlink{classComponent}{Component}}
+\begin{DoxyCompactList}\small\item\em Abstract base class of every paintable part of a tab. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+using \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} = std\+::uint32\+\_\+t
+\begin{DoxyCompactList}\small\item\em Numeric tag used to identify the kind of a component (icon, title, close button, custom...). \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum class \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}} \{ \newline
+\mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162a68eec46437c384d8dad18d5464ebc35c}{Always}}
+, \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162aeee0168be69b854c20621fc6f01cc3fc}{Hover}}
+, \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162acb456215c3333db0551bd0788bc258c7}{Activated}}
+, \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162aeeaa0883db973159a850cdbae12d2336}{Hover\+And\+Activated}}
+, \newline
+\mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162ae1ba155a9f2e8c3be94020eef32a0301}{Manual}}
+ \}
+\begin{DoxyCompactList}\small\item\em Rule that decides when a component is shown inside a tab. \end{DoxyCompactList}\item 
+enum class \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}} \{ \newline
+\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa945d5e233cf7d6240f6b783b36a374ff}{Left}}
+, \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}{Right}}
+, \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa4f1f6016fc9f3f2353c0cc7c67b292bd}{Center}}
+, \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baaa4ffdcf0dc1f31b9acaf295d75b51d00}{Top}}
+, \newline
+\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa2ad9d63b69c4a10a5cc9cad923133bc4}{Bottom}}
+ \}
+\begin{DoxyCompactList}\small\item\em Side of the tab a component is aligned to. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Abstract interface for small paintable UI parts ("{}components"{}) that live inside a tab. 
+
+A component is anything drawn inside a tab -\/ an icon button, a title text, a close button, a badge, ... \doxylink{classTabBarWidget}{Tab\+Bar\+Widget} owns the layout and hit-\/testing; each \doxylink{classComponent}{Component} only knows how to paint itself and keeps its own size, rect, visibility policy and mouse-\/over / toggle state. 
+
+\doxysubsection{Typedef Documentation}
+\Hypertarget{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}\label{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f} 
+\index{ComponentInterface.h@{ComponentInterface.h}!ComponentType@{ComponentType}}
+\index{ComponentType@{ComponentType}!ComponentInterface.h@{ComponentInterface.h}}
+\doxysubsubsection{\texorpdfstring{ComponentType}{ComponentType}}
+{\footnotesize\ttfamily using \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} =  std\+::uint32\+\_\+t}
+
+
+
+Numeric tag used to identify the kind of a component (icon, title, close button, custom...). 
+
+\begin{DoxySeeAlso}{See also}
+\doxylink{classTabBarWidget_aba1c7bf3854a973b494376b2e6fad626}{Tab\+Bar\+Widget\+::init\+Component\+Type()} 
+\end{DoxySeeAlso}
+
+
+\doxysubsection{Enumeration Type Documentation}
+\Hypertarget{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}\label{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba} 
+\index{ComponentInterface.h@{ComponentInterface.h}!ComponentSide@{ComponentSide}}
+\index{ComponentSide@{ComponentSide}!ComponentInterface.h@{ComponentInterface.h}}
+\doxysubsubsection{\texorpdfstring{ComponentSide}{ComponentSide}}
+{\footnotesize\ttfamily enum class \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}}\hspace{0.3cm}{\ttfamily [strong]}}
+
+
+
+Side of the tab a component is aligned to. 
+
+\begin{DoxyNote}{Note}
+\doxylink{classTabBarWidget}{Tab\+Bar\+Widget} currently lays out only Left and Right components; the other values are reserved. 
+\end{DoxyNote}
+\begin{DoxyEnumFields}{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Left@{Left}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!Left@{Left}}}\Hypertarget{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa945d5e233cf7d6240f6b783b36a374ff}\label{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa945d5e233cf7d6240f6b783b36a374ff} 
+Left&Aligned to the left edge, stacked left to right. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Right@{Right}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!Right@{Right}}}\Hypertarget{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}\label{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c} 
+Right&Aligned to the right edge, stacked right to left. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Center@{Center}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!Center@{Center}}}\Hypertarget{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa4f1f6016fc9f3f2353c0cc7c67b292bd}\label{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa4f1f6016fc9f3f2353c0cc7c67b292bd} 
+Center&Reserved\+: centered in the tab. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Top@{Top}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!Top@{Top}}}\Hypertarget{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baaa4ffdcf0dc1f31b9acaf295d75b51d00}\label{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baaa4ffdcf0dc1f31b9acaf295d75b51d00} 
+Top&Reserved\+: aligned to the top edge. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Bottom@{Bottom}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!Bottom@{Bottom}}}\Hypertarget{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa2ad9d63b69c4a10a5cc9cad923133bc4}\label{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa2ad9d63b69c4a10a5cc9cad923133bc4} 
+Bottom&Reserved\+: aligned to the bottom edge. \\
+\hline
+
+\end{DoxyEnumFields}
+\Hypertarget{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}\label{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162} 
+\index{ComponentInterface.h@{ComponentInterface.h}!Visibility@{Visibility}}
+\index{Visibility@{Visibility}!ComponentInterface.h@{ComponentInterface.h}}
+\doxysubsubsection{\texorpdfstring{Visibility}{Visibility}}
+{\footnotesize\ttfamily enum class \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}}\hspace{0.3cm}{\ttfamily [strong]}}
+
+
+
+Rule that decides when a component is shown inside a tab. 
+
+\begin{DoxySeeAlso}{See also}
+Tab\+Bar\+Widget\+::update\+Component\+Show\+Or\+Hide\+State() 
+\end{DoxySeeAlso}
+\begin{DoxyEnumFields}{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Always@{Always}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!Always@{Always}}}\Hypertarget{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162a68eec46437c384d8dad18d5464ebc35c}\label{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162a68eec46437c384d8dad18d5464ebc35c} 
+Always&Shown in every state of the tab. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Hover@{Hover}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!Hover@{Hover}}}\Hypertarget{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162aeee0168be69b854c20621fc6f01cc3fc}\label{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162aeee0168be69b854c20621fc6f01cc3fc} 
+Hover&Shown only while the tab is hovered. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Activated@{Activated}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!Activated@{Activated}}}\Hypertarget{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162acb456215c3333db0551bd0788bc258c7}\label{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162acb456215c3333db0551bd0788bc258c7} 
+Activated&Shown only while the tab is selected. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{HoverAndActivated@{HoverAndActivated}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!HoverAndActivated@{HoverAndActivated}}}\Hypertarget{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162aeeaa0883db973159a850cdbae12d2336}\label{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162aeeaa0883db973159a850cdbae12d2336} 
+Hover\+And\+Activated&Shown while the tab is hovered or selected. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Manual@{Manual}!ComponentInterface.h@{ComponentInterface.h}}\index{ComponentInterface.h@{ComponentInterface.h}!Manual@{Manual}}}\Hypertarget{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162ae1ba155a9f2e8c3be94020eef32a0301}\label{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162ae1ba155a9f2e8c3be94020eef32a0301} 
+Manual&Never changed automatically; the owner shows/hides the component itself. \\
+\hline
+
+\end{DoxyEnumFields}

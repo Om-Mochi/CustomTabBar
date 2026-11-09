@@ -1,0 +1,647 @@
+\doxysection{Tab\+Bar\+Widget Class Reference}
+\hypertarget{classTabBarWidget}{}\label{classTabBarWidget}\index{TabBarWidget@{TabBarWidget}}
+
+
+Browser-\/style tab bar with animated, scrollable and reorderable tabs.  
+
+
+
+
+{\ttfamily \#include $<$Tab\+Bar\+Widget.\+h$>$}
+
+
+
+Inheritance diagram for Tab\+Bar\+Widget\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=164pt]{classTabBarWidget__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Tab\+Bar\+Widget\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=164pt]{classTabBarWidget__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Slots}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{classTabBarWidget_aadb391b821279c011d3f007c54e49105}{process\+Mouse\+Move}} ()
+\begin{DoxyCompactList}\small\item\em Debounced hover handling for tabs and their components. \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_a59b4d2f5be03a12b7f2000160229c31a}\label{classTabBarWidget_a59b4d2f5be03a12b7f2000160229c31a} 
+void {\bfseries on\+Close\+Button\+Pressed} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+Id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}button)
+\item 
+\Hypertarget{classTabBarWidget_ad6d04549b277a4009b57ef28470056df}\label{classTabBarWidget_ad6d04549b277a4009b57ef28470056df} 
+void {\bfseries on\+Close\+Button\+Hovered} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+Id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}button)
+\item 
+\Hypertarget{classTabBarWidget_a95707c0e65289bfd8eeef9d993f4b4ee}\label{classTabBarWidget_a95707c0e65289bfd8eeef9d993f4b4ee} 
+void {\bfseries on\+Close\+Button\+Hover\+Leaved} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+Id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}button)
+\item 
+\Hypertarget{classTabBarWidget_a048b09a6b62fffc73f6909792cd32360}\label{classTabBarWidget_a048b09a6b62fffc73f6909792cd32360} 
+void {\bfseries on\+Component\+Mouse\+Enter} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}component)
+\item 
+\Hypertarget{classTabBarWidget_a0d6cb7a524ecaa28df4b0464afc54e4a}\label{classTabBarWidget_a0d6cb7a524ecaa28df4b0464afc54e4a} 
+void {\bfseries on\+Component\+Pressed} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}component)
+\item 
+\Hypertarget{classTabBarWidget_a2fc17dfea7c7c2f035c9dfb2b1e9d1c1}\label{classTabBarWidget_a2fc17dfea7c7c2f035c9dfb2b1e9d1c1} 
+void {\bfseries on\+Component\+Mouse\+Leave} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}component)
+\item 
+void \mbox{\hyperlink{classTabBarWidget_acac2bbf50a44fdf3ca6da017a79661a4}{on\+Animation\+Steps}} (\mbox{\hyperlink{structAnimationValues}{Animation\+Values}} \&val)
+\begin{DoxyCompactList}\small\item\em Slot for each animation step\+: applies the animated width to the tab and re-\/lays out. \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_a5a0a9864c096d362e7c357ee3b75e781}\label{classTabBarWidget_a5a0a9864c096d362e7c357ee3b75e781} 
+void {\bfseries on\+Animation\+Finish} (\mbox{\hyperlink{structAnimationValues}{Animation\+Values}} \&val)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{classTabBarWidget_a4028038378383e39d06f13bf145c00b0}{when\+Tab\+Hovered}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, \mbox{\hyperlink{classTabBarWidget}{Tab\+Bar\+Widget}} \texorpdfstring{$\ast$}{*}tabbar)
+\begin{DoxyCompactList}\small\item\em Emitted when a tab becomes hovered (not emitted for the selected tab). \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_a0e545e2311e033b38a866876ef467884}\label{classTabBarWidget_a0e545e2311e033b38a866876ef467884} 
+void {\bfseries when\+Tab\+Hovere\+Leave} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, \mbox{\hyperlink{classTabBarWidget}{Tab\+Bar\+Widget}} \texorpdfstring{$\ast$}{*}tabbar)
+\item 
+\Hypertarget{classTabBarWidget_a17c02ec84e7375a4ab75518e0b997f76}\label{classTabBarWidget_a17c02ec84e7375a4ab75518e0b997f76} 
+void {\bfseries when\+Tab\+Selected} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, \mbox{\hyperlink{classTabBarWidget}{Tab\+Bar\+Widget}} \texorpdfstring{$\ast$}{*}tabbar)
+\item 
+\Hypertarget{classTabBarWidget_a6998b40f60edd990070112d9190671d7}\label{classTabBarWidget_a6998b40f60edd990070112d9190671d7} 
+void {\bfseries when\+Close\+Button\+Mouse\+Enter} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+Id, \mbox{\hyperlink{classCustomButton}{Custom\+Button}} \texorpdfstring{$\ast$}{*}btn)
+\item 
+\Hypertarget{classTabBarWidget_a6959a6b18ca8a304fe9d6bf49171d1f6}\label{classTabBarWidget_a6959a6b18ca8a304fe9d6bf49171d1f6} 
+void {\bfseries when\+Close\+Button\+Pressed} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+Id, \mbox{\hyperlink{classCustomButton}{Custom\+Button}} \texorpdfstring{$\ast$}{*}button)
+\item 
+\Hypertarget{classTabBarWidget_a4efb90a0196a77adf95639fbc8e6ef21}\label{classTabBarWidget_a4efb90a0196a77adf95639fbc8e6ef21} 
+void {\bfseries when\+Close\+Button\+Mouse\+Leave} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+Id, \mbox{\hyperlink{classCustomButton}{Custom\+Button}} \texorpdfstring{$\ast$}{*}button)
+\item 
+\Hypertarget{classTabBarWidget_a32fcb79ccd0520371486537f23efb9e0}\label{classTabBarWidget_a32fcb79ccd0520371486537f23efb9e0} 
+void {\bfseries when\+Component\+Mouse\+Enter} (\mbox{\hyperlink{classTabBarWidget}{Tab\+Bar\+Widget}} \texorpdfstring{$\ast$}{*}tabbar, \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+Id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}component)
+\item 
+\Hypertarget{classTabBarWidget_aedb4273f435e90507f50af9821325e82}\label{classTabBarWidget_aedb4273f435e90507f50af9821325e82} 
+void {\bfseries when\+Component\+Pressed} (\mbox{\hyperlink{classTabBarWidget}{Tab\+Bar\+Widget}} \texorpdfstring{$\ast$}{*}tabbar, \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+Id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}component)
+\item 
+\Hypertarget{classTabBarWidget_a6182f8421277e98b532a0567825fa8ce}\label{classTabBarWidget_a6182f8421277e98b532a0567825fa8ce} 
+void {\bfseries when\+Component\+Mouse\+Leave} (\mbox{\hyperlink{classTabBarWidget}{Tab\+Bar\+Widget}} \texorpdfstring{$\ast$}{*}tabbar, \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+Id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}component)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classTabBarWidget_a402dcab45c2ea6afae527c3b4883c17f}\label{classTabBarWidget_a402dcab45c2ea6afae527c3b4883c17f} 
+{\bfseries Tab\+Bar\+Widget} (QWidget \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} \mbox{\hyperlink{classTabBarWidget_ac273a7e73b36ed9f744e26e686c0262f}{add\+Tab}} (const QString \&title, const QIcon \&icon=\{\})
+\begin{DoxyCompactList}\small\item\em Creates a tab and appends it at the end. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_ad13c1ca5199f781069605f1d21912d1e}{insert\+Tab}} (std\+::unique\+\_\+ptr$<$ \mbox{\hyperlink{structTab}{Tab}} $>$ tab, int index)
+\begin{DoxyCompactList}\small\item\em Inserts an already built tab at the given position. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_ad2283d95a28a86cc0037bab11b2369a2}{remove\+Tab}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id)
+\begin{DoxyCompactList}\small\item\em Removes a tab and updates the layout. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classTabBarWidget_adc300c7affbd2b8fbb1bfff0de177479}{is\+Valid\+Tab\+Id}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id)
+\begin{DoxyCompactList}\small\item\em Tells whether an id is anything other than Invalid\+Tab\+Id. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_a37a60fa550c31ba68751515e0f7447f0}{update\+Tab\+Paint}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id)
+\begin{DoxyCompactList}\small\item\em Fully refreshes a tab\+: component visibility, size, cached pixmap, layout and repaint. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_aae55d1a08cc6a1454350443f6e056ebc}{set\+Tab\+Selected}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, bool update\+\_\+paint=true)
+\begin{DoxyCompactList}\small\item\em Selects a tab without emitting when\+Tab\+Selected(). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_a10d1339a9e6726c95b4964d40b66cb1a}{set\+Tab\+Hovered}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, bool update\+\_\+paint=true)
+\begin{DoxyCompactList}\small\item\em Marks a tab as hovered without emitting \doxylink{classTabBarWidget_a4028038378383e39d06f13bf145c00b0}{when\+Tab\+Hovered()}. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_a1ed51ef5171412cb0d7cbbd798258f9e}{set\+Tab\+Closeble}} (bool enable=true)
+\begin{DoxyCompactList}\small\item\em Enables the shared close button. \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_ace4d43070c337a0859b75557ac33daa6}\label{classTabBarWidget_ace4d43070c337a0859b75557ac33daa6} 
+void {\bfseries set\+Close\+Button\+Icon} (const QIcon \&icon)
+\item 
+\Hypertarget{classTabBarWidget_a26884a18887f76a4bc1d33aeda4eec17}\label{classTabBarWidget_a26884a18887f76a4bc1d33aeda4eec17} 
+void {\bfseries set\+Tab\+Font} (const QFont \&font)
+\item 
+\Hypertarget{classTabBarWidget_a1119a691e57a895728acc59c8da17a39}\label{classTabBarWidget_a1119a691e57a895728acc59c8da17a39} 
+void {\bfseries set\+Tab\+Title} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, const QString \&title)
+\item 
+void \mbox{\hyperlink{classTabBarWidget_ae9980e27459d7997f8c8dec90a8f8b6b}{set\+Tab\+Icon}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, const QIcon \&icon)
+\begin{DoxyCompactList}\small\item\em Changes the icon of a tab. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_a615c4134546ecbcbdcd1f5ecb268b97d}{set\+Tab\+Rect}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, const QRect \&rect)
+\begin{DoxyCompactList}\small\item\em Stores a rectangle for a tab and recomputes its size. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_ada875ee716b01d225be8d8a460954f06}{set\+Tab\+Component}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}component, \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}} side=\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}{Component\+Side\+::\+Right}})
+\begin{DoxyCompactList}\small\item\em Adds a component to one tab. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_aff18c5aea7ad3090f2054b895bc6c076}{set\+Shared\+Tab\+Component}} (\mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}component, \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}} side=\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}{Component\+Side\+::\+Right}})
+\begin{DoxyCompactList}\small\item\em Adds a component that is used by every tab (for example the close button). \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_a023a81327e87a311d020bdf8eb174210}\label{classTabBarWidget_a023a81327e87a311d020bdf8eb174210} 
+void {\bfseries set\+Tab\+Data} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id, const QVariant \&data)
+\item 
+void \mbox{\hyperlink{classTabBarWidget_aba7b9f494409a11638f12427993ff9f2}{set\+Tab\+Bar\+Style}} (const \mbox{\hyperlink{structTabBarStyle}{Tab\+Bar\+Style}} \&style)
+\begin{DoxyCompactList}\small\item\em Applies a new style (colors, metrics, borders, font) and re-\/lays out the bar. \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_a458f009a54dedbd906bf401142b01cdf}\label{classTabBarWidget_a458f009a54dedbd906bf401142b01cdf} 
+void {\bfseries set\+Close\+Button\+Type} (\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} type)
+\item 
+void \mbox{\hyperlink{classTabBarWidget_a9d3372fe71d5d1785d942d6e1f8f94ce}{clear\+Hovered\+Tab}} ()
+\begin{DoxyCompactList}\small\item\em Removes the hover state from the hovered tab. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_a92c4ae4594dcf52ec6470cf402448b05}{clear\+Selected\+Tab}} ()
+\begin{DoxyCompactList}\small\item\em Deselects the selected tab (animated back to its normal width). No signal is emitted. \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_a01cd2bae3b772384d3521b0dc73d9221}\label{classTabBarWidget_a01cd2bae3b772384d3521b0dc73d9221} 
+int {\bfseries count} ()
+\item 
+\Hypertarget{classTabBarWidget_a8ad21b54cb676310214a9fc2f8bbabbc}\label{classTabBarWidget_a8ad21b54cb676310214a9fc2f8bbabbc} 
+int {\bfseries get\+Index\+By\+Id} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id)
+\item 
+\Hypertarget{classTabBarWidget_a46a4014938db87feffbf65618dde8739}\label{classTabBarWidget_a46a4014938db87feffbf65618dde8739} 
+\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} {\bfseries get\+Id\+By\+Index} (int index)
+\item 
+\Hypertarget{classTabBarWidget_a3dbd43deb37bd67a6a747c099527a9ab}\label{classTabBarWidget_a3dbd43deb37bd67a6a747c099527a9ab} 
+QRect {\bfseries get\+Tab\+Rect} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id)
+\item 
+\Hypertarget{classTabBarWidget_a37edafd803c985b590fd9431f222764d}\label{classTabBarWidget_a37edafd803c985b590fd9431f222764d} 
+QIcon {\bfseries get\+Tab\+Icon} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id)
+\item 
+\Hypertarget{classTabBarWidget_a63c3a55dbf39d1e7135ca4f25435e704}\label{classTabBarWidget_a63c3a55dbf39d1e7135ca4f25435e704} 
+QString {\bfseries get\+Tab\+Title} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id)
+\item 
+\Hypertarget{classTabBarWidget_a9db206c7ea185a0454302e541920ce33}\label{classTabBarWidget_a9db206c7ea185a0454302e541920ce33} 
+QFont {\bfseries get\+Tab\+Font} ()
+\item 
+\Hypertarget{classTabBarWidget_a26a1f6b4392000b6eb115e957e05cbc9}\label{classTabBarWidget_a26a1f6b4392000b6eb115e957e05cbc9} 
+\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} {\bfseries get\+Selected\+Tab\+Id} ()
+\item 
+\Hypertarget{classTabBarWidget_acb2f64bd35bb7f6a597b5f691cb7ed86}\label{classTabBarWidget_acb2f64bd35bb7f6a597b5f691cb7ed86} 
+\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} {\bfseries get\+Hovered\+Tab\+Id} ()
+\item 
+\mbox{\hyperlink{structTab}{Tab}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classTabBarWidget_a0f8b02e51e08c37dab85b9d7b9c24a96}{get\+Tab\+By\+Id}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id)
+\begin{DoxyCompactList}\small\item\em Looks up a tab by id. \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_a390ad4067235d80fa5956fa9a5f5e062}\label{classTabBarWidget_a390ad4067235d80fa5956fa9a5f5e062} 
+\mbox{\hyperlink{structTab}{Tab}} \texorpdfstring{$\ast$}{*} {\bfseries get\+Selected\+Tab} ()
+\item 
+\mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classTabBarWidget_a28c8766c3ab72d192ae37ea707da3313}{get\+Tab\+Component\+By\+Component\+Type}} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+\_\+id, \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} component\+\_\+type)
+\begin{DoxyCompactList}\small\item\em Finds a component of a given type among a tab\textquotesingle{}s own components. \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_aa1c44084bd2309ef663ee7549c5cc610}\label{classTabBarWidget_aa1c44084bd2309ef663ee7549c5cc610} 
+\mbox{\hyperlink{classCustomButton}{Custom\+Button}} \texorpdfstring{$\ast$}{*} {\bfseries get\+Close\+Button} ()
+\item 
+\Hypertarget{classTabBarWidget_a0ec69ed1571be4ad10b11ae3490d104d}\label{classTabBarWidget_a0ec69ed1571be4ad10b11ae3490d104d} 
+\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} {\bfseries get\+Close\+Button\+Type} ()
+\item 
+\Hypertarget{classTabBarWidget_acf18a2fb2ab5ad5b19e5d512e8e108d1}\label{classTabBarWidget_acf18a2fb2ab5ad5b19e5d512e8e108d1} 
+\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} {\bfseries get\+Title\+Text\+Type} ()
+\item 
+\Hypertarget{classTabBarWidget_a43cfe72906119b35acd89413f80f616d}\label{classTabBarWidget_a43cfe72906119b35acd89413f80f616d} 
+\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} {\bfseries get\+Tab\+Icon\+Button\+Type} ()
+\item 
+\Hypertarget{classTabBarWidget_a3393e9f131c22ee8b87824dac6109750}\label{classTabBarWidget_a3393e9f131c22ee8b87824dac6109750} 
+QVariant {\bfseries get\+Tab\+Data} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} id)
+\item 
+\Hypertarget{classTabBarWidget_a2459aee42f7fac08ce81d46a363a3e32}\label{classTabBarWidget_a2459aee42f7fac08ce81d46a363a3e32} 
+\mbox{\hyperlink{structTabBarStyle}{Tab\+Bar\+Style}} {\bfseries get\+Tab\+Bar\+Style} ()
+\item 
+\Hypertarget{classTabBarWidget_a1c6914370a5c5ff5895595de715fa76c}\label{classTabBarWidget_a1c6914370a5c5ff5895595de715fa76c} 
+bool {\bfseries is\+Tab\+Selected} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+\_\+id)
+\item 
+\Hypertarget{classTabBarWidget_ae4ba42255f9f8788d4039683a060b1b9}\label{classTabBarWidget_ae4ba42255f9f8788d4039683a060b1b9} 
+bool {\bfseries is\+Tab\+Hovered} (\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} tab\+\_\+id)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} \mbox{\hyperlink{classTabBarWidget_aba1c7bf3854a973b494376b2e6fad626}{init\+Component\+Type}} ()
+\begin{DoxyCompactList}\small\item\em Hands out a new, unique Component\+Type id. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classTabBarWidget_a64f2b4265accafabbfe05030cc7662b3}\label{classTabBarWidget_a64f2b4265accafabbfe05030cc7662b3} 
+void {\bfseries paint\+Event} (QPaint\+Event \texorpdfstring{$\ast$}{*}event) override
+\item 
+void \mbox{\hyperlink{classTabBarWidget_ac75ef7d5e9c2551d16acd394e7910fae}{mouse\+Move\+Event}} (QMouse\+Event \texorpdfstring{$\ast$}{*}event) override
+\begin{DoxyCompactList}\small\item\em Tracks the mouse. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classTabBarWidget_a4b405a2aaeb967256b65583418e03ab9}{mouse\+Press\+Event}} (QMouse\+Event \texorpdfstring{$\ast$}{*}event) override
+\begin{DoxyCompactList}\small\item\em Handles presses on tabs and components. \end{DoxyCompactList}\item 
+\Hypertarget{classTabBarWidget_a593800641fb5fb7b9db306fa35b2fcb9}\label{classTabBarWidget_a593800641fb5fb7b9db306fa35b2fcb9} 
+void {\bfseries mouse\+Release\+Event} (QMouse\+Event \texorpdfstring{$\ast$}{*}event) override
+\item 
+\Hypertarget{classTabBarWidget_a186e7cc5569f0a1d9d929cbc625ca26d}\label{classTabBarWidget_a186e7cc5569f0a1d9d929cbc625ca26d} 
+void {\bfseries leave\+Event} (QEvent \texorpdfstring{$\ast$}{*}event) override
+\item 
+\Hypertarget{classTabBarWidget_a00a8dbf222f3177b99c09c93819f9c32}\label{classTabBarWidget_a00a8dbf222f3177b99c09c93819f9c32} 
+void {\bfseries enter\+Event} (QEnter\+Event \texorpdfstring{$\ast$}{*}event) override
+\item 
+\Hypertarget{classTabBarWidget_ad6b8a867b76c3331d679bf5bb1ff9ff5}\label{classTabBarWidget_ad6b8a867b76c3331d679bf5bb1ff9ff5} 
+void {\bfseries wheel\+Event} (QWheel\+Event \texorpdfstring{$\ast$}{*}event) override
+\item 
+\Hypertarget{classTabBarWidget_a4acbfbb391340e06de927fe1db6a6d31}\label{classTabBarWidget_a4acbfbb391340e06de927fe1db6a6d31} 
+void {\bfseries resize\+Event} (QResize\+Event \texorpdfstring{$\ast$}{*}event) override
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Browser-\/style tab bar with animated, scrollable and reorderable tabs. 
+
+Typical usage\+: 
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\textcolor{keyword}{auto}*\ bar\ =\ \textcolor{keyword}{new}\ \mbox{\hyperlink{classTabBarWidget}{TabBarWidget}}(parent);}
+\DoxyCodeLine{bar-\/>setTabCloseble(\textcolor{keyword}{true});}
+\DoxyCodeLine{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{TabId}}\ \textcolor{keywordtype}{id}\ =\ bar-\/>addTab(\textcolor{stringliteral}{"{}Main"{}},\ QIcon(\textcolor{stringliteral}{"{}:/icons/main.png"{}}));}
+\DoxyCodeLine{bar-\/>setTabSelected(\textcolor{keywordtype}{id});}
+\DoxyCodeLine{connect(bar,\ \&TabBarWidget::whenTabSelected,\ \textcolor{keyword}{this},\ \&MyWindow::onTabSelected);}
+
+\end{DoxyCode}
+ Tabs are addressed by Tab\+Id, not by index. 
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classTabBarWidget_ac273a7e73b36ed9f744e26e686c0262f}\label{classTabBarWidget_ac273a7e73b36ed9f744e26e686c0262f} 
+\index{TabBarWidget@{TabBarWidget}!addTab@{addTab}}
+\index{addTab@{addTab}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{addTab()}{addTab()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} Tab\+Bar\+Widget\+::add\+Tab (\begin{DoxyParamCaption}\item[{const QString \&}]{title,  }\item[{const QIcon \&}]{icon = {\ttfamily \{\}} }\end{DoxyParamCaption})}
+
+
+
+Creates a tab and appends it at the end. 
+
+The tab gets a title component and, when {\ttfamily icon} is not null, an 18x18 icon button. Both are aligned left and always visible. The new tab is not selected. 
+\begin{DoxyParams}{Parameters}
+{\em title} & Text shown in the tab. \\
+\hline
+{\em icon} & Optional icon. Without one the tab has no icon component, so \doxylink{classTabBarWidget_ae9980e27459d7997f8c8dec90a8f8b6b}{set\+Tab\+Icon()} has nothing to change for it. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Id of the new tab.
+\end{DoxyReturn}
+Implementation notes\+:
+\begin{DoxyItemize}
+\item The tab\textquotesingle{}s index is provisional (current size); layout\+Visible\+Tabs\+Only() assigns the real one.
+\item Order of work\+: create components, register in m\+\_\+tabs\+\_\+hash, compute visibility and size, render the pixmap, lay out, then move the tab into m\+\_\+tabs. 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_a9d3372fe71d5d1785d942d6e1f8f94ce}\label{classTabBarWidget_a9d3372fe71d5d1785d942d6e1f8f94ce} 
+\index{TabBarWidget@{TabBarWidget}!clearHoveredTab@{clearHoveredTab}}
+\index{clearHoveredTab@{clearHoveredTab}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{clearHoveredTab()}{clearHoveredTab()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::clear\+Hovered\+Tab (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Removes the hover state from the hovered tab. 
+
+The tab is animated back to its normal width and when\+Tab\+Hovere\+Leave() is emitted. Does nothing if no tab is hovered.
+
+Implementation notes\+:
+\begin{DoxyItemize}
+\item Measures the hovered width, then the normal width, animates between them and emits when\+Tab\+Hovere\+Leave() before dropping m\+\_\+hovered\+Tab. 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_a92c4ae4594dcf52ec6470cf402448b05}\label{classTabBarWidget_a92c4ae4594dcf52ec6470cf402448b05} 
+\index{TabBarWidget@{TabBarWidget}!clearSelectedTab@{clearSelectedTab}}
+\index{clearSelectedTab@{clearSelectedTab}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{clearSelectedTab()}{clearSelectedTab()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::clear\+Selected\+Tab (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Deselects the selected tab (animated back to its normal width). No signal is emitted. 
+
+Does nothing if no tab is selected.
+
+Implementation notes\+:
+\begin{DoxyItemize}
+\item To get both widths the tab is briefly treated as selected (current width) and then as unselected (target width); the final state is unselected.
+\item The animation only runs if the tab is inside the visible range.
+\item adjust\+Visible\+Layout\+On\+Tab\+Size\+Change() compensates for the width change. 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_a0f8b02e51e08c37dab85b9d7b9c24a96}\label{classTabBarWidget_a0f8b02e51e08c37dab85b9d7b9c24a96} 
+\index{TabBarWidget@{TabBarWidget}!getTabById@{getTabById}}
+\index{getTabById@{getTabById}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{getTabById()}{getTabById()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structTab}{Tab}} \texorpdfstring{$\ast$}{*} Tab\+Bar\+Widget\+::get\+Tab\+By\+Id (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id }\end{DoxyParamCaption})}
+
+
+
+Looks up a tab by id. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em id} & Id of the tab. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Pointer to the \doxylink{structTab}{Tab} (owned by the tab bar), or nullptr if there is no such tab. 
+\end{DoxyReturn}
+\Hypertarget{classTabBarWidget_a28c8766c3ab72d192ae37ea707da3313}\label{classTabBarWidget_a28c8766c3ab72d192ae37ea707da3313} 
+\index{TabBarWidget@{TabBarWidget}!getTabComponentByComponentType@{getTabComponentByComponentType}}
+\index{getTabComponentByComponentType@{getTabComponentByComponentType}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{getTabComponentByComponentType()}{getTabComponentByComponentType()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} Tab\+Bar\+Widget\+::get\+Tab\+Component\+By\+Component\+Type (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{tab\+\_\+id,  }\item[{\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}}}]{component\+\_\+type }\end{DoxyParamCaption})}
+
+
+
+Finds a component of a given type among a tab\textquotesingle{}s own components. 
+
+Shared components are not searched. 
+\begin{DoxyParams}{Parameters}
+{\em tab\+\_\+id} & Id of the tab. \\
+\hline
+{\em component\+\_\+type} & Type id to look for. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+First matching component, or nullptr if the tab or component does not exist. 
+\end{DoxyReturn}
+\Hypertarget{classTabBarWidget_aba1c7bf3854a973b494376b2e6fad626}\label{classTabBarWidget_aba1c7bf3854a973b494376b2e6fad626} 
+\index{TabBarWidget@{TabBarWidget}!initComponentType@{initComponentType}}
+\index{initComponentType@{initComponentType}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{initComponentType()}{initComponentType()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{Component\+Type}} Tab\+Bar\+Widget\+::init\+Component\+Type (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Hands out a new, unique Component\+Type id. 
+
+Ids come from a static counter that starts above 20, so user-\/defined component types do not collide with the built-\/in ones (close button, icon, title). \begin{DoxyReturn}{Returns}
+A previously unused Component\+Type. 
+\end{DoxyReturn}
+\Hypertarget{classTabBarWidget_ad13c1ca5199f781069605f1d21912d1e}\label{classTabBarWidget_ad13c1ca5199f781069605f1d21912d1e} 
+\index{TabBarWidget@{TabBarWidget}!insertTab@{insertTab}}
+\index{insertTab@{insertTab}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{insertTab()}{insertTab()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::insert\+Tab (\begin{DoxyParamCaption}\item[{std\+::unique\+\_\+ptr$<$ \mbox{\hyperlink{structTab}{Tab}} $>$}]{tab,  }\item[{int}]{index }\end{DoxyParamCaption})}
+
+
+
+Inserts an already built tab at the given position. 
+
+\begin{DoxyNote}{Note}
+Not implemented yet -\/ the function currently does nothing. 
+\end{DoxyNote}
+
+\begin{DoxyParams}{Parameters}
+{\em tab} & \doxylink{structTab}{Tab} to insert; ownership is transferred to the tab bar. \\
+\hline
+{\em index} & Target position in the tab list. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classTabBarWidget_adc300c7affbd2b8fbb1bfff0de177479}\label{classTabBarWidget_adc300c7affbd2b8fbb1bfff0de177479} 
+\index{TabBarWidget@{TabBarWidget}!isValidTabId@{isValidTabId}}
+\index{isValidTabId@{isValidTabId}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{isValidTabId()}{isValidTabId()}}
+{\footnotesize\ttfamily bool Tab\+Bar\+Widget\+::is\+Valid\+Tab\+Id (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id }\end{DoxyParamCaption})}
+
+
+
+Tells whether an id is anything other than Invalid\+Tab\+Id. 
+
+Only compares against the sentinel; it does not check that a tab with this id exists. 
+\begin{DoxyParams}{Parameters}
+{\em id} & Id to test. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+true if {\ttfamily id} differs from Invalid\+Tab\+Id. 
+\end{DoxyReturn}
+\Hypertarget{classTabBarWidget_ac75ef7d5e9c2551d16acd394e7910fae}\label{classTabBarWidget_ac75ef7d5e9c2551d16acd394e7910fae} 
+\index{TabBarWidget@{TabBarWidget}!mouseMoveEvent@{mouseMoveEvent}}
+\index{mouseMoveEvent@{mouseMoveEvent}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{mouseMoveEvent()}{mouseMoveEvent()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::mouse\+Move\+Event (\begin{DoxyParamCaption}\item[{QMouse\+Event \texorpdfstring{$\ast$}{*}}]{event }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Tracks the mouse. 
+
+While the left button is held and the pointer moved more than Drag\+Threshold pixels, the selected tab is dragged; otherwise the hover debounce timer is restarted.
+
+Implementation notes\+:
+\begin{DoxyItemize}
+\item Left button held\+: once the Manhattan distance from the press point reaches Drag\+Threshold the debounce timer is stopped and process\+Tab\+Move() runs on every move.
+\item Otherwise the debounce timer is (re)started and \doxylink{classTabBarWidget_aadb391b821279c011d3f007c54e49105}{process\+Mouse\+Move()} runs when it fires. 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_a4b405a2aaeb967256b65583418e03ab9}\label{classTabBarWidget_a4b405a2aaeb967256b65583418e03ab9} 
+\index{TabBarWidget@{TabBarWidget}!mousePressEvent@{mousePressEvent}}
+\index{mousePressEvent@{mousePressEvent}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{mousePressEvent()}{mousePressEvent()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::mouse\+Press\+Event (\begin{DoxyParamCaption}\item[{QMouse\+Event \texorpdfstring{$\ast$}{*}}]{event }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Handles presses on tabs and components. 
+
+Pressing a clickable component toggles it and emits when\+Component\+Pressed(). Pressing elsewhere on a tab selects it (when\+Tab\+Selected()) and, for the left button, prepares a possible drag.
+
+Implementation notes\+:
+\begin{DoxyItemize}
+\item \doxylink{classComponent}{Component} hit-\/testing uses the last position stored by \doxylink{classTabBarWidget_ac75ef7d5e9c2551d16acd394e7910fae}{mouse\+Move\+Event()} (m\+\_\+mouse\+Pos).
+\item Pressing a component flips its toggle state and emits when\+Component\+Pressed(); the press does not select the tab. 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_acac2bbf50a44fdf3ca6da017a79661a4}\label{classTabBarWidget_acac2bbf50a44fdf3ca6da017a79661a4} 
+\index{TabBarWidget@{TabBarWidget}!onAnimationSteps@{onAnimationSteps}}
+\index{onAnimationSteps@{onAnimationSteps}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{onAnimationSteps}{onAnimationSteps}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::on\+Animation\+Steps (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structAnimationValues}{Animation\+Values}} \&}]{val }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [slot]}}
+
+
+
+Slot for each animation step\+: applies the animated width to the tab and re-\/lays out. 
+
+Implementation notes\+:
+\begin{DoxyItemize}
+\item The tab is found through {\ttfamily val.\+tab\+Index}, the index captured when the animation started.
+\item Each step sets the tab width, re-\/renders the pixmap and re-\/lays out the strip so neighbouring tabs follow the animated width. 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_aadb391b821279c011d3f007c54e49105}\label{classTabBarWidget_aadb391b821279c011d3f007c54e49105} 
+\index{TabBarWidget@{TabBarWidget}!processMouseMove@{processMouseMove}}
+\index{processMouseMove@{processMouseMove}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{processMouseMove}{processMouseMove}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::process\+Mouse\+Move (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [slot]}}
+
+
+
+Debounced hover handling for tabs and their components. 
+
+Implementation notes\+:
+\begin{DoxyItemize}
+\item Order\+: hit-\/test tab, hover it (or process tab leave and stop), then hit-\/test the components inside that tab and send enter/leave to the matching component. 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_ad2283d95a28a86cc0037bab11b2369a2}\label{classTabBarWidget_ad2283d95a28a86cc0037bab11b2369a2} 
+\index{TabBarWidget@{TabBarWidget}!removeTab@{removeTab}}
+\index{removeTab@{removeTab}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{removeTab()}{removeTab()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::remove\+Tab (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id }\end{DoxyParamCaption})}
+
+
+
+Removes a tab and updates the layout. 
+
+If the tab was selected or hovered those states are cleared (no other tab is selected automatically). Following tabs are re-\/indexed and the visible layout is adjusted. 
+\begin{DoxyParams}{Parameters}
+{\em id} & Id of the tab to remove; must refer to an existing tab.\\
+\hline
+\end{DoxyParams}
+Implementation notes\+:
+\begin{DoxyItemize}
+\item The width of the removed tab plus the tab spacing is passed to adjust\+Visible\+Layout\+On\+Tab\+Size\+Change() so the strip does not jump when a tab before the first visible one disappears.
+\item Erasing from m\+\_\+tabs destroys the \doxylink{structTab}{Tab} (and its animator). 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_aff18c5aea7ad3090f2054b895bc6c076}\label{classTabBarWidget_aff18c5aea7ad3090f2054b895bc6c076} 
+\index{TabBarWidget@{TabBarWidget}!setSharedTabComponent@{setSharedTabComponent}}
+\index{setSharedTabComponent@{setSharedTabComponent}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{setSharedTabComponent()}{setSharedTabComponent()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::set\+Shared\+Tab\+Component (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}}]{component,  }\item[{\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}}}]{side = {\ttfamily \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}{Component\+Side\+::\+Right}}} }\end{DoxyParamCaption})}
+
+
+
+Adds a component that is used by every tab (for example the close button). 
+
+A Left component is inserted after the existing left components, any other side is appended at the end. Whether it is visible on a tab depends on its Visibility. 
+\begin{DoxyParams}{Parameters}
+{\em component} & \doxylink{classComponent}{Component} to share; must not be null. \\
+\hline
+{\em side} & Side of the tab the component is aligned to. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classTabBarWidget_aba7b9f494409a11638f12427993ff9f2}\label{classTabBarWidget_aba7b9f494409a11638f12427993ff9f2} 
+\index{TabBarWidget@{TabBarWidget}!setTabBarStyle@{setTabBarStyle}}
+\index{setTabBarStyle@{setTabBarStyle}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{setTabBarStyle()}{setTabBarStyle()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::set\+Tab\+Bar\+Style (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structTabBarStyle}{Tab\+Bar\+Style}} \&}]{style }\end{DoxyParamCaption})}
+
+
+
+Applies a new style (colors, metrics, borders, font) and re-\/lays out the bar. 
+
+The style is stored in a static member and therefore shared by all instances. 
+\begin{DoxyParams}{Parameters}
+{\em style} & New style. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classTabBarWidget_a1ed51ef5171412cb0d7cbbd798258f9e}\label{classTabBarWidget_a1ed51ef5171412cb0d7cbbd798258f9e} 
+\index{TabBarWidget@{TabBarWidget}!setTabCloseble@{setTabCloseble}}
+\index{setTabCloseble@{setTabCloseble}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{setTabCloseble()}{setTabCloseble()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::set\+Tab\+Closeble (\begin{DoxyParamCaption}\item[{bool}]{enable = {\ttfamily true} }\end{DoxyParamCaption})}
+
+
+
+Enables the shared close button. 
+
+On the first call with {\ttfamily enable} == true a \doxylink{classCustomButton}{Custom\+Button} with the style\textquotesingle{}s standard close icon is created (right side, visible on hover or selection) and added to the shared components. Passing false has no effect. 
+\begin{DoxyParams}{Parameters}
+{\em enable} & true to enable the close button. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classTabBarWidget_ada875ee716b01d225be8d8a460954f06}\label{classTabBarWidget_ada875ee716b01d225be8d8a460954f06} 
+\index{TabBarWidget@{TabBarWidget}!setTabComponent@{setTabComponent}}
+\index{setTabComponent@{setTabComponent}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{setTabComponent()}{setTabComponent()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::set\+Tab\+Component (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id,  }\item[{\mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}}]{component,  }\item[{\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{Component\+Side}}}]{side = {\ttfamily \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}{Component\+Side\+::\+Right}}} }\end{DoxyParamCaption})}
+
+
+
+Adds a component to one tab. 
+
+The component is inserted after the last component that is not right-\/aligned, so it stays in front of the right-\/aligned group. Its side is set to {\ttfamily side}. The tab bar does not take QObject ownership of the component. 
+\begin{DoxyParams}{Parameters}
+{\em id} & Id of the tab. \\
+\hline
+{\em component} & \doxylink{classComponent}{Component} to add; must not be null. \\
+\hline
+{\em side} & Side of the tab the component is aligned to. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classTabBarWidget_a10d1339a9e6726c95b4964d40b66cb1a}\label{classTabBarWidget_a10d1339a9e6726c95b4964d40b66cb1a} 
+\index{TabBarWidget@{TabBarWidget}!setTabHovered@{setTabHovered}}
+\index{setTabHovered@{setTabHovered}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{setTabHovered()}{setTabHovered()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::set\+Tab\+Hovered (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id,  }\item[{bool}]{update\+\_\+paint = {\ttfamily true} }\end{DoxyParamCaption})}
+
+
+
+Marks a tab as hovered without emitting \doxylink{classTabBarWidget_a4028038378383e39d06f13bf145c00b0}{when\+Tab\+Hovered()}. 
+
+Does nothing if the tab is already hovered. The previous hover is cleared. The selected tab never becomes hovered. The cursor changes to a pointing hand. 
+\begin{DoxyParams}{Parameters}
+{\em id} & Id of the tab to hover. \\
+\hline
+{\em update\+\_\+paint} & If true the hover width change is animated.\\
+\hline
+\end{DoxyParams}
+Implementation notes\+:
+\begin{DoxyItemize}
+\item Same width-\/measuring technique as \doxylink{classTabBarWidget_aae55d1a08cc6a1454350443f6e056ebc}{set\+Tab\+Selected()}\+: measure with hovered = true, measure with hovered = false, then set hovered = true again and animate from the old to the new width. 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_ae9980e27459d7997f8c8dec90a8f8b6b}\label{classTabBarWidget_ae9980e27459d7997f8c8dec90a8f8b6b} 
+\index{TabBarWidget@{TabBarWidget}!setTabIcon@{setTabIcon}}
+\index{setTabIcon@{setTabIcon}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{setTabIcon()}{setTabIcon()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::set\+Tab\+Icon (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id,  }\item[{const QIcon \&}]{icon }\end{DoxyParamCaption})}
+
+
+
+Changes the icon of a tab. 
+
+Does nothing if the tab was created without an icon. 
+\begin{DoxyParams}{Parameters}
+{\em id} & Id of the tab. \\
+\hline
+{\em icon} & New icon. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classTabBarWidget_a615c4134546ecbcbdcd1f5ecb268b97d}\label{classTabBarWidget_a615c4134546ecbcbdcd1f5ecb268b97d} 
+\index{TabBarWidget@{TabBarWidget}!setTabRect@{setTabRect}}
+\index{setTabRect@{setTabRect}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{setTabRect()}{setTabRect()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::set\+Tab\+Rect (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id,  }\item[{const QRect \&}]{rect }\end{DoxyParamCaption})}
+
+
+
+Stores a rectangle for a tab and recomputes its size. 
+
+\doxylink{structTab}{Tab} width and height are recalculated by update\+Tab\+Size(), so in practice only the x position of {\ttfamily rect} is kept. 
+\begin{DoxyParams}{Parameters}
+{\em id} & Id of the tab. \\
+\hline
+{\em rect} & Requested rectangle in widget coordinates. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classTabBarWidget_aae55d1a08cc6a1454350443f6e056ebc}\label{classTabBarWidget_aae55d1a08cc6a1454350443f6e056ebc} 
+\index{TabBarWidget@{TabBarWidget}!setTabSelected@{setTabSelected}}
+\index{setTabSelected@{setTabSelected}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{setTabSelected()}{setTabSelected()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::set\+Tab\+Selected (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id,  }\item[{bool}]{update\+\_\+paint = {\ttfamily true} }\end{DoxyParamCaption})}
+
+
+
+Selects a tab without emitting when\+Tab\+Selected(). 
+
+Does nothing if the tab is already selected. Otherwise the hover state of the tab and the previous selection are cleared. With {\ttfamily update\+\_\+paint} the tab is also scrolled into view, a running animation is stopped, component visibility and size are updated and the width change is animated. 
+\begin{DoxyParams}{Parameters}
+{\em id} & Id of the tab to select. \\
+\hline
+{\em update\+\_\+paint} & If false only the state flags change (no scrolling, resizing or animation).\\
+\hline
+\end{DoxyParams}
+Implementation notes\+:
+\begin{DoxyItemize}
+\item {\ttfamily current\+\_\+w} is measured before the state change and {\ttfamily target\+\_\+w} after it (update\+Component\+Show\+Or\+Hide\+State() + update\+Tab\+Size()), then animate\+Tab() interpolates between them.
+\item A running animation of the tab is stopped and discarded first. 
+\end{DoxyItemize}\Hypertarget{classTabBarWidget_a37a60fa550c31ba68751515e0f7447f0}\label{classTabBarWidget_a37a60fa550c31ba68751515e0f7447f0} 
+\index{TabBarWidget@{TabBarWidget}!updateTabPaint@{updateTabPaint}}
+\index{updateTabPaint@{updateTabPaint}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{updateTabPaint()}{updateTabPaint()}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::update\+Tab\+Paint (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id }\end{DoxyParamCaption})}
+
+
+
+Fully refreshes a tab\+: component visibility, size, cached pixmap, layout and repaint. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em id} & Id of the tab to refresh. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classTabBarWidget_a4028038378383e39d06f13bf145c00b0}\label{classTabBarWidget_a4028038378383e39d06f13bf145c00b0} 
+\index{TabBarWidget@{TabBarWidget}!whenTabHovered@{whenTabHovered}}
+\index{whenTabHovered@{whenTabHovered}!TabBarWidget@{TabBarWidget}}
+\doxysubsubsection{\texorpdfstring{whenTabHovered}{whenTabHovered}}
+{\footnotesize\ttfamily void Tab\+Bar\+Widget\+::when\+Tab\+Hovered (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}}]{id,  }\item[{\mbox{\hyperlink{classTabBarWidget}{Tab\+Bar\+Widget}} \texorpdfstring{$\ast$}{*}}]{tabbar }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+
+
+Emitted when a tab becomes hovered (not emitted for the selected tab). 
+
+
+\begin{DoxyParams}{Parameters}
+{\em id} & Id of the hovered tab. \\
+\hline
+{\em tabbar} & The emitting tab bar. \\
+\hline
+\end{DoxyParams}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+include/\+Tab\+Bar/\mbox{\hyperlink{TabBarWidget_8h}{Tab\+Bar\+Widget.\+h}}\item 
+build/\+Tab\+Bar\+\_\+autogen/7\+PZH5\+DPUO3/moc\+\_\+\+Tab\+Bar\+Widget.\+cpp\item 
+src/Tab\+Bar\+Widget.\+cpp\end{DoxyCompactItemize}

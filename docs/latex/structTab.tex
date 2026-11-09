@@ -1,0 +1,73 @@
+\doxysection{Tab Struct Reference}
+\hypertarget{structTab}{}\label{structTab}\index{Tab@{Tab}}
+
+
+State and visual data of a single tab.  
+
+
+
+
+{\ttfamily \#include $<$Tab\+Bar\+Widget.\+h$>$}
+
+
+
+Collaboration diagram for Tab\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=244pt]{structTab__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{structTab_ad687311a58cdea1622be187b47432986}\label{structTab_ad687311a58cdea1622be187b47432986} 
+\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} {\bfseries id} =Invalid\+Tab\+Id
+\item 
+\Hypertarget{structTab_a9e87247d904eff7d1dd3a53196fd3035}\label{structTab_a9e87247d904eff7d1dd3a53196fd3035} 
+int {\bfseries index} = -\/1
+\item 
+\Hypertarget{structTab_a650d2a1fffca117fcb72cb9a1fccd855}\label{structTab_a650d2a1fffca117fcb72cb9a1fccd855} 
+QRect {\bfseries rect}
+\item 
+\Hypertarget{structTab_a3dd3005f261df2334047e835cc9b3541}\label{structTab_a3dd3005f261df2334047e835cc9b3541} 
+bool {\bfseries hovered} = false
+\item 
+\Hypertarget{structTab_a951de1d9497af9104ef061d23073757b}\label{structTab_a951de1d9497af9104ef061d23073757b} 
+bool {\bfseries selected} = false
+\item 
+\Hypertarget{structTab_a83a0e1d770c8764fcb77ae4a7760f5c6}\label{structTab_a83a0e1d770c8764fcb77ae4a7760f5c6} 
+bool {\bfseries animating} = false
+\item 
+\Hypertarget{structTab_acb92a550586d5d1489a037e901d02448}\label{structTab_acb92a550586d5d1489a037e901d02448} 
+bool {\bfseries mouse\+Tracking} = true
+\item 
+\Hypertarget{structTab_a4550549f791e98055ac2558072f3d9b5}\label{structTab_a4550549f791e98055ac2558072f3d9b5} 
+std\+::unique\+\_\+ptr$<$ \mbox{\hyperlink{classTabAnimator}{Tab\+Animator}} $>$ {\bfseries animator}
+\item 
+\Hypertarget{structTab_ac89fb130151cae1017bc56e14f8bbc77}\label{structTab_ac89fb130151cae1017bc56e14f8bbc77} 
+QVariant {\bfseries data}
+\item 
+\Hypertarget{structTab_a0194a46146622f4c85521dd1a33f2b22}\label{structTab_a0194a46146622f4c85521dd1a33f2b22} 
+std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries components\+\_\+list}
+\begin{DoxyCompactList}\small\item\em Components belonging to this tab only, in layout order (left group first, then right group). \end{DoxyCompactList}\item 
+\Hypertarget{structTab_ad7c923103a4eae08163f5b8ea2c83d38}\label{structTab_ad7c923103a4eae08163f5b8ea2c83d38} 
+QPixmap {\bfseries tab\+Pix}
+\begin{DoxyCompactList}\small\item\em Cached rendering of the tab (see Tab\+Bar\+Widget\+::render\+Tab\+To\+Pixmap()). \end{DoxyCompactList}\item 
+\Hypertarget{structTab_a4e9a131c668d882a7c66ff492bede540}\label{structTab_a4e9a131c668d882a7c66ff492bede540} 
+\mbox{\hyperlink{classCustomButton}{Custom\+Button}} \texorpdfstring{$\ast$}{*} {\bfseries tab\+Icon} =nullptr
+\item 
+\Hypertarget{structTab_ae2f266b5ace92786136dab87920baa09}\label{structTab_ae2f266b5ace92786136dab87920baa09} 
+\mbox{\hyperlink{classTitleText}{Title\+Text}} \texorpdfstring{$\ast$}{*} {\bfseries title\+Text} =nullptr
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+State and visual data of a single tab. 
+
+Tabs are owned by \doxylink{classTabBarWidget}{Tab\+Bar\+Widget} through std\+::unique\+\_\+ptr, so a \doxylink{structTab}{Tab} is movable but not copyable. Raw pointers stored here (components) are not owned by the \doxylink{structTab}{Tab} itself. 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+include/\+Tab\+Bar/\mbox{\hyperlink{TabBarWidget_8h}{Tab\+Bar\+Widget.\+h}}\end{DoxyCompactItemize}

@@ -1,0 +1,5 @@
+<map id="TabAnimator" name="TabAnimator">
+<area shape="rect" id="Node000001" title="Animates an integer value (a tab width) from a start to a target value in fixed steps." alt="" coords="5,79,109,104"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="20,5,95,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="60,44,60,79,55,79,55,44"/>
+</map>

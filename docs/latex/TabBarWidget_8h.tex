@@ -1,0 +1,103 @@
+\doxysection{include/\+Tab\+Bar/\+Tab\+Bar\+Widget.h File Reference}
+\hypertarget{TabBarWidget_8h}{}\label{TabBarWidget_8h}\index{include/TabBar/TabBarWidget.h@{include/TabBar/TabBarWidget.h}}
+
+
+Custom-\/painted, scrollable and drag-\/reorderable tab bar widget.  
+
+
+{\ttfamily \#include "{}Tab\+Bar\+Style.\+h"{}}\newline
+{\ttfamily \#include "{}Component\+Interface.\+h"{}}\newline
+{\ttfamily \#include "{}Custom\+Button.\+h"{}}\newline
+{\ttfamily \#include "{}Title\+Text.\+h"{}}\newline
+{\ttfamily \#include "{}Tab\+Animator.\+h"{}}\newline
+{\ttfamily \#include $<$QWidget$>$}\newline
+{\ttfamily \#include $<$QIcon$>$}\newline
+{\ttfamily \#include $<$QVector$>$}\newline
+{\ttfamily \#include $<$QString$>$}\newline
+{\ttfamily \#include $<$QPainter$>$}\newline
+{\ttfamily \#include $<$QMouse\+Event$>$}\newline
+{\ttfamily \#include $<$QWheel\+Event$>$}\newline
+{\ttfamily \#include $<$QEvent$>$}\newline
+{\ttfamily \#include $<$cstdint$>$}\newline
+{\ttfamily \#include $<$functional$>$}\newline
+{\ttfamily \#include $<$memory$>$}\newline
+{\ttfamily \#include $<$qcolor.\+h$>$}\newline
+{\ttfamily \#include $<$qcoreevent.\+h$>$}\newline
+{\ttfamily \#include $<$qevent.\+h$>$}\newline
+{\ttfamily \#include $<$qfont.\+h$>$}\newline
+{\ttfamily \#include $<$qglobal.\+h$>$}\newline
+{\ttfamily \#include $<$qicon.\+h$>$}\newline
+{\ttfamily \#include $<$qlist.\+h$>$}\newline
+{\ttfamily \#include $<$qmap.\+h$>$}\newline
+{\ttfamily \#include $<$qobject.\+h$>$}\newline
+{\ttfamily \#include $<$qpainter.\+h$>$}\newline
+{\ttfamily \#include $<$qpicture.\+h$>$}\newline
+{\ttfamily \#include $<$qpoint.\+h$>$}\newline
+{\ttfamily \#include $<$qsize.\+h$>$}\newline
+{\ttfamily \#include $<$qtmetamacros.\+h$>$}\newline
+{\ttfamily \#include $<$qwindowdefs.\+h$>$}\newline
+{\ttfamily \#include $<$utility$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+Include dependency graph for Tab\+Bar\+Widget.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{TabBarWidget_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=283pt]{TabBarWidget_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structTab}{Tab}}
+\begin{DoxyCompactList}\small\item\em State and visual data of a single tab. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structScrollButton}{Scroll\+Button}}
+\item 
+class \mbox{\hyperlink{classTabBarWidget}{Tab\+Bar\+Widget}}
+\begin{DoxyCompactList}\small\item\em Browser-\/style tab bar with animated, scrollable and reorderable tabs. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+using \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} = std\+::uint32\+\_\+t
+\begin{DoxyCompactList}\small\item\em Unique, stable identifier of a tab. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{TabBarWidget_8h_ae28bedb7781e0afbfb36cdef1d239a47}\label{TabBarWidget_8h_ae28bedb7781e0afbfb36cdef1d239a47} 
+constexpr \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} {\bfseries Invalid\+Tab\+Id} = std\+::numeric\+\_\+limits$<$\mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}}$>$\+::max()
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Custom-\/painted, scrollable and drag-\/reorderable tab bar widget. 
+
+\doxylink{classTabBarWidget}{Tab\+Bar\+Widget} does not use QTab\+Bar. It keeps its own list of \doxylink{structTab}{Tab} objects and draws them itself.
+\begin{DoxyItemize}
+\item {\bfseries{Components\+:}} every tab is made of \doxylink{classComponent}{Component} objects (icon button, title text, close button, user components). Components can belong to one tab or be shared by all tabs.
+\item {\bfseries{Rendering\+:}} each tab is painted once into a cached QPixmap (\doxylink{structTab_ad7c923103a4eae08163f5b8ea2c83d38}{Tab\+::tab\+Pix}). paint\+Event() only blits the cached pixmaps of the visible tabs.
+\item {\bfseries{Layout\+:}} only the tabs inside the viewport are laid out (layout\+Visible\+Tabs\+Only()). Scrolling is done by mouse wheel or by auto-\/scroll while dragging near an edge.
+\item {\bfseries{Animation\+:}} the width change caused by hover/select is animated with \doxylink{classTabAnimator}{Tab\+Animator}.
+\item {\bfseries{Interaction\+:}} hovering is debounced by a timer; a press selects a tab (or presses a component); a press-\/and-\/drag reorders tabs.
+\item {\bfseries{Notification\+:}} the "{}when..."{} signals report tab and component events. 
+\end{DoxyItemize}
+
+\doxysubsection{Typedef Documentation}
+\Hypertarget{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}\label{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab} 
+\index{TabBarWidget.h@{TabBarWidget.h}!TabId@{TabId}}
+\index{TabId@{TabId}!TabBarWidget.h@{TabBarWidget.h}}
+\doxysubsubsection{\texorpdfstring{TabId}{TabId}}
+{\footnotesize\ttfamily using \mbox{\hyperlink{TabBarWidget_8h_a707d13791f117d6c32565054b954c0ab}{Tab\+Id}} =  std\+::uint32\+\_\+t}
+
+
+
+Unique, stable identifier of a tab. 
+
+Unlike the index, an id does not change when other tabs are added, removed or moved. 

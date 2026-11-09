@@ -1,0 +1,9 @@
+<map id="Component" name="Component">
+<area shape="rect" id="Node000001" title="Abstract base class of every paintable part of a tab." alt="" coords="74,79,171,104"/>
+<area shape="rect" id="Node000003" href="$classCustomButton.html" title=" " alt="" coords="5,152,120,177"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="106,116,74,154,70,150,102,113"/>
+<area shape="rect" id="Node000004" href="$classTitleText.html" title=" " alt="" coords="145,152,223,177"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="144,113,176,150,172,154,140,116"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="85,5,160,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="125,44,125,79,120,79,120,44"/>
+</map>

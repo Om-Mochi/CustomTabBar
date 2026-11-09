@@ -1,0 +1,121 @@
+\doxysection{Tab\+Animator Class Reference}
+\hypertarget{classTabAnimator}{}\label{classTabAnimator}\index{TabAnimator@{TabAnimator}}
+
+
+Animates an integer value (a tab width) from a start to a target value in fixed steps.  
+
+
+
+
+{\ttfamily \#include $<$Tab\+Animator.\+h$>$}
+
+
+
+Inheritance diagram for Tab\+Animator\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=158pt]{classTabAnimator__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Tab\+Animator\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=158pt]{classTabAnimator__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classTabAnimator_a2e31f20def72b14c3fbd5e728a0e8237}\label{classTabAnimator_a2e31f20def72b14c3fbd5e728a0e8237} 
+void {\bfseries when\+Animation\+Finish} (\mbox{\hyperlink{structAnimationValues}{Animation\+Values}} \&val)
+\item 
+\Hypertarget{classTabAnimator_a67faae702bdc87e1eb12f15c22a44fb2}\label{classTabAnimator_a67faae702bdc87e1eb12f15c22a44fb2} 
+void {\bfseries animation\+Step} (\mbox{\hyperlink{structAnimationValues}{Animation\+Values}} \&val)
+\item 
+\Hypertarget{classTabAnimator_a1cc5276407efd278b91d7ef1b2eda71b}\label{classTabAnimator_a1cc5276407efd278b91d7ef1b2eda71b} 
+void {\bfseries when\+Destroyed} (\mbox{\hyperlink{structAnimationValues}{Animation\+Values}} \&val)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{classTabAnimator_a39378f053f9f9fcc9e8f240ed8abecc0}{process\+Tab\+Animation}} ()
+\begin{DoxyCompactList}\small\item\em Performs one animation tick (called by the timer). \end{DoxyCompactList}\item 
+\Hypertarget{classTabAnimator_aba5d479a34bc730b43ea180ef8649e2d}\label{classTabAnimator_aba5d479a34bc730b43ea180ef8649e2d} 
+void {\bfseries stop} ()
+\item 
+void \mbox{\hyperlink{classTabAnimator_a21dc0a9ecac8667f21876fc8748d3b50}{start\+Animate}} (\mbox{\hyperlink{structAnimationValues}{Animation\+Values}} \&val)
+\begin{DoxyCompactList}\small\item\em Starts the animation. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classTabAnimator_af4a47727445df549374295401dd1bb9c}\label{classTabAnimator_af4a47727445df549374295401dd1bb9c} 
+QTimer \texorpdfstring{$\ast$}{*} {\bfseries m\+\_\+anim\+Tab\+Timer} =nullptr
+\item 
+\Hypertarget{classTabAnimator_abde38f49cf2eae8df36520ba32d1e756}\label{classTabAnimator_abde38f49cf2eae8df36520ba32d1e756} 
+QTimer \texorpdfstring{$\ast$}{*} {\bfseries m\+\_\+anim\+Fade\+Out\+Timer} =nullptr
+\item 
+\Hypertarget{classTabAnimator_a32544d5396489d53fc0192fe5715ddcb}\label{classTabAnimator_a32544d5396489d53fc0192fe5715ddcb} 
+QTimer \texorpdfstring{$\ast$}{*} {\bfseries m\+\_\+anim\+Fade\+In\+Timer} =nullptr
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Animates an integer value (a tab width) from a start to a target value in fixed steps. 
+
+Every Anim\+Consts\+::\+Animation\+Timer\+Interval milliseconds the value moves by Anim\+Consts\+::\+Animation\+Step pixels toward the target, so the duration depends on the distance. Usage\+: 
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\mbox{\hyperlink{structAnimationValues}{AnimationValues}}\ v;}
+\DoxyCodeLine{v.tabIndex\ =\ 2;\ v.currentValue\ =\ 80;\ v.targetValue\ =\ 140;}
+\DoxyCodeLine{connect(\&animator,\ \&TabAnimator::animationStep,\ \textcolor{keyword}{this},\ \&MyClass::onStep);}
+\DoxyCodeLine{connect(\&animator,\ \&TabAnimator::whenAnimationFinish,\ \textcolor{keyword}{this},\ \&MyClass::onDone);}
+\DoxyCodeLine{animator.startAnimate(v);}
+
+\end{DoxyCode}
+ 
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classTabAnimator_a39378f053f9f9fcc9e8f240ed8abecc0}\label{classTabAnimator_a39378f053f9f9fcc9e8f240ed8abecc0} 
+\index{TabAnimator@{TabAnimator}!processTabAnimation@{processTabAnimation}}
+\index{processTabAnimation@{processTabAnimation}!TabAnimator@{TabAnimator}}
+\doxysubsubsection{\texorpdfstring{processTabAnimation()}{processTabAnimation()}}
+{\footnotesize\ttfamily void Tab\+Animator\+::process\+Tab\+Animation (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Performs one animation tick (called by the timer). 
+
+Moves the value one step toward the target, emits animation\+Step(), and when the target is reached stops the timer and emits when\+Animation\+Finish().
+
+Implementation notes\+:
+\begin{DoxyItemize}
+\item Direction is chosen on every tick\+: if current\+Value \texorpdfstring{$<$}{<}= target\+Value it grows, otherwise it shrinks.
+\item The step is clamped so the value never overshoots; reaching the target sets the {\ttfamily finish} flag.
+\item animation\+Step() is always emitted first (also on the final tick), then, if finished, the timer is stopped and when\+Animation\+Finish() is emitted. The slot may destroy this animator. 
+\end{DoxyItemize}\Hypertarget{classTabAnimator_a21dc0a9ecac8667f21876fc8748d3b50}\label{classTabAnimator_a21dc0a9ecac8667f21876fc8748d3b50} 
+\index{TabAnimator@{TabAnimator}!startAnimate@{startAnimate}}
+\index{startAnimate@{startAnimate}!TabAnimator@{TabAnimator}}
+\doxysubsubsection{\texorpdfstring{startAnimate()}{startAnimate()}}
+{\footnotesize\ttfamily void Tab\+Animator\+::start\+Animate (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structAnimationValues}{Animation\+Values}} \&}]{val }\end{DoxyParamCaption})}
+
+
+
+Starts the animation. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em val} & Start values\+: current\+Value is the start width, target\+Value the end width, tab\+Index identifies the tab. \\
+\hline
+\end{DoxyParams}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+include/\+Tab\+Bar/\mbox{\hyperlink{TabAnimator_8h}{Tab\+Animator.\+h}}\item 
+build/\+Tab\+Bar\+\_\+autogen/7\+PZH5\+DPUO3/moc\+\_\+\+Tab\+Animator.\+cpp\item 
+src/Tab\+Animator.\+cpp\end{DoxyCompactItemize}

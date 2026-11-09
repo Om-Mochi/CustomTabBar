@@ -1,0 +1,61 @@
+\doxysection{Tab\+Bar\+Style Struct Reference}
+\hypertarget{structTabBarStyle}{}\label{structTabBarStyle}\index{TabBarStyle@{TabBarStyle}}
+
+
+Collection of all appearance settings used when painting a \doxylink{classTabBarWidget}{Tab\+Bar\+Widget}.  
+
+
+
+
+{\ttfamily \#include $<$Tab\+Bar\+Style.\+h$>$}
+
+
+
+Collaboration diagram for Tab\+Bar\+Style\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=326pt]{structTabBarStyle__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structTabBarStyle_1_1Colors}{Colors}}
+\item 
+struct \mbox{\hyperlink{structTabBarStyle_1_1Metrics}{Metrics}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{structTabBarStyle_a0cc82a1259d25ff000a5d39ebbc860e6}\label{structTabBarStyle_a0cc82a1259d25ff000a5d39ebbc860e6} 
+struct \mbox{\hyperlink{structTabBarStyle_1_1Colors}{Tab\+Bar\+Style\+::\+Colors}} {\bfseries colors}
+\item 
+\Hypertarget{structTabBarStyle_a60ba2adb6ef021c24dc2a0d3a11ba83f}\label{structTabBarStyle_a60ba2adb6ef021c24dc2a0d3a11ba83f} 
+struct \mbox{\hyperlink{structTabBarStyle_1_1Metrics}{Tab\+Bar\+Style\+::\+Metrics}} {\bfseries metrics}
+\item 
+\Hypertarget{structTabBarStyle_ad8d9a5fff0064adbfa5116cd99cb067a}\label{structTabBarStyle_ad8d9a5fff0064adbfa5116cd99cb067a} 
+QFont {\bfseries font}
+\item 
+\Hypertarget{structTabBarStyle_a9b77012d432ad57bf5e12fc42e5ca0e3}\label{structTabBarStyle_a9b77012d432ad57bf5e12fc42e5ca0e3} 
+\mbox{\hyperlink{TabBarStyle_8h_a39d014bcac0e9cb7bc393640f5f9b9b1}{Border\+Side}} {\bfseries borders} = Border\+Side\+::\+Bottom
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Collection of all appearance settings used when painting a \doxylink{classTabBarWidget}{Tab\+Bar\+Widget}. 
+
+Defaults give a dark theme. Apply a modified copy with \doxylink{classTabBarWidget_aba7b9f494409a11638f12427993ff9f2}{Tab\+Bar\+Widget\+::set\+Tab\+Bar\+Style()}. 
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\mbox{\hyperlink{structTabBarStyle}{TabBarStyle}}\ s\ =\ tabBar-\/>getTabBarStyle();}
+\DoxyCodeLine{s.colors.selected\ =\ QColor(\textcolor{stringliteral}{"{}\#1e1e2e"{}});}
+\DoxyCodeLine{s.borders\ =\ BorderSide::Bottom;}
+\DoxyCodeLine{tabBar-\/>setTabBarStyle(s);}
+
+\end{DoxyCode}
+ 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+include/\+Tab\+Bar/\mbox{\hyperlink{TabBarStyle_8h}{Tab\+Bar\+Style.\+h}}\end{DoxyCompactItemize}

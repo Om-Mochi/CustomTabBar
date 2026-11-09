@@ -1,0 +1,101 @@
+\doxysection{Custom\+Button.\+h}
+\hypertarget{CustomButton_8h_source}{}\label{CustomButton_8h_source}\index{Components/include/CustomButton.h@{Components/include/CustomButton.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#pragma\ \ once}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{ComponentInterface_8h}{ComponentInterface.h}}"{}}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <qcolor.h>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <qglobal.h>}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <qicon.h>}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <qobject.h>}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <qpainter.h>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <qsize.h>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <qstringmatcher.h>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <qtmetamacros.h>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <qwindowdefs.h>}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}};}
+\DoxyCodeLine{00015\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCustomButton}{CustomButton}}:\textcolor{keyword}{public}\ \mbox{\hyperlink{classComponent}{Component}}}
+\DoxyCodeLine{00016\ \{}
+\DoxyCodeLine{00017\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00020\ \ \ \ \ \mbox{\hyperlink{classCustomButton}{CustomButton}}(QObject*\ parent=\textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{void}\ setIcon(\textcolor{keyword}{const}\ QIcon\ \&icon);}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keyword}{const}\ QIcon\ \&getIcon()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{void}\ setBgColor(\textcolor{keyword}{const}\ QColor\ \&color);}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keyword}{const}\ QColor\ \&getBgColor()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{void}\ setBorderColor(\textcolor{keyword}{const}\ QColor\ \&color);}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keyword}{const}\ QColor\ \&getBorderColor()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{void}\ setBorderThickness(\textcolor{keywordtype}{int}\ thickness);}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{int}\ getBorderThickness()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_abb5a7516512a0929e55fe7e5d942e570}{setVisibility}}(\mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}}\ v\ =\ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162a68eec46437c384d8dad18d5464ebc35c}{Visibility::Always}})\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00035\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}}\ \mbox{\hyperlink{classCustomButton_a41b1da7691a8643719191e179e81c20b}{getVisibility}}()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{bool}\ isHovered()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{void}\ setIcon(QIcon\&\ icon);}
+\DoxyCodeLine{00040\ \ \ \ \ QIcon\ getIcon();}
+\DoxyCodeLine{00041\ \ \ \ \ }
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{void}\ setBgColor(QColor\&\ color);}
+\DoxyCodeLine{00043\ \ \ \ \ QColor\ getBgColor();}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_a75ea0721c5c64e3caf721a944f9f5566}{setSize}}(QSize\ size)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00047\ \ \ \ \ QSize\ \mbox{\hyperlink{classCustomButton_aba4bd35121cbce6c04b56d080ed1ac77}{getSize}}()\ \textcolor{keyword}{const\ override}\ ;}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_a9447d12b465b95bcc9f3517f82700b25}{paint}}(QPainter\&\ p)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00050\ \ \ \ \ }
+\DoxyCodeLine{00051\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{ComponentSide}}\ \mbox{\hyperlink{classCustomButton_a64b413cfd1e724c7439391cf89bd7e15}{getComponentSide}}()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_a77e986fc9c18437562d537b6812b178d}{setComponentSide}}(\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{ComponentSide}}\ side)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCustomButton_aeace7551f1da250e8af5a4c3d0fffbd6}{isMouseOver}}()\textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_a775c190b10b1a16b4fb4c66192d8377d}{setMouseOver}}(\textcolor{keywordtype}{bool}\ f)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ QRect\ \mbox{\hyperlink{classCustomButton_af394670d257d37cf6fe3b19b01fda5d0}{getRect}}()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_aa229cda845f72dd44ea1758f9ef270a7}{setRect}}(QRect\ rect)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_a26041034f880d1bef7576397a7250609}{setClickable}}(\textcolor{keywordtype}{bool}\ enable=\textcolor{keyword}{true})\textcolor{keyword}{override};}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCustomButton_ac980e3885cdc258cc197321f98afa871}{isClickable}}()\textcolor{keyword}{override};}
+\DoxyCodeLine{00062\ \ \ \ \ }
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_a2f2299a987b454f1002a0e71a70aab9a}{setToggleState}}(\textcolor{keywordtype}{bool}\ toggle\_state=\textcolor{keyword}{false})\textcolor{keyword}{override};}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_af4700c3c31a48d650f9eb69dbe93f02e}{flipToggleState}}()\textcolor{keyword}{override};}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keywordtype}{bool}\ getToggleState()\textcolor{keyword}{override};}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_acdbc426e304e9c54022cd5876656a888}{hide}}()\textcolor{keyword}{override};}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordtype}{void}\ show()\textcolor{keyword}{override};}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keywordtype}{bool}\ isHidden()\textcolor{keyword}{override};}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCustomButton_af63046d90f8c8584bcddbcab4670351d}{setComponentType}}(\mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ compo\_type)\textcolor{keyword}{override};}
+\DoxyCodeLine{00075\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ \mbox{\hyperlink{classCustomButton_aa25ddd509aa9076d3b00dba5956386a2}{getComponentType}}()\textcolor{keyword}{override};}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classTabBarWidget}{TabBarWidget}};}
+\DoxyCodeLine{00080\ \ \ \ \ QIcon\ m\_icon;}
+\DoxyCodeLine{00081\ \ \ \ \ QColor\ m\_bgColor;}
+\DoxyCodeLine{00082\ \ \ \ \ QColor\ m\_borderColor;}
+\DoxyCodeLine{00083\ \ \ \ \ \textcolor{keywordtype}{int}\ m\_borderThickness\ =\ 0;}
+\DoxyCodeLine{00084\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{ComponentSide}}\ side=\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa92b09c7c48c520c3c55e497875da437c}{ComponentSide::Right}};}
+\DoxyCodeLine{00085\ \ \ \ \ QSize\ m\_size=QSize(18,18);}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_hovered\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00087\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775ba}{ComponentSide}}\ m\_side=\mbox{\hyperlink{ComponentInterface_8h_a33f09a46d5b5703bdf115fa359b775baa945d5e233cf7d6240f6b783b36a374ff}{ComponentSide::Left}};}
+\DoxyCodeLine{00088\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a05afd56d1cd446bde59a464a2a775b7f}{ComponentType}}\ m\_component\_type;}
+\DoxyCodeLine{00089\ \ \ \ \ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162}{Visibility}}\ m\_visibility\ =\ \mbox{\hyperlink{ComponentInterface_8h_a53d6f8ccb0015ea020228de41cfd2162a68eec46437c384d8dad18d5464ebc35c}{Visibility::Always}};}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_mouseOver=\textcolor{keyword}{false};}
+\DoxyCodeLine{00091\ \ \ \ \ QRect\ m\_rect;}
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_clickable=\textcolor{keyword}{true};}
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_hidden=\textcolor{keyword}{true};}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keywordtype}{bool}\ toggle\_state=\textcolor{keyword}{true};}
+\DoxyCodeLine{00095\ \};}
+
+\end{DoxyCode}

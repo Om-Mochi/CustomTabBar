@@ -1,0 +1,66 @@
+\doxysection{include/\+Tab\+Bar/\+Tab\+Animator.h File Reference}
+\hypertarget{TabAnimator_8h}{}\label{TabAnimator_8h}\index{include/TabBar/TabAnimator.h@{include/TabBar/TabAnimator.h}}
+
+
+Small timer-\/driven animator that moves a tab\textquotesingle{}s width toward a target value.  
+
+
+{\ttfamily \#include $<$qobject.\+h$>$}\newline
+{\ttfamily \#include $<$qtimer.\+h$>$}\newline
+{\ttfamily \#include $<$qtmetamacros.\+h$>$}\newline
+Include dependency graph for Tab\+Animator.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=333pt]{TabAnimator_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{TabAnimator_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structAnimationValues}{Animation\+Values}}
+\begin{DoxyCompactList}\small\item\em Snapshot of an animation, passed to the animator and back through its signals. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classTabAnimator}{Tab\+Animator}}
+\begin{DoxyCompactList}\small\item\em Animates an integer value (a tab width) from a start to a target value in fixed steps. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{TabAnimator_8h_afe3c4939371d919d3c0dd5d242ad361e}\label{TabAnimator_8h_afe3c4939371d919d3c0dd5d242ad361e} 
+constexpr float {\bfseries Anim\+Consts\+::\+Max\+Opacity} = 255
+\item 
+\Hypertarget{TabAnimator_8h_abd5d2c7875364483d0b5f8e32e1611b5}\label{TabAnimator_8h_abd5d2c7875364483d0b5f8e32e1611b5} 
+constexpr int {\bfseries Anim\+Consts\+::\+Animation\+Timer\+Interval60F} = 16
+\item 
+\Hypertarget{TabAnimator_8h_af829754ea12b7886dcce7217264f7f83}\label{TabAnimator_8h_af829754ea12b7886dcce7217264f7f83} 
+constexpr int {\bfseries Anim\+Consts\+::\+Animation\+Timer\+Interval30F} = 112
+\item 
+\Hypertarget{TabAnimator_8h_aee69e770726bf64fc8c443cef75a44c3}\label{TabAnimator_8h_aee69e770726bf64fc8c443cef75a44c3} 
+constexpr int {\bfseries Anim\+Consts\+::\+Opacity\+Step} = 15
+\item 
+\Hypertarget{TabAnimator_8h_af8fb6f6db14a9b196ed4af98082c1af5}\label{TabAnimator_8h_af8fb6f6db14a9b196ed4af98082c1af5} 
+constexpr int {\bfseries Anim\+Consts\+::\+Animation\+Step\+Very\+Low} = 1
+\item 
+\Hypertarget{TabAnimator_8h_a845b112f8eb37f43fb3f698ea56e7079}\label{TabAnimator_8h_a845b112f8eb37f43fb3f698ea56e7079} 
+constexpr int {\bfseries Anim\+Consts\+::\+Animation\+Step\+Low} = 2
+\item 
+\Hypertarget{TabAnimator_8h_ade55c70d39149456a459940afbae0589}\label{TabAnimator_8h_ade55c70d39149456a459940afbae0589} 
+constexpr int {\bfseries Anim\+Consts\+::\+Animation\+Step\+Medium} = Animation\+Step\+Low \texorpdfstring{$\ast$}{*} 2
+\item 
+\Hypertarget{TabAnimator_8h_a4e57672a2facf5090a5496749ddf7be7}\label{TabAnimator_8h_a4e57672a2facf5090a5496749ddf7be7} 
+constexpr int {\bfseries Anim\+Consts\+::\+Animation\+Step\+High} = Animation\+Step\+Low \texorpdfstring{$\ast$}{*} 3
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Small timer-\/driven animator that moves a tab\textquotesingle{}s width toward a target value. 
+
+One \doxylink{classTabAnimator}{Tab\+Animator} is created per animation (see Tab\+Bar\+Widget\+::animate\+Tab()). It emits animation\+Step() on every timer tick and when\+Animation\+Finish() once the target is reached. 
