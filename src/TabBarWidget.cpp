@@ -512,6 +512,12 @@ void TabBarWidget::clearSelectedTab(){
       animateTab(*m_selectedTab, current_w, target_w,
                 &TabBarWidget::onAnimationFinish);
     }
+    else{
+        updateComponentShowOrHideState(m_selectedTab->getId());
+        updateTabSize(*m_selectedTab);
+        renderTabToPixmap(m_selectedTab->getId());
+        update();
+    }
 
     //updateComponentShowOrHideState(m_selectedtab->getId());
     //int old_width=m_selectedTab->rect.width();
@@ -1402,7 +1408,6 @@ void TabBarWidget::paintTab(QPainter &p,Tab &tab)
         
     }
     else{
-        
         p.fillRect(rect,m_style.colors.background);
         paintTabComponents(p, tab, Visibility::Always);
         paintTabBorder(p, rect, m_style.colors.border);
