@@ -49,9 +49,11 @@
 #include <qobject.h>
 #include <qpainter.h>
 #include <qpicture.h>
+#include <qpixmap.h>
 #include <qpoint.h>
 #include <qsize.h>
 #include <qtmetamacros.h>
+#include <qvariant.h>
 #include <qwindowdefs.h>
 
 #include <vector>
@@ -69,35 +71,74 @@ constexpr TabId InvalidTabId = std::numeric_limits<TabId>::max();
  * @brief State and visual data of a single tab.
  * @details Tabs are owned by TabBarWidget through std::unique_ptr, so a Tab is movable but
  * not copyable. Raw pointers stored here (components) are not owned by the Tab itself.
- */
-struct Tab
-{
-    explicit Tab();
-    TabId id=InvalidTabId;
-    int index = -1;
+    */
+    struct Tab
+    {
+        explicit Tab();
 
-    QRect rect;
-
-    bool hovered = false;
-    bool selected = false;
-    bool animating = false;
-    bool mouseTracking = true;
+        private:
         
-    std::unique_ptr<TabAnimator> animator;
-    void initAnimator();
-    QVariant data;
-    /** @brief Components belonging to this tab only, in layout order (left group first, then right group). */
-    // Per-tab components such as icon, title, or custom widgets.
-    std::vector<Component*> components_list;
+        TabId m_id=InvalidTabId;
+        int m_index = -1;
+        QRect m_rect;
+        bool m_hovered = false;
+        bool m_selected = false;
+        bool m_animating = false;
+        bool m_mouseTracking = true;
 
-    /** @brief Cached rendering of the tab (see TabBarWidget::renderTabToPixmap()). */
-    QPixmap tabPix;
+        std::unique_ptr<TabAnimator> m_animator;
+        QVariant m_data;
+        /** @brief Components belonging to this tab only, in layout order (left group first, then right group). */
+        // Per-tab components such as icon, title, or custom widgets.
+        std::vector<Component*> m_components={};
+        
+        /** @brief Cached rendering of the tab (see TabBarWidget::renderTabToPixmap()). */
+        QPixmap m_tabPix={};
+        bool m_dirtyTabPix=false;
 
-    CustomButton* tabIcon=nullptr;
-    TitleText* titleText=nullptr;
+        CustomButton* m_tabIcon=nullptr;
+        TitleText* m_titleText=nullptr;
+        
+        public:    
+
+        void initAnimator();
+        
+        bool isHovered()              const{return m_hovered;}
+        bool isSelected()             const{return m_selected;}
+        bool isAnimating()            const{return m_animating;}
+        bool hasMouseTracking()       const{return m_mouseTracking;}
+        bool isDirty()                const{return m_dirtyTabPix;}
+        TabId getId()                 const{return m_id;}
+        int getIndex()                const{return m_index;}
+        CustomButton* getTabIcon()    const{return m_tabIcon;}
+        TitleText* getTitleText()     const{return m_titleText;}
+        const QRect& getRect()        const{return m_rect;}
+        const QVariant& getData()     const{return m_data;}
+        const QPixmap& getTabPixMap() const{return m_tabPix;}
+
+        TabAnimator* getAnimator()    {return m_animator.get();}
+
+        std::vector<Component*>& getComponents() {return m_components;}
+        
+        void setHovered(bool enable=true)        {m_hovered=enable;}
+        void setSelected(bool enable=true)       {m_selected=enable;}
+        void setAnimating(bool enable=true)      {m_animating=enable;}
+        void setMouseTracking(bool enable=true)  {m_mouseTracking=enable;}
+        void setTabPixMap(const QPixmap& pix)    {m_tabPix=pix;}
+        void setDirty(bool dirty=false)          {m_dirtyTabPix=dirty;}
 
 
-};
+        void setId(TabId id)                     {m_id=id;}
+        void setIndex(int index)                 {m_index=index;}
+        void setRect(const QRect& rect)          {m_rect=rect;}
+        void setData(const QVariant& data)       {m_data=data;}
+        void setTitleText(TitleText* ttext)      {m_titleText=ttext;}        
+        void setTabIcon(CustomButton* btn)       {m_tabIcon=btn;}
+
+        void clearAnimator()                     {m_animator.reset();}
+        void setComponents(const std::vector<Component*>& list){m_components = list;}
+
+    };
 
 
 struct ScrollButtonStyle{
@@ -126,31 +167,64 @@ struct ScrollButton{
     ScrollButtonStyle m_style;
 
     public:
-    QRect& getRect();
-    int getDefultWidth();
-    int getHoverWidth();
-    int getCurrentWidth();
-    int getHeight();
-    bool isVisible();
-    bool isPressed();
-    bool isMouseOver();
-    TabAnimator* getAnimator();
-    bool isAnimating();
-    ScrollButtonStyle getStyle()const;
+    
+    bool isVisible()                    const {return m_visible;}
+    bool isPressed()                    const {return m_pressed;}
+    bool isMouseOver()                  const {return m_mouseOver;}
+    int getHeight()                     const {return m_height;}
+    int getDefultWidth()                const {return m_defaultWidth;}
+    int getCurrentWidth()               const {return m_currentWidth;}
+    int getHoverWidth()                 const {return m_hoverWidth;}
+    const QRect& getRect()              const {return m_rect;} 
+    TabAnimator* getAnimator()          const {return m_animator.get();}
+    ScrollButtonStyle getStyle()        const {return m_style;}
+    
+    void setX(int x)                                {m_rect.moveLeft(x);}
+    void setY(int y)                                {m_rect.moveTop(y);}
+    void setHoverWitdh(int w)                       {m_hoverWidth=w;}
+    void setDefaultWidth(int w)                     {m_defaultWidth=w;}
+    void setRect(const QRect& rect)                 {m_rect=rect;}
+    void setStyle(const ScrollButtonStyle& style)   {m_style=style;}
 
-    void setPressed(bool enable=true);
-    void setVisible(bool enable=true);
-    void setRect(const QRect& rect);
-    void setCurrentWidth(int w);
-    void setDefaultWidth(int w);
-    void setHoverWitdh(int w);
-    void setX(int x);
-    void setY(int y);
-    void setMouseOver(bool enable);
+    void setPressed(bool enable){
+        m_pressed=enable;
+        if(enable){
+            m_style.scrollButton=m_style.scrollButtonPress;
+        }else{
+            m_style.scrollButton=m_style.scrollButtonNormal;
+        }
+    }
+    
+    void setVisible(bool enable){
+        m_visible=enable;
+        m_style.scrollButton=m_style.scrollButtonNormal;
+        
+    }
+
+    void setMouseOver(bool enable){
+        m_mouseOver=enable;
+        if(enable){
+            m_style.scrollButton=m_style.scrollButtonHover;
+        }else {
+            m_style.scrollButton=m_style.scrollButtonNormal;
+        }
+    }
+
+    void setCurrentWidth(int w){
+        auto rect = getRect();
+        rect.setWidth(w);
+        setRect(rect);
+        m_currentWidth=w;
+    }
+
+        
+    void clearAnimator(){
+        if (!m_animator)return;
+        getAnimator()->stop();
+        m_animator.reset();
+    }
+
     void initAnimator();
-    void clearAnimator();
-    void setStyle(ScrollButtonStyle& style);
-
 };
 
 
@@ -309,14 +383,14 @@ public:
 
     int count();
     int getIndexById(TabId id);
-    TabId getIdByIndex(int index);
+    TabId getIdByIndex(int index)const;
     QRect getTabRect(TabId id);    
     QIcon getTabIcon(TabId id);
     QString getTabTitle(TabId id);
-    QFont getTabFont();
+    QFont getTabFont()const;
 
-    TabId getSelectedTabId();
-    TabId getHoveredTabId();
+    TabId getSelectedTabId()const;
+    TabId getHoveredTabId()const;
     
     /**
      * @brief Looks up a tab by id.
@@ -344,12 +418,12 @@ public:
     Component* getTabComponentByComponentType(TabId tab_id,ComponentType component_type);
     CustomButton* getCloseButton();
     
-    ComponentType getCloseButtonType();
-    ComponentType getTitleTextType();
-    ComponentType getTabIconButtonType();
+    ComponentType getCloseButtonType()const ;
+    ComponentType getTitleTextType()const ;
+    ComponentType getTabIconButtonType()const ;
 
-    QVariant getTabData(TabId id);
-    TabBarStyle getTabBarStyle();
+    const QVariant& getTabData(TabId id);
+    const TabBarStyle& getTabBarStyle();
     
     bool isTabSelected(TabId tab_id);
     bool isTabHovered(TabId tab_id);
@@ -374,7 +448,7 @@ protected:
     void leaveEvent(QEvent *event) override;
     void enterEvent(QEnterEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
-    void resizeEvent(QResizeEvent *event) override; 
+    void resizeEvent(QResizeEvent *event) override;
 
 
 private:
@@ -555,7 +629,7 @@ private:
 
     static constexpr int ViewPortLeft=0;
 
-    static constexpr int MouseMoveInterval=200;
+    static constexpr int MouseMoveInterval=50;
 
 private:
 
@@ -571,8 +645,6 @@ private:
 
     Component* m_mouseOveredComponent=nullptr;  
     
-    QRect dirtyTabRect;
-
     Tab *m_selectedTab = nullptr;
     Tab *m_hoveredTab = nullptr;
     Tab *m_dirtyTab = nullptr;
@@ -597,18 +669,12 @@ private:
 
     int m_direction=DirectionNone;
 
-    int m_paintedSpace=-1;
-
     /** Index of the first tab in the viewport; -1 when there are no tabs. */
     int m_firtsVisibleTabIndex = -1;
     int m_lastVisibleTabIndex = -1;
 
-    int m_tabAreaRight;
     int m_viewPortRight;
     int m_scrollOffset = 0;
-    int m_targetIndex = -1;
-
-    int m_prevTabHitTestId=-1;
     
     int m_scrollAmount = ScrollAmount;
     /** Signed pixel delta of the scroll step being applied by layoutVisibleTabsOnly(); 0 otherwise. */
@@ -616,17 +682,14 @@ private:
 
     bool m_needScrolling=false;
 
-
     QPoint m_mousePos=QPoint();
-
     QRect m_tabPlaceIndicatorRect=QRect();
     QColor m_indicatorColor;
     /** Index at which the dragged tab will be re-inserted; -1 until a drop position is chosen. */
     int m_movingTabPlaceIndex=-1 ;
 
+    /** Default items of each tab */
     ComponentType m_CloseButtonType;
     ComponentType m_TabIconType;
     ComponentType m_TitleTextType;
-
-
 };

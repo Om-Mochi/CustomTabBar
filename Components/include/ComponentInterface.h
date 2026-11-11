@@ -125,7 +125,7 @@ class Component:public QObject{
      * @brief Stores the rectangle the component occupies; used for painting and hit-testing.
      * @param rect Rectangle in tab-local coordinates (an empty QRect for a hidden component).
      */
-    virtual void setRect(QRect rect)=0 ;
+    virtual void setRect(const QRect& rect)=0 ;
 
     /** @brief Returns true while the mouse pointer is over this component. */
     virtual bool isMouseOver()const=0;
@@ -143,7 +143,7 @@ class Component:public QObject{
     virtual void setClickable(bool enable=true)=0;
 
     /** @brief Returns true if the component reacts to mouse presses. */
-    virtual bool isClickable()=0;
+    virtual bool isClickable()const=0;
 
     /**
      * @brief Sets the component's on/off (toggle) state.
@@ -153,13 +153,13 @@ class Component:public QObject{
 
     /** @brief Inverts the toggle state; called by TabBarWidget on every mouse press. */
     virtual void flipToggleState()=0;
-    virtual bool getToggleState()=0;
+    virtual bool getToggleState()const=0;
 
 
     /** @brief Marks the component hidden (it is then skipped by layout, painting and hit-testing). */
     virtual void hide()=0;
     virtual void show()=0;
-    virtual bool isHidden()=0;
+    virtual bool isHidden()const=0;
 
     /**
      * @brief Tags the component with a type id so it can be found later.
@@ -168,7 +168,7 @@ class Component:public QObject{
     virtual void setComponentType(ComponentType compo_type)=0;
 
     /** @brief Returns the type id of the component. */
-    virtual ComponentType getComponentType()=0;
+    virtual ComponentType getComponentType()const=0 ;
     
 };
 

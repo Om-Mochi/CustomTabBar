@@ -1,95 +1,75 @@
-#pragma  once
+
+#pragma once
+
 #include "ComponentInterface.h"
 
-#include <qcolor.h>
-#include <qglobal.h>
-#include <qicon.h>
-#include <qobject.h>
-#include <qpainter.h>
-#include <qsize.h>
-#include <qstringmatcher.h>
-#include <qtmetamacros.h>
-#include <qwindowdefs.h>
+#include <QColor>
+#include <QIcon>
+#include <QPainter>
+#include <QSize>
 
 class TabBarWidget;
-class CustomButton:public Component
+
+class CustomButton : public Component
 {
     Q_OBJECT
 
 public:
-    CustomButton(QObject* parent=nullptr);
-
-    void setIcon(const QIcon &icon);
-    const QIcon &getIcon() const;
-
-    void setBgColor(const QColor &color);
-    const QColor &getBgColor() const;
-
-    void setBorderColor(const QColor &color);
-    const QColor &getBorderColor() const;
-
-    void setBorderThickness(int thickness);
-    int getBorderThickness() const;
-
-    void setVisibility(Visibility v = Visibility::Always) override;
-    Visibility getVisibility() const override;
-
-    bool isHovered() const;
-
-    void setIcon(QIcon& icon);
-    QIcon getIcon();
+    explicit CustomButton(QObject* parent = nullptr);
     
-    void setBgColor(QColor& color);
-    QColor getBgColor();
+    void setIcon(const QIcon& icon)             { m_icon = icon; }
+    void setBgColor(const QColor& color)        { m_bgColor = color; }
+    void setBorderColor(const QColor& color)    { m_borderColor = color; }
+    void setBorderThickness(int thickness)      { m_borderThickness = thickness; }
 
+    QIcon getIcon()                             const { return m_icon; }
+    const QColor& getBgColor()                  const { return m_bgColor; }
+    const QColor& getBorderColor()              const { return m_borderColor; }
+    int getBorderThickness()                    const { return m_borderThickness; }
+    
+    void show()                                 override { m_hidden = false; }
+    void hide()                                 override { m_hidden = true; }
+    void flipToggleState()                      override { m_toggleState = !m_toggleState; }
+    void setSize(QSize size)                    override { m_size = size; }
+    void setRect(const QRect& rect)             override { m_rect = rect; }
+    void setMouseOver(bool enable)              override { m_mouseOver = enable; }
+    void setClickable(bool enable = true)       override { m_clickable = enable; }
+    void setToggleState(bool state = false)     override { m_toggleState = state; }
+    void setComponentType(ComponentType type)   override {m_componentType = type;}
+    void setComponentSide(ComponentSide side)   override { m_side = side; }
 
-    void setSize(QSize size) override;
-    QSize getSize() const override ;
+    bool getToggleState()                       const override { return m_toggleState; }
+    bool isHidden()                             const override { return m_hidden; }
+    bool isClickable()                          const override { return m_clickable; }
+    bool isMouseOver()                          const override { return m_mouseOver; }
+    QRect getRect()                             const override { return m_rect; }
+    Visibility getVisibility()                  const override { return m_visibility; }
+    ComponentSide getComponentSide()            const override { return m_side; }
+    ComponentType getComponentType()            const override {return m_componentType; }
+    QSize getSize()                             const override { return m_size; }
+
+    void setVisibility(Visibility v = Visibility::Always) override {
+        m_visibility = v;
+    }
 
     void paint(QPainter& p) override;
-    
-    ComponentSide getComponentSide() const override;
-    void setComponentSide(ComponentSide side) override;
-
-    bool isMouseOver()const override;
-    void setMouseOver(bool f) override;
-
-    QRect getRect() const override;
-    void setRect(QRect rect) override;
-
-    void setClickable(bool enable=true)override;
-    bool isClickable()override;
-    
-    void setToggleState(bool toggle_state=false)override;
-    void flipToggleState()override;
-
-    bool getToggleState()override;
-
-
-
-    void hide()override;
-    void show()override;
-    bool isHidden()override;
-
-    void setComponentType(ComponentType compo_type)override;
-    ComponentType getComponentType()override;
 
 private:
-
     friend class TabBarWidget;
-    QIcon m_icon;
+
+    QIcon  m_icon;
     QColor m_bgColor;
     QColor m_borderColor;
+    QRect  m_rect;
+    ComponentType m_componentType;
+    
     int m_borderThickness = 0;
-    ComponentSide side=ComponentSide::Right;
-    QSize m_size=QSize(18,18);
-    bool m_hovered = false;
-    ComponentSide m_side=ComponentSide::Left;
-    ComponentType m_component_type;
+    QSize m_size = QSize(18, 18);
+    ComponentSide m_side = ComponentSide::Left;
     Visibility m_visibility = Visibility::Always;
-    bool m_mouseOver=false;
-    QRect m_rect;
-    bool m_clickable=true;
-    bool m_hidden=true;
-    bool toggle_state=true;
+
+    bool m_mouseOver    = false;
+    bool m_clickable    = true;
+    bool m_hidden       = true;
+    bool m_toggleState  = true;
 };

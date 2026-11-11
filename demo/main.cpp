@@ -53,11 +53,14 @@ int main(int argc, char *argv[])
     auto *removeButton = new QPushButton(QStringLiteral("Close selected tab"));
     auto *lockButton = new QPushButton(QStringLiteral("Lock selected tab"));
     auto *maximizeButton = new QPushButton(QStringLiteral("Show maximize control"));
+    auto *updatepaint = new QPushButton(QStringLiteral("refresh"));
 
     controls->addWidget(addButton);
     controls->addWidget(removeButton);
     controls->addWidget(lockButton);
     controls->addWidget(maximizeButton);
+    controls->addWidget(updatepaint);
+
     controls->addStretch();
     layout->addLayout(controls);
 
@@ -111,9 +114,8 @@ int main(int argc, char *argv[])
         maximizeCompo->setComponentType(MaximizeComponentType);
         maximizeCompo->setClickable(true);
         
-        tabBar->setTabComponent(id, lockCompo);
-        tabBar->setTabComponent(id, maximizeCompo);
-        
+        tabBar->setTabComponent(id, lockCompo,ComponentSide::Left);
+        tabBar->setTabComponent(id, maximizeCompo,ComponentSide::Left);
         tabBar->setTabSelected(id);
         //tabBar->updateTabPaint(id);
     };
@@ -136,6 +138,10 @@ int main(int argc, char *argv[])
 
     QObject::connect(removeButton, &QPushButton::clicked, [&] {
         removeTab(tabBar->getSelectedTabId());
+    });
+    QObject::connect(updatepaint, &QPushButton::clicked, [&] {
+        qDebug()<<"...updated....";
+        tabBar->update();
     });
 
     QObject::connect(lockButton, &QPushButton::clicked, [&] {

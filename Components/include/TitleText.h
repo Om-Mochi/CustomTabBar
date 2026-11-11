@@ -1,13 +1,15 @@
-#pragma once
-#include "ComponentInterface.h"
 
+#pragma once
+
+#include "ComponentInterface.h"
 
 #include <QColor>
 #include <QFont>
+#include <QFontMetrics>
+#include <QPainter>
+#include <QRect>
 #include <QString>
-#include <qobject.h>
-#include <qpainter.h>
-#include <qsize.h>
+#include <QSize>
 
 class TitleText : public Component
 {
@@ -15,75 +17,69 @@ class TitleText : public Component
 
 public:
     explicit TitleText();
-
-    void setText(const QString &text);
-    const QString getText() ;
-
-    void setFont(const QFont &font);
-    const QFont &getFont() const;
-
-    void setTextColor(const QColor &color);
-    const QColor &getTextColor() const;
-
-    void setElideMode(Qt::TextElideMode mode);
-    Qt::TextElideMode getElideMode() const;
-
-    void setAlignment(Qt::Alignment alignment);
-    Qt::Alignment getAlignment() const;
-
-    void setVisibility(Visibility v = Visibility::Always) override;
-    Visibility getVisibility() const override;
-
-    QSize getSize()const override;
-    void setSize(QSize size)override;
-
-    ComponentSide getComponentSide() const override;
-    void setComponentSide(ComponentSide side) override;
-
-
-    void paint(QPainter& p) override;
-
-
-    QRect getRect()const override;
-    void setRect(QRect rect) override;
-
-
-    bool isMouseOver()const override;
-    void setMouseOver(bool f) override;
-
-    void setClickable(bool enable=true)override;
-    bool isClickable()override;
-        
-    void setToggleState(bool toggle_state=false)override;
-    void flipToggleState()override;
-    bool getToggleState()override;
     
-    void hide()override;
-    void show()override;
-    bool isHidden()override;
+    void setText(const QString& text)           { m_text = text; }
+    void setFont(const QFont& font)             { m_font = font; }
+    void setTextColor(const QColor& color)      { m_textColor = color; }
+    void setElideMode(Qt::TextElideMode mode)   { m_elideMode = mode; }
+    void setAlignment(Qt::Alignment alignment)  { m_alignment = alignment; }
+    
+    QString getText()                           const { return m_text; }
+    const QFont& getFont()                      const { return m_font; }
+    const QColor& getTextColor()                const { return m_textColor; }
+    Qt::TextElideMode getElideMode()            const { return m_elideMode; }
+    Qt::Alignment getAlignment()                const { return m_alignment; }
 
-    void setComponentType(ComponentType compo_type)override;
-    ComponentType getComponentType()override;
+    void setSize(QSize size)                    override {}
+    void show()                                 override { m_hidden = false; }
+    void hide()                                 override { m_hidden = true; }
+    void flipToggleState()                      override { m_toggleState = !m_toggleState; }
+    void setRect(const QRect& rect)             override { m_rect = rect; }
+    void setMouseOver(bool enable)              override { m_mouseOver = enable; }
+    void setClickable(bool enable = true)       override { m_clickable = enable; }
+    void setToggleState(bool state = false)     override { m_toggleState = state; }
+    void setComponentType(ComponentType type)   override { m_componentType = type;}
+    void setComponentSide(ComponentSide side)   override { m_side = side; }
 
+    bool getToggleState()                       const override { return m_toggleState; }
+    bool isHidden()                             const override { return m_hidden; }
+    bool isClickable()                          const override { return m_clickable; }
+    bool isMouseOver()                          const override { return m_mouseOver; }
+    QRect getRect()                             const override { return m_rect; }
+    Visibility getVisibility()                  const override { return m_visibility; }
+    ComponentSide getComponentSide()            const override { return m_side; }
+    ComponentType getComponentType()            const override { return m_componentType; }
 
+    void setVisibility(Visibility v = Visibility::Always) override {
+        m_visibility = v;
+    }
+    
+    QSize getSize() const override
+    {
+        QFontMetrics fm(m_font);
+        return QSize(fm.horizontalAdvance(m_text), fm.height());
+    }
+    
+    void paint(QPainter& p) override;
+    
 signals:
-    void textChanged(int tabId, TitleText &text);
+    void textChanged(int tabId, TitleText& text);
 
 private:
-    friend class TabBarWidget;
+    
     QString m_text;
     QFont m_font;
+    QRect m_rect;
+    ComponentType m_componentType;
+
     QColor m_textColor = Qt::white;
     Qt::Alignment m_alignment = Qt::AlignVCenter | Qt::AlignLeft;
-    ComponentSide m_side=ComponentSide::Left;
-    ComponentType m_component_type;
+    ComponentSide m_side = ComponentSide::Left;
     Qt::TextElideMode m_elideMode = Qt::ElideRight;
     Visibility m_visibility = Visibility::Always;
-    bool m_mouseOver=false;
-    QRect m_rect=QRect();
-    bool m_clickable=false;
-    bool m_hidden=false;
 
-    bool toggle_state=true;
-
+    bool m_mouseOver    = false;
+    bool m_clickable    = false;
+    bool m_hidden       = false;
+    bool m_toggleState  = true;
 };
