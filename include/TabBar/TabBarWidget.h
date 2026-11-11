@@ -256,15 +256,16 @@ public:
      * has nothing to change for it.
      * @return Id of the new tab.
      */
-    TabId addTab(const QString &title, const QIcon &icon = {});
+    std::unique_ptr<Tab> createTab(const QString &title, const QIcon &icon = {});
 
+    void addTab(std::unique_ptr<Tab> tab);
     /**
      * @brief Inserts an already built tab at the given position.
      * @note Not implemented yet - the function currently does nothing.
      * @param tab Tab to insert; ownership is transferred to the tab bar.
      * @param index Target position in the tab list.
      */
-    void insertTab(Tab* tab,int index);
+    void insertTab(std::unique_ptr<Tab> tab,int index);
 
     /**
      * @brief Removes a tab and updates the layout.
@@ -398,6 +399,7 @@ public:
      * @return Pointer to the Tab (owned by the tab bar), or nullptr if there is no such tab.
      */
     Tab* getTabById(TabId id);
+    Tab* getTabByIndex(int index);
     Tab* getSelectedTab();
 
     /**

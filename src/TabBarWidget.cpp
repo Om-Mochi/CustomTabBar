@@ -97,10 +97,10 @@ TabBarWidget::TabBarWidget(QWidget *parent)
  * - Order of work: create components, register in m_tabs_hash, compute visibility and size,
  *   render the pixmap, lay out, then move the tab into m_tabs.
  */
-TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
+std::unique_ptr<Tab> TabBarWidget::createTab(const QString &title, const QIcon &icon)
     {
 
-    auto tab = std::make_unique<Tab>();
+    auto tab=std::make_unique<Tab>();
     TabId id=m_nextId++;
     tab->setId(id);
 
@@ -129,24 +129,46 @@ TabId TabBarWidget::addTab(const QString &title, const QIcon &icon)
     tab->getComponents().push_back(title_text);
     tab->setTitleText(title_text);
 
+    return tab;
+} 
+
+void TabBarWidget::addTab(std::unique_ptr<Tab> tab){
+
     tab->setIndex(m_tabs.size());   
-    m_tabs_hash.insert(id, tab.get());
+    m_tabs_hash.insert(tab->getId(), tab.get());
     
-    //  updateVisibleTabSizes();
-    updateComponentShowOrHideState(id);
+    //updateVisibleTabSizes();
+    updateComponentShowOrHideState(tab->getId());
     updateTabSize(*tab);
     //setSelectedTab(tab->getId());
-    
-    renderTabToPixmap(id);
+    renderTabToPixmap(tab->getId());
     layoutVisibleTabsOnly();
     
     m_tabs.push_back(std::move(tab));
     update();
-    //limitedPaint(m_tabs.size() - 1);
-    
-    return id;
-} 
+}
 
+
+void TabBarWidget::insertTab(std::unique_ptr<Tab> tab, int index)
+{
+    qDebug()<<tab->getTitleText()->getText();
+    if (index < 0 || index > static_cast<int>(m_tabs.size()))return;
+    if (!isValidTabId(tab->getId()))return;
+
+    tab->setIndex(index);   
+    m_tabs_hash.insert(tab->getId(), tab.get());
+    m_tabs.insert(m_tabs.begin() + index,std::move(tab));
+    updateTabIndexes(index);
+    auto _tab=getTabById(getIdByIndex(index));
+    
+    updateComponentShowOrHideState(_tab->getId());
+    updateTabSize(*_tab);
+    renderTabToPixmap(_tab->getId());
+    layoutVisibleTabsOnly();
+    update();
+
+
+}
 
 
 void TabBarWidget::setCloseButtonIcon(const QIcon& icon){
@@ -321,6 +343,10 @@ int TabBarWidget::getIndexById(TabId id){
     return getTabById(id)->getIndex();
 }
 
+Tab* TabBarWidget::getTabByIndex(int index){
+    if (index < 0 || index > static_cast<int>(m_tabs.size()))return nullptr;
+    return m_tabs[index].get();
+}
 
 TabId TabBarWidget::getIdByIndex(int index)const{
     return m_tabs[index]->getId();
@@ -398,14 +424,6 @@ const QVariant& TabBarWidget::getTabData(TabId id)
 
     return tab->getData();
 }
-
-
-void TabBarWidget::insertTab(Tab* tab,int index){
-
-    ///
-
-}
-
 
 bool TabBarWidget::isValidTabId(TabId id){
     if (id < InvalidTabId) return true;

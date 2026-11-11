@@ -53,13 +53,13 @@ int main(int argc, char *argv[])
     auto *removeButton = new QPushButton(QStringLiteral("Close selected tab"));
     auto *lockButton = new QPushButton(QStringLiteral("Lock selected tab"));
     auto *maximizeButton = new QPushButton(QStringLiteral("Show maximize control"));
-    auto *updatepaint = new QPushButton(QStringLiteral("refresh"));
+    auto *insertTabAtbtn = new QPushButton(QStringLiteral("add tab at 4"));
 
     controls->addWidget(addButton);
     controls->addWidget(removeButton);
     controls->addWidget(lockButton);
     controls->addWidget(maximizeButton);
-    controls->addWidget(updatepaint);
+    controls->addWidget(insertTabAtbtn);
 
     controls->addStretch();
     layout->addLayout(controls);
@@ -87,8 +87,10 @@ int main(int argc, char *argv[])
 
     auto addTab = [&](const QString &fileName) {
 
-        const TabId id = tabBar->addTab(fileName, nativeFileIcon(fileName));
-
+        auto tab = tabBar->createTab(fileName, nativeFileIcon(fileName));
+        auto id=tab->getId();
+        tabBar->addTab(std::move(tab));
+        
         auto *page = new QLabel(QStringLiteral("Content page for %1").arg(fileName));
         
         page->setAlignment(Qt::AlignCenter);
@@ -139,9 +141,41 @@ int main(int argc, char *argv[])
     QObject::connect(removeButton, &QPushButton::clicked, [&] {
         removeTab(tabBar->getSelectedTabId());
     });
-    QObject::connect(updatepaint, &QPushButton::clicked, [&] {
-        qDebug()<<"...updated....";
-        tabBar->update();
+    QObject::connect(insertTabAtbtn, &QPushButton::clicked, [&] {
+        auto fileName="main.cpp";
+        auto tab = tabBar->createTab(fileName, nativeFileIcon(fileName));
+        auto id=tab->getId();
+        tabBar->insertTab(std::move(tab),5);
+        
+        auto *page = new QLabel(QStringLiteral("Content page for %1").arg(fileName));
+        
+        page->setAlignment(Qt::AlignCenter);
+        page->setStyleSheet(QStringLiteral("color: #e5e7eb; font-size: 20px;"));
+        pages->addWidget(page);
+        tabPages.insert(id, page);
+
+        minimized_list.insert(id, false);
+        maximized_list.insert(id, false);
+
+
+        auto *lockCompo = new CustomButton();
+        lockCompo->setIcon(QIcon(QStringLiteral(":/icons/lock.png")));
+        lockCompo->setSize(QSize(18, 18));
+        lockCompo->setVisibility(Visibility::Manual);
+        lockCompo->setComponentType(LockComponentType);
+        lockCompo->setClickable(true);
+        
+        auto *maximizeCompo = new CustomButton();
+        maximizeCompo->setIcon(QIcon(QStringLiteral(":/icons/maximize.png")));
+        maximizeCompo->setSize(QSize(18, 18));
+        maximizeCompo->setVisibility(Visibility::Manual);
+        maximizeCompo->setComponentType(MaximizeComponentType);
+        maximizeCompo->setClickable(true);
+        
+        tabBar->setTabComponent(id, lockCompo,ComponentSide::Left);
+        tabBar->setTabComponent(id, maximizeCompo,ComponentSide::Left);
+        tabBar->setTabSelected(id);
+
     });
 
     QObject::connect(lockButton, &QPushButton::clicked, [&] {
