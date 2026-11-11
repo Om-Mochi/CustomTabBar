@@ -134,18 +134,23 @@ std::unique_ptr<Tab> TabBarWidget::createTab(const QString &title, const QIcon &
 
 void TabBarWidget::addTab(std::unique_ptr<Tab> tab){
 
-    tab->setIndex(m_tabs.size());   
+    tab->setIndex(m_tabs.size());
+    auto id=tab->getId();   
     m_tabs_hash.insert(tab->getId(), tab.get());
-    
-    //updateVisibleTabSizes();
-    updateComponentShowOrHideState(tab->getId());
-    updateTabSize(*tab);
-    //setSelectedTab(tab->getId());
-    renderTabToPixmap(tab->getId());
-    layoutVisibleTabsOnly();
-    
     m_tabs.push_back(std::move(tab));
-    update();
+    
+
+    auto _tab=getTabById(id);
+
+    setTabSelected(_tab->getId(),false);
+    updateComponentShowOrHideState(_tab->getId());
+    updateTabSize(*_tab);
+    //renderTabToPixmap(_tab->getId());
+    //layoutVisibleTabsOnly();
+    //update();
+    animateTab(*_tab, 0, _tab->getRect().width(),
+               &TabBarWidget::onAnimationFinish, AnimConsts::AnimationStepHigh);
+
 }
 
 
@@ -159,14 +164,16 @@ void TabBarWidget::insertTab(std::unique_ptr<Tab> tab, int index)
     m_tabs_hash.insert(tab->getId(), tab.get());
     m_tabs.insert(m_tabs.begin() + index,std::move(tab));
     updateTabIndexes(index);
-    auto _tab=getTabById(getIdByIndex(index));
+    auto _tab=getTabByIndex(index);
     
+    setTabSelected(_tab->getId(),false);
     updateComponentShowOrHideState(_tab->getId());
     updateTabSize(*_tab);
-    renderTabToPixmap(_tab->getId());
-    layoutVisibleTabsOnly();
-    update();
-
+    //renderTabToPixmap(_tab->getId());
+    //layoutVisibleTabsOnly();
+    //update();
+    animateTab(*_tab, 0, _tab->getRect().width(),
+               &TabBarWidget::onAnimationFinish, AnimConsts::AnimationStepHigh);
 
 }
 
@@ -1067,7 +1074,9 @@ void TabBarWidget::removeTab(TabId id)
 
     updateComponentShowOrHideState(tabPtr->getId());
     tabPtr->setMouseTracking(false);
-    animateTab(*tabPtr,tabWidth,0,&TabBarWidget::onRemoveAnimationFinish);
+    animateTab(*tabPtr, tabWidth, 0, 
+        &TabBarWidget::onRemoveAnimationFinish,
+               AnimConsts::AnimationStepHigh);
 }
 
 void TabBarWidget::onRemoveAnimationFinish(AnimationValues& val,TabAnimator* animator){
