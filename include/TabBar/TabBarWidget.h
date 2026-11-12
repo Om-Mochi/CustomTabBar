@@ -284,11 +284,18 @@ public:
     bool isValidTabId(TabId id);
     
     /**
-     * @brief Fully refreshes a tab: component visibility, size, cached pixmap, layout and repaint.
+     * @brief Fully refreshes a tab: component visibility, size, cached pixmap, layout and repaint with animation.
      * @param id Id of the tab to refresh.
      */
-    void updateTabPaint(TabId id);
-    
+    void updateTab(TabId id);
+    /**
+     * @overload
+     * @param tab Reference to the tab to refresh.
+     */
+    void updateTab(Tab& tab);
+
+    void updateTabBar();
+
     /**
      * @brief Selects a tab without emitting whenTabSelected().
      * @details Does nothing if the tab is already selected. Otherwise the hover state of the tab
@@ -526,6 +533,13 @@ private:
      * @param tab Tab to update.
      */
     void updateTabSize(Tab& tab);
+    /**
+     * @overload
+     * @param id Tab to update.
+     */
+    
+     void updateTabSize(TabId id);
+
     void updateVisibleTabSizes(int start_index = -1);
 
     void updateComponentRect(Component* component,QRect& tab_rect);

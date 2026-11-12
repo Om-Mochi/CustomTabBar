@@ -185,7 +185,7 @@ int main(int argc, char *argv[])
             if (auto *button = qobject_cast<CustomButton *>(lock))
                 button->setIcon(QIcon(QStringLiteral(":/icons/lock.png")));
             lock->show();
-            tabBar->updateTabPaint(id);
+            tabBar->updateTab(id);
         }
     });
     QObject::connect(maximizeButton, &QPushButton::clicked, [&] {
@@ -194,7 +194,7 @@ int main(int argc, char *argv[])
             return;
         if (auto *maximize = tabBar->getTabComponentByComponentType(id, MaximizeComponentType)) {
             maximize->show();
-            tabBar->updateTabPaint(id);
+            tabBar->updateTab(id);
         }
     });
     QObject::connect(tabBar, &TabBarWidget::whenCloseButtonPressed, [&](TabId id, CustomButton *) {
@@ -214,11 +214,14 @@ int main(int argc, char *argv[])
 
     QObject::connect(tabBar, &TabBarWidget::whenComponentPressed,
                      [&](TabBarWidget *tb, TabId id, Component *component) {
+        
         if (!tb->isValidTabId(id))
             return;
+
         if (component->getComponentType() == LockComponentType) {
             // Pressing the visible lock control dismisses its icon for this tab.
             component->hide();
+
         } else if (component->getComponentType() == MaximizeComponentType) {
             auto *button = qobject_cast<CustomButton *>(component);
             const bool nowMaximized = !maximized_list.value(id, false);
@@ -228,13 +231,12 @@ int main(int argc, char *argv[])
                                                : QStringLiteral(":/icons/maximize.png")));
             pages->setVisible(!minimized_list.value(id, false));
         }
-        tb->updateTabPaint(id);
+        tb->updateTab(id);
     });
 
     QObject::connect(tabBar, &TabBarWidget::whenComponentMouseEnter,
                      [&](TabBarWidget *tb, TabId id, Component *component) {
-                        qDebug()<<"Compo Hovered"<<id;
-
+                      
         if(component->getComponentType()==LockComponentType){
             auto lockBtn=qobject_cast<CustomButton*>(component);
             lockBtn->setIcon(QIcon(QStringLiteral(":/icons/unlock.png")));
@@ -249,7 +251,7 @@ int main(int argc, char *argv[])
             auto maxBtn=qobject_cast<CustomButton*>(component);
             maxBtn->setIcon(QIcon(QStringLiteral(":/icons/close_orange_icon.png")));
         }
-        tb->updateTabPaint(id);
+        tb->updateTab(id);
     
     });
 
@@ -276,7 +278,7 @@ int main(int argc, char *argv[])
             auto maxBtn=qobject_cast<CustomButton*>(component);
             maxBtn->setIcon(QIcon(QStringLiteral(":/icons/close_icon.png")));
         }
-        tb->updateTabPaint(id);
+        tb->updateTab(id);
     
         });
 

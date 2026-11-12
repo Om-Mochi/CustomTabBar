@@ -401,6 +401,7 @@ ComponentType TabBarWidget::getTitleTextType()      const{return m_TitleTextType
 ComponentType TabBarWidget::getTabIconButtonType()  const{return m_TabIconType;}
 
 Tab* TabBarWidget::getTabById(TabId id){
+    if(!isValidTabId(id))return nullptr;
     return m_tabs_hash[id];
 }
 
@@ -499,7 +500,6 @@ void TabBarWidget::setTabSelected(TabId id,bool update_paint){
         //updateTabSize(*tabPtr);
         //updateVisibleTabSizes();
         //renderTabToPixmap(id);
-
         //layoutVisibleTabsOnly();
         //update();
 
@@ -807,6 +807,12 @@ void TabBarWidget::animateTab(
     AnimationValues anival;
 
     if (initial_w == target_w) {
+        updateComponentShowOrHideState(tab.getId());
+        updateTabSize(tab);
+        renderTabToPixmap(tab.getId());
+        layoutVisibleTabsOnly();
+        update();
+        return;
     }
 
     // anival.currentOpacity=anma;
@@ -1030,16 +1036,47 @@ void TabBarWidget::updateTabSize(Tab& tab){
    }
 }
 
-
-void TabBarWidget::updateTabPaint(TabId id){
-
+void TabBarWidget::updateTabSize(TabId id){
     auto tab=getTabById(id);
-    updateComponentShowOrHideState(id);
+    if(!tab)return;
     updateTabSize(*tab);
-    //layoutTabs(tab->getIndex());
-    renderTabToPixmap(tab->getId());
-    layoutVisibleTabsOnly();
-    update();
+}
+
+void TabBarWidget::updateTab(TabId id){
+    auto tab=getTabById(id);
+    if(!tab)return;
+    updateTab(*tab);
+}
+
+void TabBarWidget::updateTab(Tab& tab){
+    updateComponentShowOrHideState(tab.getId());
+    int currentWitdh= tab.getRect().width();
+    updateTabSize(tab);
+    int targetWitdh = tab.getRect().width();
+    animateTab(tab, currentWitdh, targetWitdh, &TabBarWidget::onAnimationFinish);
+
+}
+
+
+
+void TabBarWidget::updateTabBar(){
+
+    if(m_firtsVisibleTabIndex < 0)return;
+    
+    for (int i=m_firtsVisibleTabIndex; i<=m_lastVisibleTabIndex ; ++i ){
+
+        auto tab = m_tabs[i].get();
+
+        updateComponentShowOrHideState(tab->getId());
+
+        int currentWitdh= tab->getRect().width();
+        updateTabSize(*tab);
+        int targetWitdh = tab->getRect().width();
+
+        animateTab(*tab, currentWitdh, targetWitdh, &TabBarWidget::onAnimationFinish);
+
+    }
+
 }
  
 
@@ -2044,7 +2081,7 @@ void TabBarWidget::mousePressEvent(QMouseEvent *event)
 
         component->flipToggleState();
         onComponentPressed(id, component);
-        
+        updateTab(id);
         return;
     }
 
