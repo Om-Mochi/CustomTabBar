@@ -9,3 +9,17 @@ compile_commands.json
 *.dylib
 *.exe
 *.app
+.qtcreator/
+*.user
+*.user.*
+.vs/
+.vscode/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*_autogen/
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+
