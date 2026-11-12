@@ -250,7 +250,7 @@ void TabBarWidget::setTabComponent(TabId id,Component *compo,ComponentSide side)
 
 
     int left_last_index=0;
-    auto components=tab->getComponents();
+    auto &components=tab->getComponents();
     for (Component* component:components){
         
         if (component->getComponentSide()==ComponentSide::Right){
