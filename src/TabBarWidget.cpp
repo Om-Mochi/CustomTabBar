@@ -20,6 +20,7 @@
 #include <qglobal.h>
 #include <qicon.h>
 #include <qlist.h>
+#include <qlogging.h>
 #include <qnamespace.h>
 #include <qnumeric.h>
 #include <qobject.h>
@@ -156,10 +157,8 @@ void TabBarWidget::addTab(std::unique_ptr<Tab> tab){
 
 void TabBarWidget::insertTab(std::unique_ptr<Tab> tab, int index)
 {
-    qDebug()<<tab->getTitleText()->getText();
     if (index < 0 || index > static_cast<int>(m_tabs.size()))return;
     if (!isValidTabId(tab->getId()))return;
-
     tab->setIndex(index);   
     m_tabs_hash.insert(tab->getId(), tab.get());
     m_tabs.insert(m_tabs.begin() + index,std::move(tab));
@@ -169,6 +168,8 @@ void TabBarWidget::insertTab(std::unique_ptr<Tab> tab, int index)
     setTabSelected(_tab->getId(),false);
     updateComponentShowOrHideState(_tab->getId());
     updateTabSize(*_tab);
+    renderTabToPixmap(_tab->getId());
+    adjustTabScrollOnTabSelection(*_tab);
     //renderTabToPixmap(_tab->getId());
     //layoutVisibleTabsOnly();
     //update();
@@ -1129,9 +1130,7 @@ void TabBarWidget::removeTabPermenent(Tab& tab,int tabWidth){
     m_tabs.erase(m_tabs.begin() + index);   
     m_tabs_hash.remove(id);
 
-    for (int i=index;i< m_tabs.size();++i){
-        index=i;
-    }
+    updateTabIndexes();
     
     tabWidth+=m_style.metrics.tabSpacing;
     adjustVisibleLayoutOnTabSizeChange(tab.getIndex(),tabWidth);
@@ -1257,7 +1256,6 @@ void TabBarWidget::layoutVisibleTabsOnly(){
 
     x=m_tabs[m_firtsVisibleTabIndex]->getRect().x() + m_scrollValue;
     x-=m_style.metrics.tabSpacing;
-
     for(int i=m_firtsVisibleTabIndex;i <= (total_tabs-1);++i){
 
         auto& tab=m_tabs[i];
@@ -1267,6 +1265,7 @@ void TabBarWidget::layoutVisibleTabsOnly(){
 
         m_lastVisibleTabIndex=i;
         tab->setIndex(i);
+
 
         if((tab->getRect().x() < m_viewPortRight) && (m_viewPortRight <= (tab->getRect().right()+m_style.metrics.tabSpacing))){
             m_needScrolling=true;   

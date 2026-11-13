@@ -45,6 +45,7 @@
 #include <qglobal.h>
 #include <qicon.h>
 #include <qlist.h>
+#include <qlogging.h>
 #include <qmap.h>
 #include <qobject.h>
 #include <qpainter.h>
