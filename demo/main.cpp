@@ -54,12 +54,14 @@ int main(int argc, char *argv[])
     auto *lockButton = new QPushButton(QStringLiteral("Lock selected tab"));
     auto *maximizeButton = new QPushButton(QStringLiteral("Show maximize control"));
     auto *insertTabAtbtn = new QPushButton(QStringLiteral("add tab at 4"));
+    auto *add100_btn = new QPushButton(QStringLiteral("add 10000 tabs"));
 
     controls->addWidget(addButton);
     controls->addWidget(removeButton);
     controls->addWidget(lockButton);
     controls->addWidget(maximizeButton);
     controls->addWidget(insertTabAtbtn);
+    controls->addWidget(add100_btn);
 
     controls->addStretch();
     layout->addLayout(controls);
@@ -137,6 +139,15 @@ int main(int argc, char *argv[])
         minimized_list.remove(id);
         maximized_list.remove(id);
     };
+
+
+    QObject::connect(add100_btn, &QPushButton::clicked, [&] {
+        
+        for (int i=0;i <=10000 ; ++i){
+            addTab(examples.at(nextExample++ % examples.size()));
+        }
+
+    });
 
     QObject::connect(removeButton, &QPushButton::clicked, [&] {
         removeTab(tabBar->getSelectedTabId());

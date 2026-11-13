@@ -634,12 +634,11 @@ signals:
 
 private:
     static constexpr int AutoScrollEdgeWidth = 30;
-    static constexpr int AutoScrollIntervalSlow = 4;
-    static constexpr int AutoScrollIntervalNormal = 8;
-    static constexpr int AutoScrollIntervalFast = 12;
+    static constexpr int TimerInterval60FPS = 16;
+    static constexpr int TimerInterval30FPS = 32;
     static constexpr int DragThreshold = 10;
     static constexpr int ScrollAmount = 20;
-
+    static constexpr int AutoScrollAmount = 5;
     static constexpr int DirectionLeft=-1;
     static constexpr int DirectionRight=1;
     static constexpr int DirectionNone=0;
@@ -694,6 +693,7 @@ private:
     int m_scrollOffset = 0;
     
     int m_scrollAmount = ScrollAmount;
+    int m_autoScrollAmount = AutoScrollAmount;
     /** Signed pixel delta of the scroll step being applied by layoutVisibleTabsOnly(); 0 otherwise. */
     int m_scrollValue = 0;
 

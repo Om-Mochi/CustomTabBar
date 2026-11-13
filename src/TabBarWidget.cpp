@@ -83,7 +83,7 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     
     
     m_autoTabScrollTimer=new QTimer(this);
-    m_autoTabScrollTimer->setInterval(AutoScrollIntervalNormal);
+    m_autoTabScrollTimer->setInterval(TimerInterval30FPS);
     
     connect(m_autoTabScrollTimer, &QTimer::timeout,
             this, &TabBarWidget::autoTabScrollWhenTabMoving);
@@ -1266,7 +1266,6 @@ void TabBarWidget::layoutVisibleTabsOnly(){
         m_lastVisibleTabIndex=i;
         tab->setIndex(i);
 
-
         if((tab->getRect().x() < m_viewPortRight) && (m_viewPortRight <= (tab->getRect().right()+m_style.metrics.tabSpacing))){
             m_needScrolling=true;   
             break;
@@ -1829,7 +1828,7 @@ void TabBarWidget::processTabMove()
         m_tabPlaceIndicatorRect.moveLeft(ViewPortLeft);
         m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
 
-        m_autoTabScrollTimer->start(AutoScrollIntervalNormal);
+        m_autoTabScrollTimer->start(TimerInterval30FPS);
         return;
     }   
     
@@ -1841,7 +1840,7 @@ void TabBarWidget::processTabMove()
         m_tabPlaceIndicatorRect.moveLeft(m_viewPortRight - m_style.metrics.tabSpacing);
         m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
     
-        m_autoTabScrollTimer->start(AutoScrollIntervalNormal);
+        m_autoTabScrollTimer->start(TimerInterval30FPS);
         return;
     }
 
@@ -1982,8 +1981,8 @@ void TabBarWidget::placeMovingTab(){
  *   the timer stops itself when @c direction becomes DirectionNone.
  */
 void TabBarWidget::autoTabScrollWhenTabMoving(){
-
-    m_scrollAmount=5;
+ 
+    m_scrollAmount=m_autoScrollAmount;
     if (m_direction == DirectionLeft){
         scrollTabs(DirectionLeft);
     }
@@ -1995,6 +1994,7 @@ void TabBarWidget::autoTabScrollWhenTabMoving(){
     if(m_direction==DirectionNone){
         m_autoTabScrollTimer->stop();
     }
+    //reset for wheel scroll 
     m_scrollAmount=ScrollAmount;
 
 }
@@ -2046,27 +2046,26 @@ void TabBarWidget::wheelEvent(QWheelEvent *event)
  */
 void TabBarWidget::mousePressEvent(QMouseEvent *event)
 {
-    int auto_sc_interval=AutoScrollIntervalNormal;
 
     if(event->button() == Qt::LeftButton){
-        auto_sc_interval=AutoScrollIntervalSlow;    
+        m_autoScrollAmount=2;        
     }
     else if (event->button() == Qt::RightButton) {
-        auto_sc_interval=AutoScrollIntervalFast;    
+        m_autoScrollAmount=12;    
     }
 
 
     if (m_leftScrollBtn.isMouseOver()){
         m_leftScrollBtn.setPressed(true);
         m_direction=DirectionLeft;
-        m_autoTabScrollTimer->start(auto_sc_interval);
+        m_autoTabScrollTimer->start(TimerInterval60FPS);
         return;
     }
 
     if (m_rightScrollBtn.isMouseOver()){
         m_rightScrollBtn.setPressed(true);
         m_direction=DirectionRight;
-        m_autoTabScrollTimer->start(auto_sc_interval);
+        m_autoTabScrollTimer->start(TimerInterval60FPS);
         return;
     }
 
