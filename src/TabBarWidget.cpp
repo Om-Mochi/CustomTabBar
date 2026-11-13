@@ -1300,6 +1300,7 @@ void TabBarWidget::adjustTabScrollOnTabSelection(Tab& target_tab){
         tab_rect.moveLeft(ViewPortLeft);
 
         for (int i=m_lastVisibleTabIndex;i<=target_tab.getIndex();++i){
+            
             scrollTabs(DirectionRight);
 
             if((target_tab.getRect().x()==ViewPortLeft) || (target_tab.getRect().right()>m_viewPortRight)){
@@ -1314,6 +1315,18 @@ void TabBarWidget::adjustTabScrollOnTabSelection(Tab& target_tab){
 
     target_tab.setRect(tab_rect);
 
+}
+
+void TabBarWidget::jumpOnFirstTab(){
+    if(m_tabs.empty())return;
+    adjustTabScrollOnTabSelection(*getTabByIndex(0));
+}
+
+
+void TabBarWidget::jumpOnLastTab(){
+    if(m_tabs.empty())return;
+    if(m_lastVisibleTabIndex > m_firtsVisibleTabIndex)
+    adjustTabScrollOnTabSelection(*getTabByIndex((count()-1)));
 }
 
 void TabBarWidget::processTabEnter(TabId tab_id){
@@ -2007,7 +2020,7 @@ void TabBarWidget::autoTabScrollWhenTabMoving(){
  * - m_scrollOffset is clamped at 0; m_scrollValue = old offset - new offset is the signed delta
  *   consumed by layoutVisibleTabsOnly(), then reset to 0.
  */
-void TabBarWidget::scrollTabs(int direction)
+void TabBarWidget::scrollTabs(int direction,bool _update)
 {
     const int oldScrollOffset = m_scrollOffset;
 
@@ -2019,11 +2032,12 @@ void TabBarWidget::scrollTabs(int direction)
     if (m_hoveredTab) {
         clearHoveredTab();
     }
+    if(_update){
+        layoutVisibleTabsOnly();
+        m_scrollValue = 0;
 
-    layoutVisibleTabsOnly();
-    m_scrollValue = 0;
-
-    update();
+        update();
+    } 
 }
 
 void TabBarWidget::wheelEvent(QWheelEvent *event)
@@ -2053,8 +2067,7 @@ void TabBarWidget::mousePressEvent(QMouseEvent *event)
     else if (event->button() == Qt::RightButton) {
         m_autoScrollAmount=12;    
     }
-
-
+    
     if (m_leftScrollBtn.isMouseOver()){
         m_leftScrollBtn.setPressed(true);
         m_direction=DirectionLeft;

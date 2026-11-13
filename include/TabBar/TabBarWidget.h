@@ -229,6 +229,10 @@ struct ScrollButton{
 };
 
 
+#define DECLARE_COMPONENT_TYPE(name) const ComponentType name = TabBarWidget::initComponentType()
+
+
+
 /**
  * @brief Browser-style tab bar with animated, scrollable and reorderable tabs.
  * @details Typical usage:
@@ -438,6 +442,10 @@ public:
     bool isTabSelected(TabId tab_id);
     bool isTabHovered(TabId tab_id);
 
+    void jumpOnFirstTab();
+    void jumpOnLastTab();
+
+
 protected:
     void paintEvent(QPaintEvent *event) override;
     /**
@@ -538,7 +546,6 @@ private:
      * @overload
      * @param id Tab to update.
      */
-    
      void updateTabSize(TabId id);
 
     void updateVisibleTabSizes(int start_index = -1);
@@ -581,6 +588,8 @@ private:
      */
     void adjustTabScrollOnTabSelection(Tab& tab);
     void autoTabScrollWhenTabMoving();
+
+
 
     void animateTab(Tab& tab,int current_w,int target_w,
         void (TabBarWidget::*onFinishSlot)(AnimationValues&,TabAnimator*),
