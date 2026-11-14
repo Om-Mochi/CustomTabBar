@@ -78,8 +78,9 @@ int main(int argc, char *argv[])
 
     // ComponentType values are unique identifiers used to retrieve each
     // per-tab component later. They are deliberately not enum values.
-    const ComponentType LockComponentType = TabBarWidget::initComponentType();
-    const ComponentType MaximizeComponentType = TabBarWidget::initComponentType();
+    DECLARE_COMPONENT_TYPE(LockComponentType);
+    DECLARE_COMPONENT_TYPE(MaximizeComponentType); 
+
     QHash<TabId, QWidget *> tabPages;
     QHash<TabId, bool> minimized_list;
     QHash<TabId, bool> maximized_list;
@@ -193,34 +194,62 @@ int main(int argc, char *argv[])
         if (id == InvalidTabId)
             return;
         if (auto *lock = tabBar->getTabComponentByComponentType(id, LockComponentType)) {
-            if (auto *button = qobject_cast<CustomButton *>(lock))
+            if (auto *button = qobject_cast<CustomButton *>(lock)){
                 button->setIcon(QIcon(QStringLiteral(":/icons/lock.png")));
-            lock->show();
+                tabBar->setTabComponentVisibleAfterAnimation(id, LockComponentType);
+            }
+
             tabBar->updateTab(id);
         }
     });
+
     QObject::connect(maximizeButton, &QPushButton::clicked, [&] {
         const TabId id = tabBar->getSelectedTabId();
         if (id == InvalidTabId)
             return;
         if (auto *maximize = tabBar->getTabComponentByComponentType(id, MaximizeComponentType)) {
-            maximize->show();
+            tabBar->setTabComponentVisibleAfterAnimation(id, MaximizeComponentType);
+            
             tabBar->updateTab(id);
         }
     });
-    QObject::connect(tabBar, &TabBarWidget::whenCloseButtonPressed, [&](TabId id, CustomButton *) {
-        if (tabPages.contains(id)) {
-            QWidget *page = tabPages.take(id);
-            pages->removeWidget(page);
-            delete page;
-            minimized_list.remove(id);
-            maximized_list.remove(id);
+
+    QObject::connect(tabBar, &TabBarWidget::whenTabSelected, [&](TabId id, TabBarWidget *tabbar) {
+        if (tabPages.contains(id))
+        {
+            pages->setCurrentWidget(tabPages.value(id));
+            tabbar->getTabComponentByComponentType(id, MaximizeComponentType)->show();
         }
+        });
+
+
+
+    QObject::connect(tabBar, &TabBarWidget::whenTabHovered, [&](TabId id, TabBarWidget *tabbar) {
+        
+        auto compo=tabbar->getTabComponentByComponentType(id, MaximizeComponentType);
+        tabBar->setTabComponentVisibleAfterAnimation(id, compo->getComponentType());
+        
+        //tabBar->updateTab(id);
     });
 
-    QObject::connect(tabBar, &TabBarWidget::whenTabSelected, [&](TabId id, TabBarWidget *) {
-        if (tabPages.contains(id))
-            pages->setCurrentWidget(tabPages.value(id));
+
+    QObject::connect(tabBar, &TabBarWidget::whenTabHovereLeave, [&](TabId id, TabBarWidget *tabbar) {
+        
+        auto compo=tabbar->getTabComponentByComponentType(id, MaximizeComponentType);
+        compo->getToggleState()? compo->hide() :compo->show();
+        
+        //tabBar->updateTab(id);
+    });
+
+
+    QObject::connect(tabBar, &TabBarWidget::whenTabRemoved, [&](TabId id, TabBarWidget *) {
+
+        QWidget *page = tabPages.take(id);
+        pages->removeWidget(page);
+        delete page;
+        minimized_list.remove(id);
+        maximized_list.remove(id);
+       
     });
 
     QObject::connect(tabBar, &TabBarWidget::whenComponentPressed,
@@ -235,13 +264,13 @@ int main(int argc, char *argv[])
 
         } else if (component->getComponentType() == MaximizeComponentType) {
             auto *button = qobject_cast<CustomButton *>(component);
-            const bool nowMaximized = !maximized_list.value(id, false);
-            maximized_list[id] = nowMaximized;
-            minimized_list[id] = false;
-            button->setIcon(QIcon(nowMaximized ? QStringLiteral(":/icons/unmaximize.png")
+            
+            button->setIcon(QIcon(button->getToggleState() ? QStringLiteral(":/icons/unmaximize.png")
                                                : QStringLiteral(":/icons/maximize.png")));
             pages->setVisible(!minimized_list.value(id, false));
+
         }
+
         tb->updateTab(id);
     });
 
@@ -293,14 +322,6 @@ int main(int argc, char *argv[])
     
         });
 
-    QObject::connect(tabBar, &TabBarWidget::whenCloseButtonMouseEnter,
-                     [&](TabId, CustomButton *) {
-        tabBar->setCloseButtonIcon(QIcon(QStringLiteral(":/icons/close_orange_icon.png")));
-    });
-    QObject::connect(tabBar, &TabBarWidget::whenCloseButtonMouseLeave,
-                     [&](TabId, CustomButton *) {
-        tabBar->setCloseButtonIcon(QIcon(QStringLiteral(":/icons/close_icon.png")));
-    });
 
     // Add one starting tab so the component controls are visible immediately.
     addTab(QStringLiteral("main.cpp"));

@@ -80,6 +80,6 @@ private:
 
     bool m_mouseOver    = false;
     bool m_clickable    = false;
-    bool m_hidden       = false;
+    bool m_hidden       = true;
     bool m_toggleState  = true;
 };

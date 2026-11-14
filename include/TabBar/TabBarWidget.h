@@ -38,6 +38,7 @@
 #include <functional>
 #include <memory>
 #include <qcolor.h>
+#include <qcontainerfwd.h>
 #include <qcoreevent.h>
 #include <qdatetime.h>
 #include <qevent.h>
@@ -48,6 +49,7 @@
 #include <qlogging.h>
 #include <qmap.h>
 #include <qobject.h>
+#include <qpaintdevice.h>
 #include <qpainter.h>
 #include <qpicture.h>
 #include <qpixmap.h>
@@ -445,6 +447,7 @@ public:
     void jumpOnFirstTab();
     void jumpOnLastTab();
 
+    void setTabComponentVisibleAfterAnimation(TabId id,ComponentType compoType,bool visible=true);
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -537,28 +540,18 @@ private:
      */
     void adjustVisibleLayoutOnTabSizeChange(int source_tab_index,int diff_value=0);
 
-    /**
-     * @brief Recomputes the width of a tab from its visible components and padding.
-     * @param tab Tab to update.
-     */
-    void updateTabSize(Tab& tab);
-    /**
-     * @overload
-     * @param id Tab to update.
-     */
-     void updateTabSize(TabId id);
+    void addComponentWitdh(TabId id,QRect& rect,Component* component,bool make_visible=true);
 
     void updateVisibleTabSizes(int start_index = -1);
 
     void updateComponentRect(Component* component,QRect& tab_rect);
-
+    void updateComponentsVisibilityTask(TabId id);
     /**
      * @brief Shows or hides the tab's and the shared components according to their Visibility.
      * @details Uses the tab's current hovered/selected flags. Manual per-tab components are left untouched.
      * @param tab_id Id of the tab.
-     * @return The components that are visible afterwards (those that were shown by this call).
      */
-    QList<Component*> updateComponentShowOrHideState(TabId tab_id);
+    void updateTabSize(TabId tab_id);
 
     /** @brief Handles dragging: detaches the selected tab, auto-scrolls near the edges and updates the drop indicator. */
     void processTabMove();
@@ -611,9 +604,6 @@ private:
 
 public slots:
     void processMouseMove();
-    void onCloseButtonPressed(TabId tabId,Component* button);
-    void onCloseButtonHovered(TabId tabId,Component* button);
-    void onCloseButtonHoverLeaved(TabId tabId,Component* button);
     void onComponentMouseEnter(TabId id,Component* component);
     void onComponentPressed(TabId id,Component* component);
     void onComponentMouseLeave(TabId id,Component* component);
@@ -631,10 +621,9 @@ signals:
     void whenTabHovered(TabId id,TabBarWidget* tabbar);
     void whenTabHovereLeave(TabId id,TabBarWidget* tabbar);
     void whenTabSelected(TabId id,TabBarWidget* tabbar);
+    void whenTabUnSelected(TabId id,TabBarWidget* tabbar);
 
-    void whenCloseButtonMouseEnter(TabId tabId,CustomButton* btn);
-    void whenCloseButtonPressed(TabId tabId,CustomButton* button);
-    void whenCloseButtonMouseLeave(TabId tabId,CustomButton* button);
+    void whenTabRemoved(TabId id,TabBarWidget* tabbar);
 
     void whenComponentMouseEnter(TabBarWidget* tabbar,TabId tabId,Component* component);
     void whenComponentPressed(TabBarWidget* tabbar,TabId tabId,Component* component);
@@ -660,6 +649,7 @@ private:
 
     std::vector<std::unique_ptr<Tab>> m_tabs;
     QHash<TabId, Tab*> m_tabs_hash;
+    QHash<TabId, QList<Component*>> m_components_task;
     
     // Components shared across all tabs, usually only visible on hover/selection.
     std::vector<Component*> m_sharedTabComponents;
