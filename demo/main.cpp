@@ -67,7 +67,6 @@ int main(int argc, char *argv[])
     layout->addLayout(controls);
 
     auto *tabBar = new TabBarWidget();
-    tabBar->setTabCloseble(true);
     tabBar->setCloseButtonIcon(QIcon(QStringLiteral(":/icons/close_icon.png")));
     layout->addWidget(tabBar);
 

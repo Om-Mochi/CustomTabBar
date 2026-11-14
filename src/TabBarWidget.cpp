@@ -130,6 +130,14 @@ std::unique_ptr<Tab> TabBarWidget::createTab(const QString &title, const QIcon &
     tab->getComponents().push_back(title_text);
     tab->setTitleText(title_text);
 
+    CustomButton* closeBtn=new CustomButton();
+    closeBtn->setBgColor(QColor());
+    closeBtn->setIcon(QIcon(QApplication::style()->standardIcon(QStyle::SP_TitleBarCloseButton)));
+    closeBtn->setVisibility(Visibility::HoverAndActivated);
+    closeBtn->setComponentType(m_CloseButtonType);
+    closeBtn->setComponentSide(ComponentSide::Right);
+    tab->getComponents().push_back(closeBtn);
+    
     return tab;
 } 
 
@@ -180,47 +188,8 @@ void TabBarWidget::insertTab(std::unique_ptr<Tab> tab, int index)
 
 
 void TabBarWidget::setCloseButtonIcon(const QIcon& icon){
-    if(m_closeButton){
-        m_closeButton->setIcon(icon);
-    }
-}
-
-
-
-void TabBarWidget::setSharedTabComponent(Component *compo,ComponentSide side){
     
-    if (side==ComponentSide::Left){
-        int left_last_index=0;
-
-        for (Component* component:m_sharedTabComponents){
-            
-            if (component->getComponentSide()==ComponentSide::Right){
-                break;
-            }
-
-            ++left_last_index;
-        }
-
-        m_sharedTabComponents.insert(m_sharedTabComponents.begin()+left_last_index,compo);
-
-    }
-    else {
-        m_sharedTabComponents.push_back(compo);
-    }
-
-    //connect(compo, &Component::whenMouseEnter,
-    //this, &TabBarWidget::onComponentMouseEnter);
-    //
-    //connect(compo, &Component::whenMouseLeave,
-    //this, &TabBarWidget::onComponentMouseLeave);
-    //
-    //connect(compo, &Component::whenPressed,
-    //this, &TabBarWidget::onComponentPressed);
-    
-    compo->setComponentSide(side);
-
 }
-
 
 
 ComponentType TabBarWidget::initComponentType(){
@@ -377,8 +346,10 @@ QString TabBarWidget::getTabTitle(TabId id){
 }
 
 
-CustomButton* TabBarWidget::getCloseButton(){
-    return m_closeButton;
+CustomButton* TabBarWidget::getCloseButton(TabId id){
+
+  return qobject_cast<CustomButton *>(
+      getTabComponentByComponentType(id, m_CloseButtonType));
 }
 
 ComponentType TabBarWidget::getCloseButtonType()    const{return m_CloseButtonType;}
@@ -395,12 +366,6 @@ Tab* TabBarWidget::getSelectedTab(){
     return m_selectedTab;
 }
 
-
-void TabBarWidget::setCloseButtonType(ComponentType type){
-    
-    m_CloseButtonType=type;
-    m_closeButton->setComponentType(type);
-}
 
 
 void TabBarWidget::setTabData(TabId id, const QVariant& data)
@@ -663,40 +628,6 @@ void TabBarWidget::clearHoveredTab(){
 }
 
 
-void TabBarWidget::setTabCloseble(bool enable){
-    if (enable){
-        //Tab* tab=getSelectedTab();
-        if (!m_closeButton){
-            
-            m_closeButton=new CustomButton();
-            m_closeButton->m_icon=QIcon(QApplication::style()->standardIcon(QStyle::SP_TitleBarCloseButton));
-            m_closeButton->m_bgColor=QColor();
-            m_closeButton->setVisibility(Visibility::HoverAndActivated);
-            m_closeButton->setComponentType(m_CloseButtonType);
-            //setCustomButtons(closeButton,Sides::Right);
-            m_closeButton->setComponentSide(ComponentSide::Right);
-
-            //tab->components_list.insert(tab->components_list.end(),m_closeButton);
-            m_sharedTabComponents.push_back(m_closeButton);
-
-            }
-        /*else {
-            components_list.insert(components_list.begin(),m_closeButton);
-
-            if (components_list[components_list.end()]==m_closeButton)
-            {
-                return;
-            }
-            
-                components_list.insert(components_list.begin(),m_closeButton);
-
-        }*/
-    
-    }
-
-}
-
-
 void TabBarWidget::onComponentMouseEnter(TabId id,Component* component){
     emit whenComponentMouseEnter(this,id, component);
 }
@@ -950,26 +881,6 @@ void TabBarWidget::updateTabSize(TabId id){
         
         else if (component->getVisibility()==Visibility::Manual){
             continue;
-        }
-
-        else {
-            component->hide();
-        }
-    }
-
-    for (int i=0;i<m_sharedTabComponents.size();++i){
-        auto component=m_sharedTabComponents[i];
-
-        if ((tab->isSelected() || tab->isHovered()) && (component->getVisibility()==Visibility::HoverAndActivated)){        
-            addComponentWitdh(id,rect, component);
-        }
-
-        else if (tab->isSelected() && (component->getVisibility()==Visibility::Activated)){
-            addComponentWitdh(id,rect, component);
-        }
-        
-        else if (tab->isHovered() && (component->getVisibility()==Visibility::Hover)){
-            addComponentWitdh(id,rect, component);
         }
 
         else {
@@ -1511,39 +1422,6 @@ void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility visibility
         }
     }
 
-    for (int i=0; i < m_sharedTabComponents.size();i++){
-        
-        Component* components=m_sharedTabComponents[i];
-        if(components->isHidden())continue;
-
-        ComponentSide side=components->getComponentSide();
-
-        QSize size=components->getSize();
-
-        y=((rect.y()+rect.height())/2)-(size.height() / 2);
-
-        //if (!tab.selected && !tab.hovered){continue;}
-
-        if (side==ComponentSide::Left){
-            x += m_style.metrics.paddingLeftRight;
-            QRect rect_c=QRect(x,y,size.width(),size.height());
-            components->setRect(rect_c);
-            components->paint(p);
-            x += size.width();
-            }
-
-        else if (side==ComponentSide::Right) {
-            
-            end_x -= m_style.metrics.paddingLeftRight;
-            end_x -= size.width();
-            
-            QRect rect_c=QRect(end_x,y,size.width(),size.height());
-            components->setRect(rect_c);
-            components->paint(p);
-
-        }
-    
-    }
 }
 
 
@@ -1607,21 +1485,6 @@ Component* TabBarWidget::tabComponentsHitTest(QPoint mousePos,TabId tab_id) {
         
     if (!tab->isSelected() && !tab->isHovered()){
         return nullptr;
-    }
-
-    
-    for (int i=0; i < m_sharedTabComponents.size(); ++i){
-        Component* component=m_sharedTabComponents[i];
-
-        if (component->isHidden()){
-            continue;                                                               
-        } 
-        QRect rect_c=component->getRect();
-        rect_c.translate(rect.x(),rect.y());   
-        if (rect_c.contains(mousePos) && component->isClickable()){
-            return component;
-
-        }
     }
         
     for (int i=0; i < tab->getComponents().size();++i){

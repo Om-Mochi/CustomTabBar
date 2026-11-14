@@ -240,7 +240,6 @@ struct ScrollButton{
  * @details Typical usage:
  * @code
  * auto* bar = new TabBarWidget(parent);
- * bar->setTabCloseble(true);
  * TabId id = bar->addTab("Main", QIcon(":/icons/main.png"));
  * bar->setTabSelected(id);
  * connect(bar, &TabBarWidget::whenTabSelected, this, &MyWindow::onTabSelected);
@@ -323,14 +322,7 @@ public:
      */
     void setTabHovered(TabId id,bool update_paint=true);
 
-    /**
-     * @brief Enables the shared close button.
-     * @details On the first call with @p enable == true a CustomButton with the style's standard
-     * close icon is created (right side, visible on hover or selection) and added to the shared
-     * components. Passing false has no effect.
-     * @param enable true to enable the close button.
-     */
-    void setTabCloseble(bool enable=true);
+
 
     void setCloseButtonIcon(const QIcon& icon);
     void setTabFont(const QFont& font);
@@ -364,15 +356,6 @@ public:
      */
     void setTabComponent(TabId id,Component *component,ComponentSide side=ComponentSide::Right);
 
-    /**
-     * @brief Adds a component that is used by every tab (for example the close button).
-     * @details A Left component is inserted after the existing left components, any other side
-     * is appended at the end. Whether it is visible on a tab depends on its Visibility.
-     * @param component Component to share; must not be null.
-     * @param side Side of the tab the component is aligned to.
-     */
-    void setSharedTabComponent(Component *component,ComponentSide side=ComponentSide::Right);
-
     void setTabData(TabId id, const QVariant& data);
     /**
      * @brief Applies a new style (colors, metrics, borders, font) and re-lays out the bar.
@@ -381,7 +364,6 @@ public:
      */ 
 
     void setTabBarStyle(const TabBarStyle& style);
-    void setCloseButtonType(ComponentType type);
 
     /**
      * @brief Removes the hover state from the hovered tab.
@@ -432,7 +414,7 @@ public:
      * @return First matching component, or nullptr if the tab or component does not exist.
      */
     Component* getTabComponentByComponentType(TabId tab_id,ComponentType component_type);
-    CustomButton* getCloseButton();
+    CustomButton* getCloseButton(TabId id);
     
     ComponentType getCloseButtonType()const ;
     ComponentType getTitleTextType()const ;
@@ -652,11 +634,9 @@ private:
     QHash<TabId, QList<Component*>> m_components_task;
     
     // Components shared across all tabs, usually only visible on hover/selection.
-    std::vector<Component*> m_sharedTabComponents;
+    //std::vector<Component*> m_sharedTabComponents;
     
     QTimer* m_debouncerMouseMove=nullptr;
-
-    CustomButton* m_closeButton=nullptr;
 
     Component* m_mouseOveredComponent=nullptr;  
     
