@@ -233,7 +233,8 @@ struct ScrollButton{
 
 #define DECLARE_COMPONENT_TYPE(name) const ComponentType name = TabBarWidget::initComponentType()
 
-
+#define DLOG() \
+    qDebug().noquote() << "[" << __FUNCTION__ << "]"
 
 /**
  * @brief Browser-style tab bar with animated, scrollable and reorderable tabs.
@@ -553,8 +554,8 @@ private:
      * @param id Id of the tab to select.
      * @param update_paint Accepted for symmetry with setTabSelected(); currently not forwarded.
      */
-    void setTabSelectedAndNotify(TabId id,bool update_paint=true);
-    void setTabHoveredAndNotify(TabId id,bool update_paint=true);
+    void setTabSelectedPrivate(TabId id,bool update_paint=true);
+    void setTabHoveredPrivate(TabId id,bool update_paint=true);
     void updateTabIndexes(int from=0);
 
     /**
@@ -568,11 +569,11 @@ private:
 
     void animateTab(Tab& tab,int current_w,int target_w,
         void (TabBarWidget::*onFinishSlot)(AnimationValues&,TabAnimator*),
-        int step=AnimConsts::AnimationStepLow);
+        int step=AnimConsts::AnimationStepVeryLow);
 
     void animateTab(Tab& tab,int current_w,int target_w,
         std::function<void(AnimationValues&,TabAnimator*)>onFinishSlot,
-        int step=AnimConsts::AnimationStepLow);
+        int step=AnimConsts::AnimationStepVeryLow);
     
 
     void stopAnimateIfTabAnimating(Tab& tab);
@@ -590,7 +591,8 @@ public slots:
     void onComponentPressed(TabId id,Component* component);
     void onComponentMouseLeave(TabId id,Component* component);
     void onAnimationSteps(AnimationValues& val,TabAnimator* animator);
-    void onAnimationFinish(AnimationValues& val,TabAnimator* animator);   
+    void onAnimationFinish(AnimationValues& val,TabAnimator* animator);
+    void onAnimatorDestroy(AnimationValues& val,TabAnimator* animator);   
     void showAndAnimateScrollButtons(); 
     
 signals:
@@ -631,7 +633,7 @@ private:
 
     std::vector<std::unique_ptr<Tab>> m_tabs;
     QHash<TabId, Tab*> m_tabs_hash;
-    QHash<TabId, QList<Component*>> m_components_task;
+    QHash<TabId, QHash<ComponentType,QPair<Component*, bool>>> m_components_task;
     
     // Components shared across all tabs, usually only visible on hover/selection.
     //std::vector<Component*> m_sharedTabComponents;

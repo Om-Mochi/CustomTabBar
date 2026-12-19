@@ -8,6 +8,7 @@
  */
 #pragma once 
 
+#include <csignal>
 #include <cstdint>
 #include <qcolor.h>
 #include <qfont.h>
@@ -154,6 +155,11 @@ class Component:public QObject{
     /** @brief Inverts the toggle state; called by TabBarWidget on every mouse press. */
     virtual void flipToggleState()=0;
     virtual bool getToggleState()const=0;
+    
+    virtual void disableHideOnToggled(bool disable=false)=0;
+    virtual bool isDisableHideOnToggled()const=0;
+
+
 
 
     /** @brief Marks the component hidden (it is then skipped by layout, painting and hit-testing). */

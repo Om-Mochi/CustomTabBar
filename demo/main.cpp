@@ -8,31 +8,29 @@
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QVBoxLayout>
+#include <qabstractspinbox.h>
+#include <qlineedit.h>
 #include <qdebug.h>
 #include <qglobal.h>
+#include <qlogging.h>
 #include <qobject.h>
+#include <sys/types.h>
 
 #include "ComponentInterface.h"
 #include "CustomButton.h"
 #include "TabBar/TabBarWidget.h"
+#include "TitleText.h"
 
 static QIcon nativeFileIcon(const QString &fileName)
 {
     static QFileIconProvider provider;
-    return provider.icon(QFileInfo(QStringLiteral("file.") + QFileInfo(fileName).suffix()));
-}
 
-static CustomButton *makeButton(const QIcon &icon, ComponentType type,
-                                Visibility visibility = Visibility::Manual)
-{
-    auto *button = new CustomButton();
-    button->setIcon(icon);
-    button->setSize(QSize(18, 18));
-    button->setVisibility(visibility);
-    button->setComponentType(type);
-    button->setClickable(true);
-    button->hide();
-    return button;
+    QFileInfo info(fileName);
+
+    if (info.exists())
+        return provider.icon(info);
+
+    return provider.icon(QFileIconProvider::File);
 }
 
 int main(int argc, char *argv[])
@@ -55,6 +53,8 @@ int main(int argc, char *argv[])
     auto *maximizeButton = new QPushButton(QStringLiteral("Show maximize control"));
     auto *insertTabAtbtn = new QPushButton(QStringLiteral("add tab at 4"));
     auto *add100_btn = new QPushButton(QStringLiteral("add 10000 tabs"));
+    auto *updateTabt = new QLineEdit("100");
+
 
     controls->addWidget(addButton);
     controls->addWidget(removeButton);
@@ -62,6 +62,8 @@ int main(int argc, char *argv[])
     controls->addWidget(maximizeButton);
     controls->addWidget(insertTabAtbtn);
     controls->addWidget(add100_btn);
+    controls->addWidget(updateTabt);
+
 
     controls->addStretch();
     layout->addLayout(controls);
@@ -117,10 +119,13 @@ int main(int argc, char *argv[])
         maximizeCompo->setVisibility(Visibility::Manual);
         maximizeCompo->setComponentType(MaximizeComponentType);
         maximizeCompo->setClickable(true);
-        
+        maximizeCompo->disableHideOnToggled(true);
+
+
         tabBar->setTabComponent(id, lockCompo,ComponentSide::Left);
         tabBar->setTabComponent(id, maximizeCompo,ComponentSide::Left);
-        tabBar->setTabSelected(id);
+        //tabBar->setTabSelected(id);
+        tabBar->updateTab(id);
         //tabBar->updateTabPaint(id);
     };
 
@@ -128,6 +133,14 @@ int main(int argc, char *argv[])
         addTab(examples.at(nextExample++ % examples.size()));
     });
 
+    QObject::connect(updateTabt, &QLineEdit::textChanged,
+        [tabBar](const QString &str) {
+            bool ok = false;
+            const TabId id = static_cast<TabId>(str.toUInt(&ok));
+
+            if (ok)
+                tabBar->updateTab(id);
+        });
     auto removeTab = [&](TabId id) {
         if (id == InvalidTabId)
             return;
@@ -217,7 +230,10 @@ int main(int argc, char *argv[])
         if (tabPages.contains(id))
         {
             pages->setCurrentWidget(tabPages.value(id));
-            tabbar->getTabComponentByComponentType(id, MaximizeComponentType)->show();
+            //tabbar->getTabComponentByComponentType(id, MaximizeComponentType)->show();
+            tabBar->setTabComponentVisibleAfterAnimation(id, MaximizeComponentType);
+            
+        
         }
         });
 
@@ -226,17 +242,16 @@ int main(int argc, char *argv[])
     QObject::connect(tabBar, &TabBarWidget::whenTabHovered, [&](TabId id, TabBarWidget *tabbar) {
         
         auto compo=tabbar->getTabComponentByComponentType(id, MaximizeComponentType);
-        tabBar->setTabComponentVisibleAfterAnimation(id, compo->getComponentType());
+        tabBar->setTabComponentVisibleAfterAnimation(id, compo->getComponentType(),true);
         
-        //tabBar->updateTab(id);
     });
 
 
     QObject::connect(tabBar, &TabBarWidget::whenTabHovereLeave, [&](TabId id, TabBarWidget *tabbar) {
         
         auto compo=tabbar->getTabComponentByComponentType(id, MaximizeComponentType);
-        compo->getToggleState()? compo->hide() :compo->show();
         
+        tabBar->setTabComponentVisibleAfterAnimation(id, compo->getComponentType(),false);
         //tabBar->updateTab(id);
     });
 
@@ -259,13 +274,14 @@ int main(int argc, char *argv[])
 
         if (component->getComponentType() == LockComponentType) {
             // Pressing the visible lock control dismisses its icon for this tab.
-            component->hide();
+            tb->setTabComponentVisibleAfterAnimation(id,LockComponentType,false);
 
         } else if (component->getComponentType() == MaximizeComponentType) {
             auto *button = qobject_cast<CustomButton *>(component);
             
             button->setIcon(QIcon(button->getToggleState() ? QStringLiteral(":/icons/unmaximize.png")
                                                : QStringLiteral(":/icons/maximize.png")));
+
             pages->setVisible(!minimized_list.value(id, false));
 
         }
@@ -282,9 +298,11 @@ int main(int argc, char *argv[])
         }
 
         if(component->getComponentType()==MaximizeComponentType){
-            auto maxBtn=qobject_cast<CustomButton*>(component);
-            maxBtn->setIcon(QIcon(QStringLiteral(":/icons/unmaximize.png")));
-        }
+            auto button=qobject_cast<CustomButton*>(component);
+            button->setIcon(QIcon(button->getToggleState() ? QStringLiteral(":/icons/maximize.png")
+                                : QStringLiteral(":/icons/unmaximize.png")));
+          }
+        
     
         if(component->getComponentType()==tb->getCloseButtonType()){
             auto maxBtn=qobject_cast<CustomButton*>(component);
@@ -310,20 +328,22 @@ int main(int argc, char *argv[])
           if (component->getComponentType() == MaximizeComponentType &&
               !component->isHidden()) {
             if (auto *button = qobject_cast<CustomButton *>(component))
-              button->setIcon(QIcon(QStringLiteral(":/icons/maximize.png")));
+
+              button->setIcon(QIcon(button->getToggleState() ? QStringLiteral(":/icons/unmaximize.png")
+                                               : QStringLiteral(":/icons/maximize.png")));
           }
 
         if(component->getComponentType()==tb->getCloseButtonType()){
             auto maxBtn=qobject_cast<CustomButton*>(component);
             maxBtn->setIcon(QIcon(QStringLiteral(":/icons/close_icon.png")));
         }
-        tb->updateTab(id);
+        //tb->updateTab(id);
     
         });
 
 
     // Add one starting tab so the component controls are visible immediately.
-    addTab(QStringLiteral("main.cpp"));
+    addTab(QStringLiteral("first.cpp"));
     window.show();
     return app.exec();
 }

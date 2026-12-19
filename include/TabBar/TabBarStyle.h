@@ -38,21 +38,21 @@ struct TabBarStyle
 {
     struct Colors
     {
-        QColor background = QColor("#253333");
-        QColor selected = QColor("#283b53");
-        QColor hover = QColor("#568b66");
+        QColor background = QColor("#20252b");
+        QColor selected = QColor("#5f5f5f");
+        QColor hover = QColor("#585e7c");
 
-        QColor border = QColor("#8c6e8f");
-        QColor selectedBorder = QColor("#a9d0ff");
-        QColor hoverBorder = QColor("#9affb0");
+        QColor border = QColor("#ffffff");
+        QColor selectedBorder = QColor("#ffbf5e");
+        QColor hoverBorder = QColor("#dec1ff");
 
         QColor title = Qt::white;
         QColor selectedTitle = Qt::white;
         QColor hoverTitle = Qt::white;
         
-        QColor placeTabIndicatore = QColor("#93ffbc");
-        QColor autoScrollEdgeIndicatore = QColor("#cdff93");
-        QColor outOfViewPortIndicatore = QColor("#fd5d51");
+        QColor placeTabIndicatore = QColor("#00ca2c");
+        QColor autoScrollEdgeIndicatore = QColor("#89c7b2");
+        QColor outOfViewPortIndicatore = QColor("#89c7b2");
 
     } colors;
 

@@ -42,11 +42,15 @@ public:
     bool isHidden()                             const override { return m_hidden; }
     bool isClickable()                          const override { return m_clickable; }
     bool isMouseOver()                          const override { return m_mouseOver; }
+    bool isDisableHideOnToggled()               const override { return m_disableHideOnToggle;}
     QRect getRect()                             const override { return m_rect; }
     Visibility getVisibility()                  const override { return m_visibility; }
     ComponentSide getComponentSide()            const override { return m_side; }
-    ComponentType getComponentType()            const override {return m_componentType; }
+    ComponentType getComponentType()            const override { return m_componentType; }
     QSize getSize()                             const override { return m_size; }
+
+    void disableHideOnToggled(bool disable=false) override{m_disableHideOnToggle = disable;}
+
 
     void setVisibility(Visibility v = Visibility::Always) override {
         m_visibility = v;
@@ -71,5 +75,6 @@ private:
     bool m_mouseOver    = false;
     bool m_clickable    = true;
     bool m_hidden       = true;
-    bool m_toggleState  = true;
+    bool m_toggleState  = false;
+    bool m_disableHideOnToggle = true;
 };

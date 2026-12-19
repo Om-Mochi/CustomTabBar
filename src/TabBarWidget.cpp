@@ -63,9 +63,9 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     setMouseTracking(true);
     setFixedHeight(35);
 
-    m_CloseButtonType=initComponentType();
-    m_TabIconType=initComponentType();
-    m_TitleTextType=initComponentType();
+    m_CloseButtonType=7777;
+    m_TabIconType=11111;
+    m_TitleTextType=22222;
 
     m_debouncerMouseMove=new QTimer(this);
     m_debouncerMouseMove->setSingleShot(true);
@@ -87,7 +87,6 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     
     connect(m_autoTabScrollTimer, &QTimer::timeout,
             this, &TabBarWidget::autoTabScrollWhenTabMoving);
-
         
 }
 
@@ -104,7 +103,7 @@ std::unique_ptr<Tab> TabBarWidget::createTab(const QString &title, const QIcon &
     auto tab=std::make_unique<Tab>();
     TabId id=m_nextId++;
     tab->setId(id);
-
+    qDebug()<<icon;
     // Icon is optional
     if (!icon.isNull()){
 
@@ -116,6 +115,7 @@ std::unique_ptr<Tab> TabBarWidget::createTab(const QString &title, const QIcon &
         iconBtn->setVisibility(Visibility::Always);
         iconBtn->setComponentSide(ComponentSide::Left);
         iconBtn->setComponentType(m_TabIconType);
+        iconBtn->show();
         tab->getComponents().push_back(iconBtn);
         tab->setTabIcon(iconBtn);
 
@@ -126,17 +126,19 @@ std::unique_ptr<Tab> TabBarWidget::createTab(const QString &title, const QIcon &
     title_text->setVisibility(Visibility::Always);
     title_text->setComponentSide(ComponentSide::Left);
     title_text->setComponentType(m_TitleTextType);
-
+    title_text->show();
     tab->getComponents().push_back(title_text);
     tab->setTitleText(title_text);
 
     CustomButton* closeBtn=new CustomButton();
     closeBtn->setBgColor(QColor());
-    closeBtn->setIcon(QIcon(QApplication::style()->standardIcon(QStyle::SP_TitleBarCloseButton)));
+    closeBtn->setIcon(QIcon(":/icons/close_icon.png"));
     closeBtn->setVisibility(Visibility::HoverAndActivated);
     closeBtn->setComponentType(m_CloseButtonType);
     closeBtn->setComponentSide(ComponentSide::Right);
+    closeBtn->setClickable(true);
     tab->getComponents().push_back(closeBtn);
+    //setTabComponent(id, closeBtn);    
     
     return tab;
 } 
@@ -151,7 +153,8 @@ void TabBarWidget::addTab(std::unique_ptr<Tab> tab){
 
     auto _tab=getTabById(id);
 
-    setTabSelected(_tab->getId(),false);
+    //setTabSelected(_tab->getId(),false);
+    
     updateTabSize(_tab->getId());
     ////updateTabSize(*_tab);
     //renderTabToPixmap(_tab->getId());
@@ -233,7 +236,7 @@ void TabBarWidget::setTabComponent(TabId id,Component *compo,ComponentSide side)
     components.insert(components.begin()+left_last_index,compo);
 
     compo->setComponentSide(side);
-
+    updateTab(*tab);
 }
 
 
@@ -400,19 +403,8 @@ bool TabBarWidget::isTabHovered(const TabId tab_id){
 }
 
 
-void TabBarWidget::setTabSelectedAndNotify(TabId id,bool update_paint){
-    emit whenTabSelected(id,this);
-    setTabSelected(id);
-}
+void TabBarWidget::setTabSelectedPrivate(TabId id,bool update_paint){
 
-
-/**
- * @details Implementation notes:
- * - @c current_w is measured before the state change and @c target_w after it
- *   (updateComponentShowOrHideState() + //updateTabSize()), then animateTab() interpolates between them.
- * - A running animation of the tab is stopped and discarded first.
- */
-void TabBarWidget::setTabSelected(TabId id,bool update_paint){
     Tab* tabPtr=getTabById(id);
     
     if (tabPtr->isSelected()){
@@ -427,31 +419,57 @@ void TabBarWidget::setTabSelected(TabId id,bool update_paint){
 
     clearSelectedTab();
     
+    emit whenTabSelected(id,this);
+
     tabPtr->setSelected(true);
     m_selectedTab=tabPtr;
-    //updateComponentShowOrHideState(id);
     
     if(update_paint){
         adjustTabScrollOnTabSelection(*m_selectedTab);
-        //updateVisibleTabSizes();
+        stopAnimateIfTabAnimating(*m_selectedTab);
+        m_selectedTab->setSelected(true);
+        updateTabSize(m_selectedTab->getId());
+        int target_w=m_selectedTab->getRect().width();
+
+        animateTab(*m_selectedTab,current_w,target_w,&TabBarWidget::onAnimationFinish);
+        
+    }
+
+}
+
+
+/**
+ * @details Implementation notes:
+ * - @c current_w is measured before the state change and @c target_w after it
+ *   (updateComponentShowOrHideState() + //updateTabSize()), then animateTab() interpolates between them.
+ * - A running animation of the tab is stopped and discarded first.
+ */
+void TabBarWidget::setTabSelected(TabId id,bool update_paint){
+    Tab* tabPtr=getTabById(id);
+    if (tabPtr->isSelected()){
+        return;
+    }
+
+    int current_w=tabPtr->getRect().width();
+    
+    if (tabPtr->isHovered()){
+        clearHoveredTab();
+    }
+
+    clearSelectedTab();
+    
+    tabPtr->setSelected(true);
+    m_selectedTab=tabPtr;
+    
+    if(update_paint){
+        adjustTabScrollOnTabSelection(*m_selectedTab);
         stopAnimateIfTabAnimating(*m_selectedTab);
         
         m_selectedTab->setSelected(true);
         updateTabSize(m_selectedTab->getId());
-        //updateTabSize(*m_selectedTab);
         int target_w=m_selectedTab->getRect().width();
         
-        //updateComponentShowOrHideState(m_selectedtab->getId());
-        ////updateTabSize(*m_selectedTab);
-        //m_selectedTab->selected=true;
-
         animateTab(*m_selectedTab,current_w,target_w,&TabBarWidget::onAnimationFinish);
-        
-        ////updateTabSize(*tabPtr);
-        //updateVisibleTabSizes();
-        //renderTabToPixmap(id);
-        //layoutVisibleTabsOnly();
-        //update();
 
     }
       
@@ -467,13 +485,12 @@ void TabBarWidget::setTabSelected(TabId id,bool update_paint){
 void TabBarWidget::clearSelectedTab(){
     if (!m_selectedTab)return;
 
-    emit whenTabUnSelected(m_selectedTab->getId(), this);
-
-
     stopAnimateIfTabAnimating(*m_selectedTab);
+    emit whenTabUnSelected(m_selectedTab->getId(), this);
     
-    m_selectedTab->setSelected(true);
-    updateTabSize(m_selectedTab->getId());
+    
+    //m_selectedTab->setSelected(true);
+    //updateTabSize(m_selectedTab->getId());
     //updateTabSize(*m_selectedTab);
     int current_w=m_selectedTab->getRect().width();
     
@@ -481,7 +498,7 @@ void TabBarWidget::clearSelectedTab(){
     updateTabSize(m_selectedTab->getId());
     //updateTabSize(*m_selectedTab);
     int target_w=m_selectedTab->getRect().width();
-
+    qDebug()<<"unselect :"<<m_selectedTab->getIndex()<<current_w<<target_w;
     adjustVisibleLayoutOnTabSizeChange(m_selectedTab->getIndex(),
                                        current_w - target_w);
 
@@ -491,7 +508,7 @@ void TabBarWidget::clearSelectedTab(){
                 &TabBarWidget::onAnimationFinish);
     }
     else{
-        updateTabSize(m_selectedTab->getId());
+        //updateTabSize(m_selectedTab->getId());
         //updateTabSize(*m_selectedTab);
         renderTabToPixmap(m_selectedTab->getId());
         update();
@@ -510,7 +527,8 @@ void TabBarWidget::clearSelectedTab(){
 }
 
 
-void TabBarWidget::setTabHoveredAndNotify(TabId id,bool update_paint){
+void TabBarWidget::setTabHoveredPrivate(TabId id,bool update_paint){
+
 
     Tab* tabPtr=getTabById(id);
     
@@ -518,13 +536,35 @@ void TabBarWidget::setTabHoveredAndNotify(TabId id,bool update_paint){
         return;
     }
     
+    clearHoveredTab();
+    
     if (tabPtr->isSelected()){
         return;
     }
+    DLOG()<<"Target :"<<id;
     emit whenTabHovered(tabPtr->getId(),this);
-
-    setTabHovered(id,update_paint);
     
+    tabPtr->setHovered(true);
+    m_hoveredTab=tabPtr;
+    QApplication::setOverrideCursor(Qt::PointingHandCursor);
+    
+    if(update_paint){
+        
+        if(m_hoveredTab->isAnimating()){
+            
+            m_hoveredTab->setAnimating(false);
+            m_hoveredTab->getAnimator()->stop();
+            m_hoveredTab->clearAnimator();
+            
+        }
+        
+        int current_w=m_hoveredTab->getRect().width();
+        m_hoveredTab->setHovered(true);
+        updateTabSize(m_hoveredTab->getId());
+        int target_w=m_hoveredTab->getRect().width();
+
+        animateTab(*m_hoveredTab,current_w,target_w,&TabBarWidget::onAnimationFinish);
+    }
 }
 
 
@@ -540,6 +580,7 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
     if (tabPtr->isHovered()){
         return;
     }
+    DLOG()<<"Target :"<<id;
     
     clearHoveredTab();
     
@@ -549,7 +590,7 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
     
     tabPtr->setHovered(true);
     m_hoveredTab=tabPtr;
-    updateTabSize(id);
+    //updateTabSize(id);
     QApplication::setOverrideCursor(Qt::PointingHandCursor);
     
     if(update_paint){
@@ -571,11 +612,11 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
         //updateTabSize(*m_hoveredTab);
         int target_w=m_hoveredTab->getRect().width();
 
-        m_hoveredTab->setHovered(false);
-        updateTabSize(m_hoveredTab->getId());
+        //m_hoveredTab->setHovered(false);
+        //updateTabSize(m_hoveredTab->getId());
         //updateTabSize(*m_hoveredTab);
 
-        m_hoveredTab->setHovered(true);
+        //m_hoveredTab->setHovered(true);
         animateTab(*m_hoveredTab,current_w,target_w,&TabBarWidget::onAnimationFinish);
         //layoutVisibleTabsOnly();
         //update();
@@ -592,12 +633,12 @@ void TabBarWidget::setTabHovered(TabId id,bool update_paint){
 void TabBarWidget::clearHoveredTab(){
     
     if (m_hoveredTab){
+        DLOG();
         //updateComponentShowOrHideState(m_hoveredtab->getId());
         ////updateTabSize(*m_hoveredTab);
         //update(m_hoveredTab->rect)
         // ;
-        emit whenTabHovereLeave(m_hoveredTab->getId(),this);
-
+        
         if(m_hoveredTab->isAnimating()){
             
             m_hoveredTab->setAnimating(false);
@@ -605,9 +646,12 @@ void TabBarWidget::clearHoveredTab(){
             m_hoveredTab->clearAnimator();
             
         }
-
-        m_hoveredTab->setHovered(true);
-        updateTabSize(m_hoveredTab->getId());
+        
+        emit whenTabHovereLeave(m_hoveredTab->getId(),this);
+        
+        
+        //m_hoveredTab->setHovered(true);
+        //updateTabSize(m_hoveredTab->getId());
         //updateTabSize(*m_hoveredTab);
         int current_w=m_hoveredTab->getRect().width();
         
@@ -615,7 +659,6 @@ void TabBarWidget::clearHoveredTab(){
         updateTabSize(m_hoveredTab->getId());
         //updateTabSize(*m_hoveredTab);
         int target_w=m_hoveredTab->getRect().width();
-
 
         animateTab(*m_hoveredTab,current_w,target_w,&TabBarWidget::onAnimationFinish);
 
@@ -673,13 +716,15 @@ void TabBarWidget::stopAnimateIfTabAnimating(Tab& tab){
 
 void TabBarWidget::onAnimationFinish(AnimationValues& val,TabAnimator* animator){
     auto tab=animator->getTarget<Tab>();
+    updateComponentsVisibilityTask(tab->getId());
     tab->setAnimating(false);
     tab->clearAnimator();                
     
     //updateComponentShowOrHideState(tab->getId());
-    updateComponentsVisibilityTask(tab->getId());
     //updateTabSize(*tab);
     renderTabToPixmap(tab->getId());
+    layoutVisibleTabsOnly();
+
     update();
                 
 }
@@ -702,9 +747,14 @@ void TabBarWidget::animateTab(
     tab.initAnimator();
     AnimationValues anival;
 
+    DLOG()<<"Target Animation Tab :"<<tab.getId();
+    DLOG()<<"Current W :"<<initial_w<<"Target W :"<<target_w; 
+
+
     if (initial_w == target_w) {
-        updateTabSize(tab.getId());
+        //updateTabSize(tab.getId());
         //updateTabSize(tab);
+        updateComponentsVisibilityTask(tab.getId());
         renderTabToPixmap(tab.getId());
         layoutVisibleTabsOnly();
         update();
@@ -722,6 +772,10 @@ void TabBarWidget::animateTab(
 
     connect(tab.getAnimator(), &TabAnimator::whenAnimationFinish, this,
             onFinishSlot);
+
+
+    connect(tab.getAnimator(), &TabAnimator::whenDestroyed, this,
+            &TabBarWidget::onAnimatorDestroy);
 
 
     tab.setAnimating(true);
@@ -758,6 +812,21 @@ void TabBarWidget::animateTab(
 
     tab.setAnimating(true);
     tab.getAnimator()->startAnimate(anival);
+}
+
+
+void TabBarWidget::onAnimatorDestroy(AnimationValues &val, TabAnimator *animator){
+    if(auto tab=animator->getTarget<Tab>()){
+
+        if(m_components_task.contains(tab->getId())){
+            m_components_task.remove(tab->getId());
+            auto rect=tab->getRect();
+            rect.setWidth(val.currentValue);
+            tab->setRect(rect);
+        } 
+    }
+
+
 }
 
 
@@ -804,25 +873,36 @@ void TabBarWidget::setTabComponentVisibleAfterAnimation(TabId id,ComponentType c
     if(!component->isHidden()==visible)return;
 
     if(m_components_task.contains(id)){
-        auto &task=m_components_task[id];
-        task.push_back(component);
+        auto &compo_hash=m_components_task[id];
+        compo_hash[compoType]=QPair<Component*, bool>(component,visible);
+        
     }else {
-        QList<Component *> task;
-        task.push_back(component);
-        m_components_task.insert(id,task);
+        
+        QHash<ComponentType, QPair<Component*, bool>> compo_hash;
+        compo_hash[compoType]=QPair<Component*, bool>(component,visible);
+        m_components_task.insert(id,compo_hash); 
+        DLOG()<<compo_hash;
     }
 }
 
 
 void TabBarWidget::updateComponentsVisibilityTask(TabId id){
-    
+
     if(!m_components_task.contains(id))return;
 
     auto &task=m_components_task[id];
 
-    for (Component* component : task){
+    for (QPair<Component*, bool>pair_ : task){
         
-        component->isHidden() ? component->show() : component->hide();
+        auto compo=pair_.first;
+        auto visible=pair_.second;
+        DLOG()<<compo<<visible;
+        if(compo->isDisableHideOnToggled() && compo->getToggleState()){
+            compo->show();
+            continue;
+        }
+
+        visible ? compo->show() : compo->hide();
 
     }
     
@@ -835,11 +915,8 @@ void TabBarWidget::addComponentWitdh(TabId id,QRect &rect, Component *component,
     
     if(make_visible){
         rect.setWidth(rect.width() + component->getSize().width() + m_style.metrics.paddingLeftRight);
+        setTabComponentVisibleAfterAnimation(id,component->getComponentType());
     }
-    qDebug()<<"state : "<<!component->isHidden();
-    if((!component->isHidden()) == make_visible) return;
-
-    setTabComponentVisibleAfterAnimation(id,component->getComponentType());
 
 }
 
@@ -855,13 +932,15 @@ void TabBarWidget::updateTabSize(TabId id){
 
     int pad = m_style.metrics.paddingLeftRight;
     
+    if(!tab)return;
+    
     auto rect=tab->getRect();
     rect.setWidth(pad);
-
-    if(!tab)return;
+    
 
     for (int i=0;i<tab->getComponents().size();++i){
         auto component=tab->getComponents()[i];
+
 
         if ((tab->isSelected() || tab->isHovered()) && (component->getVisibility()==Visibility::HoverAndActivated)){        
             addComponentWitdh(id,rect, component);
@@ -878,12 +957,49 @@ void TabBarWidget::updateTabSize(TabId id){
         else if (component->getVisibility()==Visibility::Always){
             addComponentWitdh(id,rect, component);
         }
-        
-        else if (component->getVisibility()==Visibility::Manual){
-            continue;
-        }
 
+        else if (component->getVisibility()==Visibility::Manual){
+            
+            if(component->getToggleState() && component->isDisableHideOnToggled()){
+                addComponentWitdh(id,rect, component);
+                continue;
+            }
+            
+            if(!m_components_task.contains(id)){
+                if(!component->isHidden()){
+                    addComponentWitdh(id,rect, component);
+                }
+                continue;
+            }
+            if(m_components_task.contains(id)){
+
+                auto &tsk=m_components_task[id];
+                if(tsk.contains(component->getComponentType()))
+                {
+                    if(!tsk[component->getComponentType()].second)
+                    {
+                        //rect.setWdth(rect.width() + component->getSize().width() + m_style.metrics.paddingLeftRight);
+                        component->hide();
+                        continue;
+                    }    
+                }
+            }
+            
+            if(!component->isHidden()){
+                addComponentWitdh(id,rect, component);
+            }
+            else{
+                auto &list=m_components_task[id];
+                if(list.contains(component->getComponentType()))
+                addComponentWitdh(id,rect, component);
+            }
+
+            
+
+        }
         else {
+            //addComponentWitdh(id,rect, component,false);
+            
             component->hide();
         }
     }
@@ -1184,7 +1300,7 @@ void TabBarWidget::jumpOnLastTab(){
 
 void TabBarWidget::processTabEnter(TabId tab_id){
 
-    setTabHoveredAndNotify(tab_id);
+    setTabHoveredPrivate(tab_id,true);
     QApplication::setOverrideCursor(Qt::PointingHandCursor);
 }
 
@@ -1265,24 +1381,23 @@ void TabBarWidget::renderTabToPixmap(TabId tabId)
     
     // Pixmap-local coordinates: the tab must be drawn at x = 0 here (NOT ViewPortLeft).
     auto tab_rect=tab->getRect();
-
+    
     tab_rect.moveLeft(0);
     tab->setRect(tab_rect);
-
+    
     QPixmap pix(tab->getRect().size());
     pix.fill(Qt::transparent);
-
+    
     QPainter painter(&pix);
     // Convert widget coordinates into pixmap-local coordinates.
     //painter.translate(-tab->rect.topLeft());
-
+    
     paintTab(painter, *tab);
-
+    
     tab->setRect(back_rect);
     tab->setTabPixMap(pix);
-
+    
 }
-
 void TabBarWidget::paintEvent(QPaintEvent *event)
 {
     // -1 means there are no tabs (see layoutTabs) — nothing to paint.
@@ -1737,7 +1852,7 @@ void TabBarWidget::placeMovingTab(){
         }
         //setTabSelectedAndNotify(id,false);
 
-        setTabSelected(id,false);
+        setTabSelectedPrivate(id,false);
         m_tabPlaceIndicatorRect=QRect();
         updateTabSize(id);
         ////updateTabSize(* m_tabs[m_movingTabPlaceIndex]);
@@ -1763,7 +1878,7 @@ void TabBarWidget::placeMovingTab(){
         m_tabs_hash[id] = &* m_tabs[m_movingTabPlaceIndex];        
 
 
-        setTabSelected(id,false);
+        setTabSelectedPrivate(id,false);
         updateTabSize(id);
 
         m_tabPlaceIndicatorRect=QRect();
@@ -1899,7 +2014,7 @@ void TabBarWidget::mousePressEvent(QMouseEvent *event)
         return;
     }
 
-    setTabSelectedAndNotify(id);
+    setTabSelected(id,true);
 
     if (event->button()==Qt::LeftButton){
         m_mouseLeftPressedPos=event->pos();
