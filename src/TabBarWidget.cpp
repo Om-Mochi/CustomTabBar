@@ -84,7 +84,7 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     
     
     m_autoTabScrollTimer=new QTimer(this);
-    m_autoTabScrollTimer->setInterval(TimerInterval30FPS);
+    m_autoTabScrollTimer->setInterval(TimerInterval60FPS);
     
     connect(m_autoTabScrollTimer, &QTimer::timeout,
             this, &TabBarWidget::autoTabScrollWhenTabMoving);
@@ -1818,8 +1818,8 @@ void TabBarWidget::processTabMove()
         m_direction=DirectionLeft;
         m_tabPlaceIndicatorRect.moveLeft(ViewPortLeft);
         m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
-
-        m_autoTabScrollTimer->start(TimerInterval30FPS);
+        m_autoScrollAmount=AutoScrollAmount;
+        m_autoTabScrollTimer->start(TimerInterval60FPS);
         return;
     }   
     
@@ -1830,8 +1830,9 @@ void TabBarWidget::processTabMove()
 
         m_tabPlaceIndicatorRect.moveLeft(m_viewPortRight - m_style.metrics.tabSpacing);
         m_indicatorColor=m_style.colors.autoScrollEdgeIndicatore;
+        m_autoScrollAmount=AutoScrollAmount;
     
-        m_autoTabScrollTimer->start(TimerInterval30FPS);
+        m_autoTabScrollTimer->start(TimerInterval60FPS);
         return;
     }
 
@@ -1910,7 +1911,7 @@ void TabBarWidget::placeMovingTab(){
         }
         //setTabSelectedAndNotify(id,false);
 
-        setTabSelectedPrivate(id,false);
+        setTabSelected(id,false);
         m_tabPlaceIndicatorRect=QRect();
         updateTabSize(id);
         ////updateTabSize(* m_tabs[m_movingTabPlaceIndex]);
@@ -1936,7 +1937,7 @@ void TabBarWidget::placeMovingTab(){
         m_tabs_hash[id] = &* m_tabs[m_movingTabPlaceIndex];        
 
 
-        setTabSelectedPrivate(id,false);
+        setTabSelected(id,false);
         updateTabSize(id);
 
         m_tabPlaceIndicatorRect=QRect();
