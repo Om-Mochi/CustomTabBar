@@ -136,9 +136,11 @@ int main(int argc, char *argv[])
         [tabBar](const QString &str) {
             bool ok = false;
             const TabId id = static_cast<TabId>(str.toUInt(&ok));
-
-            if (ok)
-                tabBar->updateTab(id);
+            if(!tabBar->isValidTabId(id))return ;
+            if (ok){
+                tabBar->setTabSelected(id);
+                //tabBar->updateTab(id);
+            }
         });
     auto removeTab = [&](TabId id) {
         if (id == InvalidTabId)
@@ -226,13 +228,14 @@ int main(int argc, char *argv[])
     });
 
     QObject::connect(tabBar, &TabBarWidget::whenTabSelected, [&](TabId id, TabBarWidget *tabbar) {
+        
+        
         if (tabPages.contains(id))
         {
             pages->setCurrentWidget(tabPages.value(id));
             //tabbar->getTabComponentByComponentType(id, MaximizeComponentType)->show();
             tabBar->setTabComponentVisibleAfterAnimation(id, MaximizeComponentType);
             
-        
         }
         });
 

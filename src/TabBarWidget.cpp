@@ -187,7 +187,7 @@ void TabBarWidget::insertTab(std::unique_ptr<Tab> tab, int index)
     updateTabIndexes(index);
     auto _tab=getTabByIndex(index);
     
-    setTabSelected(_tab->getId(),false);
+    setTabSelectedPrivate(_tab->getId(),false);
     updateTabSize(_tab->getId());
     //updateTabSize(*_tab);
     renderTabToPixmap(_tab->getId());
@@ -436,7 +436,6 @@ void TabBarWidget::setTabSelectedPrivate(TabId id,bool update_paint){
     }
 
     clearSelectedTab();
-    
     emit whenTabSelected(id,this);
 
     tabPtr->setSelected(true);
@@ -1293,6 +1292,14 @@ void TabBarWidget::adjustTabScrollOnTabSelection(Tab& target_tab){
 
         tab_rect.moveLeft(ViewPortLeft);
         m_firtsVisibleTabIndex=target_tab.getIndex();
+        layoutVisibleTabsOnly();
+
+        for(int i=m_firtsVisibleTabIndex ; i<=m_lastVisibleTabIndex;++i){
+            auto tab = getTabByIndex(i);
+            updateTabSize(tab->getId());
+            renderTabToPixmap(*tab);
+        }
+        update();
     }
 
     else if(target_tab.getIndex() >= m_lastVisibleTabIndex){
@@ -1300,8 +1307,9 @@ void TabBarWidget::adjustTabScrollOnTabSelection(Tab& target_tab){
         tab_rect.moveLeft(ViewPortLeft);
 
         for (int i=m_lastVisibleTabIndex;i<=target_tab.getIndex();++i){
-            
+            m_scrollAmount=50;
             scrollTabs(DirectionRight);
+            m_scrollAmount=ScrollAmount;
 
             if((target_tab.getRect().x()==ViewPortLeft) || (target_tab.getRect().right()>m_viewPortRight)){
                 i=0;
@@ -2066,7 +2074,7 @@ void TabBarWidget::mousePressEvent(QMouseEvent *event)
         return;
     }
 
-    setTabSelected(id,true);
+    setTabSelectedPrivate(id,true);
 
     if (event->button()==Qt::LeftButton){
         m_mouseLeftPressedPos=event->pos();
