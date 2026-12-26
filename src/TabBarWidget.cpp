@@ -63,9 +63,9 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     setMouseTracking(true);
     setFixedHeight(35);
 
-    m_CloseButtonType=7777;
-    m_TabIconType=11111;
-    m_TitleTextType=22222;
+    m_CloseButtonType=3;
+    m_TabIconType=1;
+    m_TitleTextType=2;
 
     m_debouncerMouseMove=new QTimer(this);
     m_debouncerMouseMove->setSingleShot(true);
@@ -87,7 +87,17 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     
     connect(m_autoTabScrollTimer, &QTimer::timeout,
             this, &TabBarWidget::autoTabScrollWhenTabMoving);
-        
+
+            
+    TabBarColorManager* dialog= new TabBarColorManager(m_style.colors,this);
+    
+    connect(dialog, &TabBarColorManager::colorsChanged,
+            this, [this]() {
+        // Refresh your tab bar
+        this->updateTabBar();
+    });
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->show();
 }
 
 
@@ -240,7 +250,7 @@ void TabBarWidget::setTabComponent(TabId id,Component *compo,ComponentSide side)
 }
 
 
-const TabBarStyle& TabBarWidget::getTabBarStyle(){
+TabBarStyle& TabBarWidget::getTabBarStyle(){
     return m_style;
 }
 
@@ -773,10 +783,8 @@ void TabBarWidget::animateTab(
     connect(tab.getAnimator(), &TabAnimator::whenAnimationFinish, this,
             onFinishSlot);
 
-
     connect(tab.getAnimator(), &TabAnimator::whenDestroyed, this,
             &TabBarWidget::onAnimatorDestroy);
-
 
     tab.setAnimating(true);
     tab.getAnimator()->startAnimate(anival);
@@ -1439,20 +1447,20 @@ void TabBarWidget::paintTab(QPainter &p,Tab &tab)
     if(tab.isHovered())
     {           
         p.fillRect(rect,m_style.colors.hover);
-        paintTabComponents(p, tab, Visibility::Hover);
+        paintTabComponents(p, tab, m_style.colors.hoverTitle,Visibility::Hover);
         paintTabBorder(p, rect, m_style.colors.hoverBorder);
     }
 
     else if(tab.isSelected()){
 
         p.fillRect(rect,m_style.colors.selected);
-        paintTabComponents(p, tab, Visibility::Activated);
+        paintTabComponents(p, tab, m_style.colors.selectedTitle,Visibility::Activated);
         paintTabBorder(p, rect, m_style.colors.selectedBorder);
         
     }
     else{
         p.fillRect(rect,m_style.colors.background);
-        paintTabComponents(p, tab, Visibility::Always);
+        paintTabComponents(p, tab, m_style.colors.title,Visibility::Always);
         paintTabBorder(p, rect, m_style.colors.border);
 
     }
@@ -1497,7 +1505,7 @@ void TabBarWidget::paintTabBorder(QPainter&p,const QRect &rect,const QColor &col
  * - @c x grows with every left component, @c end_x shrinks with every right component.
  * - Each component's rect is stored with setRect() right before it is painted.
  */
-void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility visibility){
+void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,const QColor& textcol,Visibility visibility){
 
 
     QRect rect=tab.getRect();
@@ -1521,6 +1529,7 @@ void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility visibility
             x += m_style.metrics.paddingLeftRight;
             QRect rect_c=QRect(x,y,size.width(),size.height());
             components->setRect(rect_c);
+            components->setTextColor(textcol);
             components->paint(p);
             x += size.width();
         }
@@ -1532,6 +1541,7 @@ void TabBarWidget::paintTabComponents(QPainter &p,Tab& tab,Visibility visibility
             
             QRect rect_c=QRect(end_x,y,size.width(),size.height());
             components->setRect(rect_c);
+            components->setTextColor(textcol);
             components->paint(p);
 
         }

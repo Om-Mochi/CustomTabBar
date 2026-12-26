@@ -20,11 +20,13 @@ public:
     void setIcon(const QIcon& icon)             { m_icon = icon; }
     void setBgColor(const QColor& color)        { m_bgColor = color; }
     void setBorderColor(const QColor& color)    { m_borderColor = color; }
+    void setTextColor(const QColor& color)      override{ m_textColor = color; }
     void setBorderThickness(int thickness)      { m_borderThickness = thickness; }
 
     QIcon getIcon()                             const { return m_icon; }
     const QColor& getBgColor()                  const { return m_bgColor; }
     const QColor& getBorderColor()              const { return m_borderColor; }
+    const QColor& getTextColor()                const { return m_textColor; }
     int getBorderThickness()                    const { return m_borderThickness; }
     
     void show()                                 override { m_hidden = false; }
@@ -66,6 +68,7 @@ private:
     QColor m_borderColor;
     QRect  m_rect;
     ComponentType m_componentType;
+    QColor m_textColor = Qt::white;
     
     int m_borderThickness = 0;
     QSize m_size = QSize(18, 18);

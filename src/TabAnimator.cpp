@@ -23,7 +23,6 @@ TabAnimator::~TabAnimator(){
 void TabAnimator::startAnimate(AnimationValues& val){
     m_animVal=val;
     m_animTabTimer->start(AnimConsts::AnimationTimerInterval60F);
-    
 }
 
 void TabAnimator::stop(){

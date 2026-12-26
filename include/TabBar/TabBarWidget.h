@@ -35,6 +35,7 @@
 #include <QEvent>
 
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <memory>
 #include <qcolor.h>
@@ -59,6 +60,7 @@
 #include <qvariant.h>
 #include <qwindowdefs.h>
 
+#include <utility>
 #include <vector>
 
 /**
@@ -235,7 +237,7 @@ struct ScrollButton{
 
 #define DLOG() \
     qDebug().noquote() << "[" << __FUNCTION__ << "]"
-
+#define VLOG(x) std::cerr <<"["<< #x << " = " << x << "]" "\n" 
 /**
  * @brief Browser-style tab bar with animated, scrollable and reorderable tabs.
  * @details Typical usage:
@@ -422,7 +424,7 @@ public:
     ComponentType getTabIconButtonType()const ;
 
     const QVariant& getTabData(TabId id);
-    const TabBarStyle& getTabBarStyle();
+    TabBarStyle& getTabBarStyle();
     
     bool isTabSelected(TabId tab_id);
     bool isTabHovered(TabId tab_id);
@@ -477,7 +479,7 @@ private:
      * @param tab Tab whose components are painted.
      * @param v Visibility context of the state being painted (not used for filtering at the moment).
      */
-    void paintTabComponents(QPainter &p,Tab& tab,Visibility v);
+    void paintTabComponents(QPainter &p,Tab& tab,const QColor& textcol,Visibility v);
     void paintTabBorder(QPainter&p,const QRect &rect,const QColor &color);
     void paintScrollButton(QPainter&p);
 
@@ -565,15 +567,13 @@ private:
     void adjustTabScrollOnTabSelection(Tab& tab);
     void autoTabScrollWhenTabMoving();
 
-
-
     void animateTab(Tab& tab,int current_w,int target_w,
         void (TabBarWidget::*onFinishSlot)(AnimationValues&,TabAnimator*),
-        int step=AnimConsts::AnimationStepVeryLow);
+        int step=AnimConsts::AnimationStepLow);
 
     void animateTab(Tab& tab,int current_w,int target_w,
         std::function<void(AnimationValues&,TabAnimator*)>onFinishSlot,
-        int step=AnimConsts::AnimationStepVeryLow);
+        int step=AnimConsts::AnimationStepLow);
     
 
     void stopAnimateIfTabAnimating(Tab& tab);
@@ -633,7 +633,7 @@ private:
 
     std::vector<std::unique_ptr<Tab>> m_tabs;
     QHash<TabId, Tab*> m_tabs_hash;
-    QHash<TabId, QHash<ComponentType,QPair<Component*, bool>>> m_components_task;
+    QHash<TabId, QHash<ComponentType,std::pair<Component*, bool>>> m_components_task;
     
     // Components shared across all tabs, usually only visible on hover/selection.
     //std::vector<Component*> m_sharedTabComponents;

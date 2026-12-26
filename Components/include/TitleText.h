@@ -20,7 +20,7 @@ public:
     
     void setText(const QString& text)           { m_text = text; }
     void setFont(const QFont& font)             { m_font = font; }
-    void setTextColor(const QColor& color)      { m_textColor = color; }
+    void setTextColor(const QColor& color)      override{ m_textColor = color; }
     void setElideMode(Qt::TextElideMode mode)   { m_elideMode = mode; }
     void setAlignment(Qt::Alignment alignment)  { m_alignment = alignment; }
     

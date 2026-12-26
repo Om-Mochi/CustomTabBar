@@ -159,7 +159,7 @@ class Component:public QObject{
     virtual void disableHideOnToggled(bool disable=false)=0;
     virtual bool isDisableHideOnToggled()const=0;
 
-
+    virtual void setTextColor(const QColor& color)=0;
 
 
     /** @brief Marks the component hidden (it is then skipped by layout, painting and hit-testing). */

@@ -26,11 +26,10 @@ static QIcon nativeFileIcon(const QString &fileName)
     static QFileIconProvider provider;
 
     QFileInfo info(fileName);
+    //if (info.exists())
+    return provider.icon(info);
 
-    if (info.exists())
-        return provider.icon(info);
-
-    return provider.icon(QFileIconProvider::File);
+    //return provider.icon(QFileIconProvider::File);
 }
 
 int main(int argc, char *argv[])
@@ -317,7 +316,7 @@ int main(int argc, char *argv[])
         tabBar, &TabBarWidget::whenComponentMouseLeave,
         [&](TabBarWidget *tb, TabId id, Component *component) {
         
-
+        DLOG();
 
         if (component->getComponentType() == LockComponentType &&
               !component->isHidden()) {
@@ -337,7 +336,7 @@ int main(int argc, char *argv[])
             auto maxBtn=qobject_cast<CustomButton*>(component);
             maxBtn->setIcon(QIcon(QStringLiteral(":/icons/close_icon.png")));
         }
-        //tb->updateTab(id);
+        tb->updateTab(id);
     
         });
 
