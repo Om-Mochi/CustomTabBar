@@ -1965,7 +1965,10 @@ void TabBarWidget::scrollTabs(int direction)
 
     layoutVisibleTabsOnly();
     m_scrollValue = 0;
-
+    //updateTabBar();
+    if(m_lastVisibleTabIndex != -1){
+        updateTab(getIdByIndex(m_lastVisibleTabIndex));
+    }
     update();
 }
 
