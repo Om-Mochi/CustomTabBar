@@ -10,6 +10,7 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 #include <asm-generic/errno.h>
+#include <cstdlib>
 #include <memory>
 #include <qapplication.h>
 #include <qcolor.h>
@@ -1191,8 +1192,10 @@ void TabBarWidget::layoutVisibleTabsOnly(){
                 - m_style.metrics.tabSpacing
             );
             prevTab->setRect(rect);
-
+            
+            renderTabToPixmap(prevTab->getId());
             m_firtsVisibleTabIndex -= 1;
+
         }
         else if (m_scrollValue <= -1){
             if (m_firtsVisibleTabIndex + 1 > total_tabs - 1){
@@ -1202,6 +1205,8 @@ void TabBarWidget::layoutVisibleTabsOnly(){
                 m_scrollValue = 0;
                 return;
             }
+
+            freeTabPixmap(getIdByIndex(m_firtsVisibleTabIndex));
             m_firtsVisibleTabIndex += 1;
         }
 
@@ -1213,6 +1218,7 @@ void TabBarWidget::layoutVisibleTabsOnly(){
         m_lastVisibleTabIndex=total_tabs-1;
         m_indicatorColor=m_style.colors.outOfViewPortIndicatore;
     }
+    
 
     if ((m_tabs[m_lastVisibleTabIndex]->getRect().right() + m_style.metrics.tabSpacing) < m_viewPortRight){
         if (m_scrollValue <= 1){
@@ -1245,6 +1251,11 @@ void TabBarWidget::layoutVisibleTabsOnly(){
 
         if((tab->getRect().x() < m_viewPortRight) && (m_viewPortRight <= (tab->getRect().right()+m_style.metrics.tabSpacing))){
             m_needScrolling=true;   
+            renderTabToPixmap(*tab);
+
+            if ((m_lastVisibleTabIndex+1) < (total_tabs-1)){
+            freeTabPixmap(getIdByIndex(m_lastVisibleTabIndex+1));
+            }
             break;
         }
 
@@ -1371,6 +1382,15 @@ void TabBarWidget::processComponentLeave(TabId tab_id){
 
 }
 
+void TabBarWidget::freeTabPixmap(TabId tabId){
+    if (!isValidTabId(tabId))
+        return;
+
+    auto tab =getTabById(tabId);
+    if(!tab->getTabPixMap().isNull()){
+        tab->setTabPixMap(QPixmap{});
+    }
+}
 
 /**
  * @details Implementation notes:
@@ -1385,27 +1405,35 @@ void TabBarWidget::renderTabToPixmap(TabId tabId)
         return;
 
     auto tab = getTabById(tabId);
-    auto back_rect=tab->getRect();
+    renderTabToPixmap(*tab);
+    
+}
+
+void TabBarWidget::renderTabToPixmap(Tab &tab){
+    
+    auto back_rect=tab.getRect();
     
     // Pixmap-local coordinates: the tab must be drawn at x = 0 here (NOT ViewPortLeft).
-    auto tab_rect=tab->getRect();
+    auto tab_rect=tab.getRect();
     
     tab_rect.moveLeft(0);
-    tab->setRect(tab_rect);
+    tab.setRect(tab_rect);
     
-    QPixmap pix(tab->getRect().size());
+    QPixmap pix(tab.getRect().size());
     pix.fill(Qt::transparent);
     
     QPainter painter(&pix);
     // Convert widget coordinates into pixmap-local coordinates.
-    //painter.translate(-tab->rect.topLeft());
+    //painter.translate(-tab.rect.topLeft());
     
-    paintTab(painter, *tab);
+    paintTab(painter, tab);
     
-    tab->setRect(back_rect);
-    tab->setTabPixMap(pix);
-    
+    tab.setRect(back_rect);
+    tab.setTabPixMap(pix);
+
 }
+
+
 void TabBarWidget::paintEvent(QPaintEvent *event)
 {
     // -1 means there are no tabs (see layoutTabs) — nothing to paint.
@@ -1963,11 +1991,12 @@ void TabBarWidget::scrollTabs(int direction)
         clearHoveredTab();
     }
 
+
     layoutVisibleTabsOnly();
     m_scrollValue = 0;
     //updateTabBar();
     if(m_lastVisibleTabIndex != -1){
-        updateTab(getIdByIndex(m_lastVisibleTabIndex));
+        //updateTab(getIdByIndex(m_lastVisibleTabIndex));
     }
     update();
 }

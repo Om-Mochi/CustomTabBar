@@ -489,6 +489,8 @@ private:
      * @param tabId Id of the tab to render.
      */
     void renderTabToPixmap(TabId tabId);
+    void renderTabToPixmap(Tab &tab);
+    void freeTabPixmap(TabId tabId);
 
     //void drawText(QPainter &p,const Tab &tab);
     void scrollTabs(int direction);
