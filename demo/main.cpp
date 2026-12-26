@@ -124,7 +124,7 @@ int main(int argc, char *argv[])
         tabBar->setTabComponent(id, lockCompo,ComponentSide::Left);
         tabBar->setTabComponent(id, maximizeCompo,ComponentSide::Left);
         //tabBar->setTabSelected(id);
-        tabBar->updateTab(id);
+        //tabBar->updateTab(id);
         //tabBar->updateTabPaint(id);
     };
 

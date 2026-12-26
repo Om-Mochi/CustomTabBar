@@ -114,7 +114,6 @@ std::unique_ptr<Tab> TabBarWidget::createTab(const QString &title, const QIcon &
     auto tab=std::make_unique<Tab>();
     TabId id=m_nextId++;
     tab->setId(id);
-    qDebug()<<icon;
     // Icon is optional
     if (!icon.isNull()){
 
@@ -160,20 +159,21 @@ void TabBarWidget::addTab(std::unique_ptr<Tab> tab){
     auto id=tab->getId();   
     m_tabs_hash.insert(tab->getId(), tab.get());
     m_tabs.push_back(std::move(tab));
-    
 
     auto _tab=getTabById(id);
 
     //setTabSelected(_tab->getId(),false);
     
     updateTabSize(_tab->getId());
-    ////updateTabSize(*_tab);
-    //renderTabToPixmap(_tab->getId());
-    //layoutVisibleTabsOnly();
-    //update();
-    animateTab(*_tab, 0, _tab->getRect().width(),
-               &TabBarWidget::onAnimationFinish, AnimConsts::AnimationStepHigh);
 
+    if(isTabInsideViewPort(_tab->getId())){
+        ////updateTabSize(*_tab);
+        //renderTabToPixmap(_tab->getId());
+        //layoutVisibleTabsOnly();
+        //update();
+        animateTab(*_tab, 0, _tab->getRect().width(),
+        &TabBarWidget::onAnimationFinish, AnimConsts::AnimationStepHigh);
+    }
 }
 
 
@@ -227,8 +227,6 @@ Component* TabBarWidget::getTabComponentByComponentType(TabId tab_id,ComponentTy
 
 
 
-
-
 void TabBarWidget::setTabComponent(TabId id,Component *compo,ComponentSide side){
     auto tab=getTabById(id);
 
@@ -247,7 +245,6 @@ void TabBarWidget::setTabComponent(TabId id,Component *compo,ComponentSide side)
     components.insert(components.begin()+left_last_index,compo);
 
     compo->setComponentSide(side);
-    updateTab(*tab);
 }
 
 
@@ -412,6 +409,16 @@ bool TabBarWidget::isTabHovered(const TabId tab_id){
     if(tab_id==getHoveredTabId())return true;
     else return false;
 }
+
+bool TabBarWidget::isTabInsideViewPort(TabId id){
+    if(!isValidTabId(id))return false;
+
+    auto tab=getTabById(id);
+    if(!m_needScrolling)return true;
+    if((tab->getIndex() >= m_firtsVisibleTabIndex) && (tab->getIndex() <= m_lastVisibleTabIndex))return true;
+    return false;
+}
+
 
 
 void TabBarWidget::setTabSelectedPrivate(TabId id,bool update_paint){
@@ -751,6 +758,8 @@ void TabBarWidget::animateTab(
     void (TabBarWidget::*onFinishSlot)(AnimationValues&,TabAnimator*),
     int step) {
 
+    if(!isTabInsideViewPort(tab.getId()))return;
+
     if (tab.isAnimating()) {
         return;
     }
@@ -1025,13 +1034,14 @@ void TabBarWidget::updateTab(TabId id){
 }
 
 void TabBarWidget::updateTab(Tab& tab){
-    int currentWitdh= tab.getRect().width();
-    updateTabSize(tab.getId());
-    ////updateTabSize(tab);
-    int targetWitdh = tab.getRect().width();
-    
-    
-    animateTab(tab, currentWitdh, targetWitdh, &TabBarWidget::onAnimationFinish);
+    if(isTabInsideViewPort(tab.getId())){
+        int currentWitdh= tab.getRect().width();
+        updateTabSize(tab.getId());
+        ////updateTabSize(tab);
+        int targetWitdh = tab.getRect().width();
+
+        animateTab(tab, currentWitdh, targetWitdh, &TabBarWidget::onAnimationFinish);
+    }
 
 }
 
@@ -1193,6 +1203,7 @@ void TabBarWidget::layoutVisibleTabsOnly(){
             );
             prevTab->setRect(rect);
             
+            updateTabSize(prevTab->getId());
             renderTabToPixmap(prevTab->getId());
             m_firtsVisibleTabIndex -= 1;
 
@@ -1251,8 +1262,9 @@ void TabBarWidget::layoutVisibleTabsOnly(){
 
         if((tab->getRect().x() < m_viewPortRight) && (m_viewPortRight <= (tab->getRect().right()+m_style.metrics.tabSpacing))){
             m_needScrolling=true;   
-            renderTabToPixmap(*tab);
 
+            updateTabSize(tab->getId());
+            renderTabToPixmap(*tab);
             if ((m_lastVisibleTabIndex+1) < (total_tabs-1)){
             freeTabPixmap(getIdByIndex(m_lastVisibleTabIndex+1));
             }
@@ -1995,9 +2007,7 @@ void TabBarWidget::scrollTabs(int direction)
     layoutVisibleTabsOnly();
     m_scrollValue = 0;
     //updateTabBar();
-    if(m_lastVisibleTabIndex != -1){
         //updateTab(getIdByIndex(m_lastVisibleTabIndex));
-    }
     update();
 }
 

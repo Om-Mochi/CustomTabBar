@@ -433,6 +433,8 @@ public:
     void jumpOnLastTab();
 
     void setTabComponentVisibleAfterAnimation(TabId id,ComponentType compoType,bool visible=true);
+    bool isTabInsideViewPort(TabId id);
+
 
 protected:
     void paintEvent(QPaintEvent *event) override;
