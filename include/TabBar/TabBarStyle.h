@@ -34,7 +34,13 @@ enum BorderSide : uint8_t{
     All    = 0b1111,
 
 };
+constexpr BorderSide operator|(BorderSide a, BorderSide b) {
+    return static_cast<BorderSide>(static_cast<uint8_t>(a) | static_cast<uint8_t>(b));
+}
 
+constexpr BorderSide& operator|=(BorderSide& a, BorderSide b) {
+    return a = a | b;
+}
 /**
  * @brief Collection of all appearance settings used when painting a TabBarWidget.
  * @details Defaults give a dark theme. Apply a modified copy with TabBarWidget::setTabBarStyle().

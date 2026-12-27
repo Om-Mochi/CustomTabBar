@@ -18,6 +18,7 @@
 
 #include "ComponentInterface.h"
 #include "CustomButton.h"
+#include "TabBar/TabBarStyle.h"
 #include "TabBar/TabBarWidget.h"
 #include "TitleText.h"
 
@@ -70,6 +71,10 @@ int main(int argc, char *argv[])
     auto *tabBar = new TabBarWidget();
     tabBar->setCloseButtonIcon(QIcon(QStringLiteral(":/icons/close_icon.png")));
     layout->addWidget(tabBar);
+
+    auto style=tabBar->getTabBarStyle();
+    style.borders = BorderSide::Top | BorderSide::Bottom;
+    tabBar->setTabBarStyle(style);
 
     auto *pages = new QStackedWidget();
     pages->setStyleSheet(QStringLiteral("QStackedWidget { border: 1px solid #46515c; background: #20252b; }"));
