@@ -1,432 +1,286 @@
-# CustomTabBar
+/**
+ * CustomTabBar demo
+ *
+ * Build and run (from the project root):
+ *     cmake -S . -B build
+ *     cmake --build build
+ * Then run the demo executable from the build folder.
+ *
+ * Needs Qt 6 Widgets. The icons under ":/icons/" must be in your .qrc file.
+ *
+ * Shows:
+ *   1. Creating, inserting and removing tabs
+ *   2. Linking each tab to a page by its TabId
+ *   3. Adding custom components (lock and maximize buttons)
+ *   4. Reacting to tab and component signals
+ *   5. Choosing which borders are drawn
+ */
+#include <QApplication>
+#include <QFileIconProvider>
+#include <QFileInfo>
+#include <QHBoxLayout>
+#include <QHash>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMainWindow>
+#include <QPushButton>
+#include <QStackedWidget>
+#include <QVBoxLayout>
 
-A custom Qt 6 tab bar designed with performance, flexibility, and smooth interactions in mind.
-
-## Demo
-
-### Tab bar
-
-![Tab bar demo](assets/tabbar_30fps.gif)
-
-### Components
-
-![Components demo](assets/component_30fps.gif)
-
-## Why I built this
-
-While working on my upcoming DockingSystem project, I used `QTabBar` for docks and containers. Its tabs are identified by index, and indexes shift when tabs are removed or moved, so I had to keep fixing my dock bookkeeping by hand.
-
-So I built CustomTabBar. Every tab gets a stable `TabId`, which makes it easy to keep each tab linked to its dock. I also wanted it to be reusable, with components you can build yourself.
-
-## Features
-
-- **Stable Tab IDs**: IDs survive reordering and removal
-- **Viewport Rendering**: only visible tabs are laid out and painted
-- **Pixmap Caching**: each visible tab is drawn from a cached image
-- **Smooth Animations**: for adding, removing, hovering and selecting
-- **Drag and Drop Reordering**: with a drop indicator
-- **Edge Auto-Scroll**: the bar scrolls while you drag a tab to its edge
-- **Component System**: build your own tab parts with the `Component` interface
-- **Smart Visibility**: components show and hide automatically
-- **Custom Styling**: colors, borders, spacing and font
-
-## Guides
-
-Click a section to open it.
-
-<details>
-<summary><b>How to create tabs</b></summary>
-
-```cpp
-#include "TabBar/TabBarWidget.h"
-#include "TabBar/TabBarStyle.h"
-
-auto *bar = new TabBarWidget(parent);   // fixed height: 35 px
-
-auto tab = bar->createTab("main.cpp", QIcon(":/icons/cpp.png")); // icon may be QIcon()
-TabId id = tab->getId();                // read the ID before moving the tab
-bar->addTab(std::move(tab));
-
-bar->setTabSelected(id, true);
-```
-
-Every tab gets a title and a close button. The default close icon is `:/icons/close_icon.png`, so add it to your Qt resources.
-
-### What happens
-
-1. `createTab()` builds a `std::unique_ptr<Tab>` with an optional icon, a title and a close button.
-2. You still own the tab, so you can read its ID or set it up.
-3. `addTab()` moves it into the bar. It does not select it.
-
-### Full example
-
-```cpp
-auto *bar = new TabBarWidget(this);
-auto *layout = new QVBoxLayout(this);
-layout->addWidget(bar);
-
-const QStringList files = {"main.cpp", "TabBar.h", "notes.md"};
-for (const QString &file : files) {
-    auto tab = bar->createTab(file);
-    const TabId id = tab->getId();
-    bar->addTab(std::move(tab));
-    bar->setTabData(id, file);
-}
-
-bar->setTabSelected(bar->getIdByIndex(0));
-```
-
-</details>
-
-<details>
-<summary><b>How to manage tabs</b></summary>
-
-```cpp
-auto other = bar->createTab("notes.md", QIcon());
-TabId otherId = other->getId();
-bar->insertTab(std::move(other), 0);    // insert at an index; also selects it
-
-bar->setTabTitle(id, "app.cpp");
-bar->setTabIcon(id, QIcon(":/icons/new.png")); // only if the tab was created with an icon
-bar->setTabData(id, QVariant("/path/app.cpp"));
-QString path = bar->getTabData(id).toString();
-
-TabId current = bar->getSelectedTabId(); // InvalidTabId if none
-bar->jumpOnFirstTab();
-bar->jumpOnLastTab();
-bar->removeTab(otherId);                 // animated
-```
-
-Pass only IDs of tabs that exist in the bar.
-
-### Look up tabs
-
-| Call | Returns |
-|---|---|
-| `count()` | Number of tabs |
-| `getIndexById(id)` | Current position of a tab |
-| `getIdByIndex(index)` | ID at a position |
-| `getTabById(id)` | `Tab*` owned by the bar |
-| `getTabTitle(id)`, `getTabIcon(id)` | Title and icon |
-| `getSelectedTabId()`, `getHoveredTabId()` | ID, or `InvalidTabId` |
-| `isTabSelected(id)`, `isTabHovered(id)` | `bool` |
-
-`isValidTabId()` only checks that an ID is not `InvalidTabId`. It does not check that the tab exists. An index must be from `0` to `count() - 1`.
-
-### Select a neighbor before closing
-
-Removing the selected tab does not select another one.
-
-```cpp
-if (bar->isTabSelected(id) && bar->count() > 1) {
-    const int i = bar->getIndexById(id);
-    bar->setTabSelected(bar->getIdByIndex(i > 0 ? i - 1 : i + 1));
-}
-bar->removeTab(id);
-```
-
-</details>
-
-<details>
-<summary><b>How to handle signals</b></summary>
-
-```cpp
-connect(bar, &TabBarWidget::whenTabSelected, this,
-        [](TabId id, TabBarWidget *source) { /* show this dock */ });
-
-connect(bar, &TabBarWidget::whenTabRemoved, this,
-        [](TabId id, TabBarWidget *source) { /* close this dock */ });
-
-connect(bar, &TabBarWidget::whenComponentPressed, this,
-        [](TabBarWidget *source, TabId id, Component *component) { });
-```
-
-Others: `whenTabUnSelected`, `whenTabHovered`, `whenTabHovereLeave`, `whenComponentMouseEnter`, `whenComponentMouseLeave`.
-
-`setTabSelected()` does not emit `whenTabSelected`; a mouse click does. The close button removes its tab and does not emit `whenComponentPressed`.
-
-| Signal | Emitted when |
-|---|---|
-| `whenTabSelected` | A tab is pressed, before it is marked selected |
-| `whenTabUnSelected` | A tab is about to lose selection |
-| `whenTabHovered` | The pointer enters an unselected tab |
-| `whenTabHovereLeave` | A hovered tab is no longer hovered |
-| `whenTabRemoved` | The close animation has finished |
-
-Inside `whenTabSelected`, use the `id` argument instead of `getSelectedTabId()`.
-
-### Link tabs to docks
-
-```cpp
-QHash<TabId, QWidget *> docks;   // member of your container
-
-connect(bar, &TabBarWidget::whenTabSelected, this,
-        [this](TabId id, TabBarWidget *) {
-            if (auto *dock = docks.value(id)) dock->raise();
-        });
-
-connect(bar, &TabBarWidget::whenTabRemoved, this,
-        [this](TabId id, TabBarWidget *) {
-            if (auto *dock = docks.take(id)) dock->deleteLater();
-        });
-```
-
-</details>
-
-<details>
-<summary><b>How to add components</b></summary>
-
-Give each kind of component its own type, then attach it to a tab.
-
-```cpp
+#include "ComponentInterface.h"
 #include "CustomButton.h"
+#include "TabBar/TabBarStyle.h"
+#include "TabBar/TabBarWidget.h"
 
-DECLARE_COMPONENT_TYPE(PinType);                  // once per kind, at file scope
-
-auto *pin = new CustomButton();
-pin->setIcon(QIcon(":/icons/pin.png"));
-pin->setSize(QSize(18, 18));
-pin->setBgColor(QColor());
-pin->setClickable(true);
-pin->setVisibility(Visibility::HoverAndActivated);
-pin->setComponentType(PinType);
-pin->show();
-
-bar->setTabComponent(id, pin, ComponentSide::Right);
-bar->updateTab(id);                      // recalculate width
-
-connect(bar, &TabBarWidget::whenComponentPressed, this,
-        [](TabBarWidget *, TabId id, Component *c) {
-            if (c->getComponentType() == PinType) {
-                bool pinned = c->getToggleState(); // flips on each press
-            }
-        });
-```
-
-Create one component instance per tab.
-
-| Visibility | Shown when |
-|---|---|
-| `Always` | Always |
-| `Hover` | Tab is hovered |
-| `Activated` | Tab is selected |
-| `HoverAndActivated` | Hovered or selected |
-| `Manual` | You call `show()` / `hide()` |
-
-### Change built-in parts
-
-```cpp
-if (auto *close = bar->getCloseButton(id)) {
-    close->setIcon(QIcon(":/icons/my_close.png"));
-    close->setBorderColor(QColor("#555555"));
-    close->setBorderThickness(1);
-    bar->updateTab(id);
-}
-```
-
-### Find a component later
-
-```cpp
-Component *c = bar->getTabComponentByComponentType(id, PinType);
-if (c) c->setToggleState(false);
-bar->updateTab(id);
-```
-
-### Show or hide by hand
-
-```cpp
-pin->setVisibility(Visibility::Manual);
-pin->show();             // or pin->hide()
-bar->updateTab(id);      // resize and redraw
-```
-
-</details>
-
-<details>
-<summary><b>How to build your own component</b></summary>
-
-**1. Declare a type** so you can recognise your component later.
-
-```cpp
-#include "TabBar/TabBarWidget.h"   // defines DECLARE_COMPONENT_TYPE
-
-DECLARE_COMPONENT_TYPE(DotType);
-```
-
-**2. Implement the interface.** Subclass `Component` from `ComponentInterface.h`. Every pure virtual method must be overridden.
-
-```cpp
-class DotComponent : public Component
+// Returns the system icon for a file name (the file does not need to exist).
+static QIcon nativeFileIcon(const QString &fileName)
 {
-    Q_OBJECT
+    static QFileIconProvider provider;
+    return provider.icon(QFileInfo(fileName));
+}
 
-public:
-    explicit DotComponent(QObject *parent = nullptr) : Component(parent) {}
+// Creates a clickable 18x18 button component. It stays hidden until shown.
+static CustomButton *makeButton(const QString &iconPath, ComponentType type)
+{
+    auto *button = new CustomButton();
+    button->setIcon(QIcon(iconPath));
+    button->setSize(QSize(18, 18));
+    button->setVisibility(Visibility::Manual);   // we decide when it shows
+    button->setComponentType(type);              // used to find it later
+    button->setClickable(true);
+    return button;
+}
 
-    void paint(QPainter &p) override {
-        p.save();
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(Qt::NoPen);
-        p.setBrush(m_toggled ? QColor(Qt::green) : m_color);
-        p.drawEllipse(m_rect);
-        p.restore();
-    }
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
 
-    // Geometry and placement
-    QSize getSize() const override { return m_size; }
-    void setSize(QSize size) override { m_size = size; }
-    QRect getRect() const override { return m_rect; }
-    void setRect(const QRect &rect) override { m_rect = rect; }
-    ComponentSide getComponentSide() const override { return m_side; }
-    void setComponentSide(ComponentSide side) override { m_side = side; }
+    // ---------------- Window and toolbar ----------------
+    QMainWindow window;
+    window.setWindowTitle("CustomTabBar demo");
+    window.resize(980, 580);
 
-    // Visibility
-    Visibility getVisibility() const override { return m_visibility; }
-    void setVisibility(Visibility v) override { m_visibility = v; }
-    void show() override { m_hidden = false; }
-    void hide() override { m_hidden = true; }
-    bool isHidden() const override { return m_hidden; }
+    auto *central = new QWidget(&window);
+    auto *layout = new QVBoxLayout(central);
+    layout->setContentsMargins(12, 12, 12, 12);
+    layout->setSpacing(10);
+    window.setCentralWidget(central);
 
-    // Mouse and toggle
-    bool isMouseOver() const override { return m_mouseOver; }
-    void setMouseOver(bool f) override { m_mouseOver = f; }
-    bool isClickable() const override { return m_clickable; }
-    void setClickable(bool enable = true) override { m_clickable = enable; }
-    bool getToggleState() const override { return m_toggled; }
-    void setToggleState(bool state = false) override { m_toggled = state; }
-    void flipToggleState() override { m_toggled = !m_toggled; }
-    bool isDisableHideOnToggled() const override { return m_keepWhenToggled; }
-    void disableHideOnToggled(bool disable = false) override { m_keepWhenToggled = disable; }
+    auto *controls = new QHBoxLayout();
+    auto *addButton = new QPushButton("Add tab");
+    auto *insertButton = new QPushButton("Insert at 4");
+    auto *closeButton = new QPushButton("Close selected");
+    auto *lockButton = new QPushButton("Lock selected");
+    auto *maximizeButton = new QPushButton("Show maximize");
+    auto *bulkButton = new QPushButton("Add 1000 tabs");
+    auto *selectEdit = new QLineEdit();
+    selectEdit->setPlaceholderText("Select by TabId");
 
-    // Color and type
-    void setTextColor(const QColor &color) override { m_color = color; }
-    ComponentType getComponentType() const override { return m_type; }
-    void setComponentType(ComponentType type) override { m_type = type; }
+    for (QWidget *w : std::initializer_list<QWidget *>{
+             addButton, insertButton, closeButton, lockButton,
+             maximizeButton, bulkButton, selectEdit})
+        controls->addWidget(w);
+    controls->addStretch();
+    layout->addLayout(controls);
 
-private:
-    QSize m_size{10, 10};
-    QRect m_rect;
-    QColor m_color = Qt::white;
-    ComponentType m_type = 0;
-    ComponentSide m_side = ComponentSide::Left;
-    Visibility m_visibility = Visibility::Always;
-    bool m_hidden = true;
-    bool m_mouseOver = false;
-    bool m_clickable = false;
-    bool m_toggled = false;
-    bool m_keepWhenToggled = false;
-};
-```
+    // ---------------- Tab bar and pages -----------------
+    auto *tabBar = new TabBarWidget();
+    layout->addWidget(tabBar);
 
-Put the class in its own header so CMake's `AUTOMOC` can process `Q_OBJECT`. The tab bar passes the current title color to `setTextColor()`, so the dot follows your style.
+    // Borders are bit flags, so combine any sides with |
+    TabBarStyle style = tabBar->getTabBarStyle();
+    style.borders = BorderSide::Top | BorderSide::Bottom;
+    tabBar->setTabBarStyle(style);
 
-**3. Configure it and attach it to a tab.**
+    auto *pages = new QStackedWidget();
+    pages->setStyleSheet("QStackedWidget { border: 1px solid #46515c; background: #20252b; }");
+    layout->addWidget(pages, 1);
 
-```cpp
-auto *dot = new DotComponent();
-dot->setComponentType(DotType);
-dot->setVisibility(Visibility::Always);
-dot->setClickable(true);
-dot->show();
+    // ---------------- Component types -------------------
+    // Declare once per kind of component.
+    DECLARE_COMPONENT_TYPE(LockType);
+    DECLARE_COMPONENT_TYPE(MaximizeType);
 
-bar->setTabComponent(id, dot, ComponentSide::Left);
-bar->updateTab(id);
-```
+    // TabId never changes, so it is a safe key for your own data.
+    QHash<TabId, QWidget *> tabPages;
 
-**4. React to clicks.** The tab must be hovered or selected to receive them.
+    const QStringList examples = {"main.cpp", "app.js", "data.sql",
+                                  "image.png", "build.cmake", "notes.md"};
+    int nextExample = 0;
+    auto nextName = [&] { return examples.at(nextExample++ % examples.size()); };
 
-```cpp
-connect(bar, &TabBarWidget::whenComponentPressed, this,
-        [](TabBarWidget *, TabId id, Component *c) {
-            if (c->getComponentType() == DotType) {
-                // your action
-            }
-        });
-```
+    // ---------------- Helpers ---------------------------
+    auto showPage = [&](TabId id) {
+        if (QWidget *page = tabPages.value(id))
+            pages->setCurrentWidget(page);
+    };
 
-### How the tab bar uses your methods
+    auto showComponent = [&](TabId id, ComponentType type, bool visible) {
+        tabBar->setTabComponentVisibleAfterAnimation(id, type, visible);
+    };
 
-| Method | Used for |
-|---|---|
-| `getSize()` | Tab width and layout |
-| `setRect()` | Position inside the tab, starting from the tab's top-left |
-| `paint()` | Drawing into the tab's cached image |
-| `isClickable()` | Whether a press reaches the component |
-| `flipToggleState()` | Called on every press |
+    // setTabSelected() emits no whenTabSelected, so update the page here.
+    auto selectTab = [&](TabId id) {
+        tabBar->setTabSelected(id);
+        showPage(id);
+        tabBar->updateTab(id);
+    };
 
-After you change a component's data yourself, call `bar->updateTab(id)` to redraw it.
+    // index < 0 appends the tab, otherwise inserts it there.
+    auto addTab = [&](const QString &fileName, int index = -1) -> TabId {
+        // 1. Create the tab and read its ID before moving it
+        auto tab = tabBar->createTab(fileName, nativeFileIcon(fileName));
+        const TabId id = tab->getId();
 
-</details>
+        // 2. Create the page first: insertTab() emits whenTabSelected
+        auto *page = new QLabel("Content page for " + fileName);
+        page->setAlignment(Qt::AlignCenter);
+        page->setStyleSheet("color: #e5e7eb; font-size: 20px;");
+        pages->addWidget(page);
+        tabPages.insert(id, page);
 
-<details>
-<summary><b>How to customize style, borders and selection</b></summary>
+        // 3. Hand the tab to the tab bar
+        if (index < 0)
+            tabBar->addTab(std::move(tab));
+        else
+            tabBar->insertTab(std::move(tab), qMin(index, tabBar->count()));
 
-The style is shared by **all** tab bars. Edit it, then call `updateTabBar()` to redraw.
+        // 4. Attach the components
+        auto *lock = makeButton(":/icons/lock.png", LockType);
+        lock->disableHideOnToggled(false);      // a click can dismiss it
 
-```cpp
-TabBarStyle &style = bar->getTabBarStyle();
+        auto *maximize = makeButton(":/icons/maximize.png", MaximizeType);
+        maximize->disableHideOnToggled(false);   
 
-// Background and text
-style.colors.background    = QColor("#1e1e1e");
-style.colors.title         = QColor("#aaaaaa");
+        tabBar->setTabComponent(id, lock, ComponentSide::Left);
+        tabBar->setTabComponent(id, maximize, ComponentSide::Left);
 
-// Selection
-style.colors.selected      = QColor("#2d2d30");
-style.colors.selectedTitle = QColor("#ffffff");
 
-// Hover
-style.colors.hover         = QColor("#37373d");
-style.colors.hoverTitle    = QColor("#ffffff");
+        return id;
+    };
 
-// Borders
-style.colors.border         = QColor("#333333");
-style.colors.selectedBorder = QColor("#007acc");
-style.colors.hoverBorder    = QColor("#555555");
-style.borders                 = BorderSide::Left | BorderSide::Bottom;
-style.metrics.borderThickness = 2;
+    // ---------------- Toolbar actions -------------------
+    QObject::connect(addButton, &QPushButton::clicked, &window,
+                     [&] { addTab(nextName()); });
 
-// Spacing
-style.metrics.paddingLeftRight = 8;
-style.metrics.tabSpacing       = 2;
+    QObject::connect(insertButton, &QPushButton::clicked, &window,
+                     [&] { addTab(nextName(), 4); });
 
-// Drag indicators
-style.colors.placeTabIndicatore       = QColor("#007acc");
-style.colors.autoScrollEdgeIndicatore = QColor("#ffaa00");
-style.colors.outOfViewPortIndicatore  = QColor("#666666");
+    QObject::connect(bulkButton, &QPushButton::clicked, &window, [&] {
+        for (int i = 0; i < 1000; ++i)
+            addTab(nextName());
+    });
 
-bar->updateTabBar();
-```
+    // The page is deleted in whenTabRemoved, after the close animation.
+    QObject::connect(closeButton, &QPushButton::clicked, &window, [&] {
+        const TabId id = tabBar->getSelectedTabId();
+        if (id != InvalidTabId)
+            tabBar->removeTab(id);
+    });
 
-Change the font with `bar->setTabFont(QFont("Inter", 10));`.
+    // Adds the lock icon. It is only visual and does not block closing.
+    QObject::connect(lockButton, &QPushButton::clicked, &window, [&] {
+        const TabId id = tabBar->getSelectedTabId();
+        if (id == InvalidTabId)
+            return;
+        if (auto *lock = tabBar->getTabComponentByComponentType(id, LockType)) {
+            lock->setToggleState(false);
+            showComponent(id, LockType, true);
+            tabBar->updateTab(id);
+        }
+    });
 
-### Choose which borders to draw
+    QObject::connect(maximizeButton, &QPushButton::clicked, &window, [&] {
+        const TabId id = tabBar->getSelectedTabId();
+        if (id == InvalidTabId)
+            return;
+        showComponent(id, MaximizeType, true);
+        tabBar->updateTab(id);
+    });
 
-Each side is a bit flag, so combine any sides with `|`.
+    // Press Enter to select a tab by its ID (IDs start at 100).
+    QObject::connect(selectEdit, &QLineEdit::returnPressed, &window, [&] {
+        bool ok = false;
+        const TabId id = selectEdit->text().toUInt(&ok);
+        if (ok && tabPages.contains(id))   // never pass an unknown ID
+            selectTab(id);
+    });
 
-```cpp
-TabBarStyle &style = bar->getTabBarStyle();
+    // ---------------- Tab signals -----------------------
+    QObject::connect(tabBar, &TabBarWidget::whenTabSelected, &window,
+                     [&](TabId id, TabBarWidget *) {
+        showPage(id);
+        showComponent(id, MaximizeType, true);
+    });
 
-style.borders = BorderSide::Bottom;                        // bottom only
-style.borders = BorderSide::Left | BorderSide::Bottom;     // left + bottom
-style.borders = BorderSide::Bottom | BorderSide::Top;      // bottom + top
-style.borders = BorderSide::Left | BorderSide::Right
-              | BorderSide::Top;                           // open bottom
-style.borders = BorderSide::Left | BorderSide::Right
-              | BorderSide::Top | BorderSide::Bottom;      // full box
+    QObject::connect(tabBar, &TabBarWidget::whenTabUnSelected, &window,
+                     [&](TabId id, TabBarWidget *) {
+        showComponent(id, MaximizeType, false);
+    });
 
-bar->updateTabBar();                                       // redraw
-```
+    QObject::connect(tabBar, &TabBarWidget::whenTabHovered, &window,
+                     [&](TabId id, TabBarWidget *) {
+        showComponent(id, MaximizeType, true);
+    });
 
-The same sides apply to normal, selected and hovered tabs. Only the color changes, using `border`, `selectedBorder` and `hoverBorder`.
+    QObject::connect(tabBar, &TabBarWidget::whenTabHovereLeave, &window,
+                     [&](TabId id, TabBarWidget *) {
+        showComponent(id, MaximizeType, false);
+    });
 
-</details>
+    QObject::connect(tabBar, &TabBarWidget::whenTabRemoved, &window,
+                     [&](TabId id, TabBarWidget *) {
+        if (QWidget *page = tabPages.take(id)) {
+            pages->removeWidget(page);
+            delete page;
+        }
+    });
 
-## Mouse controls
+    // ---------------- Component signals -----------------
+    // Changes a component's icon to match what it is and whether it is hovered.
+    auto updateIcon = [&](Component *component, bool hovered) {
+        auto *button = qobject_cast<CustomButton *>(component);
+        if (!button)
+            return;
+        const ComponentType type = button->getComponentType();
 
-- Wheel: scroll tabs
-- Drag a tab: reorder
-- Hold an edge scroll button: left button scrolls slowly, right button faster
+        if (type == LockType) {
+            button->setIcon(QIcon(hovered ? ":/icons/unlock.png" : ":/icons/lock.png"));
+        } else if (type == MaximizeType) {
+            // While hovered, preview what a click will do
+            const bool restore = button->getToggleState() != hovered;
+            button->setIcon(QIcon(restore ? ":/icons/unmaximize.png" : ":/icons/maximize.png"));
+        } else if (type == tabBar->getCloseButtonType()) {
+            button->setIcon(QIcon(hovered ? ":/icons/close_orange_icon.png"
+                                          : ":/icons/close_icon.png"));
+        }
+    };
 
-## License
+    QObject::connect(tabBar, &TabBarWidget::whenComponentMouseEnter, &window,
+                     [&](TabBarWidget *bar, TabId id, Component *component) {
+        updateIcon(component, true);
+        bar->updateTab(id);
+    });
 
-MIT
+    QObject::connect(tabBar, &TabBarWidget::whenComponentMouseLeave, &window,
+                     [&](TabBarWidget *bar, TabId id, Component *component) {
+        updateIcon(component, false);
+        bar->updateTab(id);
+    });
+
+    // The close button is handled by the tab bar and does not arrive here.
+    QObject::connect(tabBar, &TabBarWidget::whenComponentPressed, &window,
+                     [&](TabBarWidget *bar, TabId id, Component *component) {
+        if (component->getComponentType() == LockType)
+            showComponent(id, LockType, false);        // click unlocks
+        else if (component->getComponentType() == MaximizeType)
+            updateIcon(component, false);              // show the new state
+        bar->updateTab(id);
+    });
+
+    // Start with one selected tab
+    selectTab(addTab("first.cpp"));
+
+    window.show();
+    return app.exec();
+}
