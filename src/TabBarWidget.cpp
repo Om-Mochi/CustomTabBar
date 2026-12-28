@@ -89,16 +89,6 @@ TabBarWidget::TabBarWidget(QWidget *parent)
     connect(m_autoTabScrollTimer, &QTimer::timeout,
             this, &TabBarWidget::autoTabScrollWhenTabMoving);
 
-            
-    TabBarColorManager* dialog= new TabBarColorManager(m_style.colors,this);
-    
-    connect(dialog, &TabBarColorManager::colorsChanged,
-            this, [this]() {
-        // Refresh your tab bar
-        this->updateTabBar();
-    });
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->show();
 }
 
 
